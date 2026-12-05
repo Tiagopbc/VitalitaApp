@@ -316,7 +316,7 @@ export function WorkoutExecutionPage({ user }) {
 
                 {/* Footer Fim de Treino - Apenas mostra se o modal de finalização NÃO estiver visível */}
                 {!showFinishModal && (
-                    <FinishWorkoutFooter saving={saving} compact={focusMode} onFinish={() => setShowConfirmFinishModal(true)} />
+                    <FinishWorkoutFooter saving={saving} compact={focusMode} emphasized={totalExercises > 0 && completedExercisesCount === totalExercises} onFinish={() => setShowConfirmFinishModal(true)} />
                 )}
             </div>
         </div>

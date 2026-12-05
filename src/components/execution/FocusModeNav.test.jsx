@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { FocusModeNav } from './FocusModeNav';
 import { SESSION_SYNC_STATES } from '../../services/sessions/sessionRecoveryService';
 
@@ -46,5 +46,28 @@ describe('FocusModeNav', () => {
     it('não tem botão de cancelar treino', () => {
         render(<FocusModeNav {...baseProps} />);
         expect(screen.queryByRole('button', { name: 'Cancelar treino' })).not.toBeInTheDocument();
+    });
+
+    // A faixa invisível em volta do Anterior/Próximo leva a área de toque a 44px.
+    it('a área de toque estendida aciona Anterior e Próximo', () => {
+        const onPrev = vi.fn();
+        const onNext = vi.fn();
+        render(<FocusModeNav {...baseProps} onPrev={onPrev} onNext={onNext} />);
+
+        const [prevArea, nextArea] = screen.getAllByTestId('touch-area');
+        fireEvent.click(prevArea);
+        fireEvent.click(nextArea);
+
+        expect(onPrev).toHaveBeenCalledTimes(1);
+        expect(onNext).toHaveBeenCalledTimes(1);
+    });
+
+    it('a área de toque não aciona o botão desabilitado', () => {
+        const onPrev = vi.fn();
+        render(<FocusModeNav {...baseProps} currentExerciseIndex={0} onPrev={onPrev} />);
+
+        fireEvent.click(screen.getAllByTestId('touch-area')[0]);
+
+        expect(onPrev).not.toHaveBeenCalled();
     });
 });

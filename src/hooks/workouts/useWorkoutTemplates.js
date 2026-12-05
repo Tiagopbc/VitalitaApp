@@ -7,6 +7,12 @@
  * `.then`: antes o efeito chamava loadWorkouts() e o lint não conseguia
  * provar que o setState vinha depois de um await (warning do D19). A busca
  * e a formatação são as mesmas, compartilhadas com loadWorkouts.
+ *
+ * `loading` fica true até a primeira busca terminar (com sucesso ou erro).
+ * Sem ele, a lista começava vazia e a página mostrava "Nenhum treino
+ * encontrado / Crie sua primeira ficha" por um instante antes de as fichas
+ * chegarem — parecia que os dados tinham sumido (crítica Impeccable de
+ * 05/12/2026, F3).
  */
 import { useCallback, useEffect, useState } from 'react';
 import { formatWorkoutTemplate } from './workoutList';
@@ -20,6 +26,7 @@ async function fetchWorkoutCards(user, forceRefresh) {
 
 export function useWorkoutTemplates(user) {
     const [workouts, setWorkouts] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     const loadWorkouts = useCallback(async (forceRefresh = false) => {
         try {
@@ -32,8 +39,9 @@ export function useWorkoutTemplates(user) {
     useEffect(() => {
         fetchWorkoutCards(user, false)
             .then(setWorkouts)
-            .catch(error => console.error("Error fetching workouts:", error));
+            .catch(error => console.error("Error fetching workouts:", error))
+            .finally(() => setLoading(false));
     }, [user]);
 
-    return { workouts, setWorkouts, loadWorkouts };
+    return { workouts, setWorkouts, loadWorkouts, loading };
 }
