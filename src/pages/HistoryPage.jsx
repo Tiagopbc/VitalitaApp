@@ -67,10 +67,10 @@ function HistoryPage({ user, isEmbedded = false }) {
     return (
         <div
             data-testid="history-page"
-            className="min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-[#020617] pb-8 lg:pb-12"
+            className="min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-[#071226] pb-8 lg:pb-12"
         >
             {/* --- CABEÇALHO --- */}
-            <div className="sticky top-0 z-40 bg-[#020617]/95 backdrop-blur-md pt-2 pb-4 lg:pt-[calc(1.5rem+env(safe-area-inset-top))]">
+            <div className="sticky top-0 z-40 bg-[#071226]/95 backdrop-blur-md pt-2 pb-4 lg:pt-[calc(1.5rem+env(safe-area-inset-top))]">
                 <div className="w-full max-w-5xl mx-auto px-4 space-y-4">
                     {!isEmbedded && (
                         <PageHeader
@@ -83,11 +83,11 @@ function HistoryPage({ user, isEmbedded = false }) {
                     )}
 
                     {/* ABAS */}
-                    <div className="grid grid-cols-2 bg-[#0f172a] p-1.5 rounded-full border border-slate-800 relative">
+                    <div className="grid grid-cols-2 bg-[#0c1a33] p-1.5 rounded-full border border-slate-800 relative">
                         <button
                             onClick={openJournal}
                             className={`py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${activeTab === 'journal'
-                                ? 'bg-[#1e293b] text-white shadow-lg shadow-black/20'
+                                ? 'bg-[#13223f] text-white shadow-lg shadow-black/20'
                                 : 'text-slate-500 hover:text-slate-300'
                                 }`}
                         >
@@ -96,7 +96,7 @@ function HistoryPage({ user, isEmbedded = false }) {
                         <button
                             onClick={() => setActiveTab('analytics')}
                             className={`py-2.5 rounded-full text-sm font-bold transition-all duration-300 ${activeTab === 'analytics'
-                                ? 'bg-[#1e293b] text-cyan-400 shadow-lg shadow-black/20'
+                                ? 'bg-[#13223f] text-cyan-400 shadow-lg shadow-black/20'
                                 : 'text-slate-500 hover:text-slate-300'
                                 }`}
                         >

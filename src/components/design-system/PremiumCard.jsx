@@ -25,7 +25,7 @@ export function PremiumCard({ children, onClick, className = '' }) {
                 relative p-5 rounded-3xl border transition-all duration-200 ease-out select-none
                 ${onClick ? 'cursor-pointer' : ''}
                 ${isPressed ? 'scale-[0.98] translate-y-0.5 shadow-sm' : ''}
-                ${isHovered && !isPressed ? '-translate-y-1 shadow-[0_12px_40px_rgba(6,182,212,0.15)] ring-1 ring-cyan-500/30 border-cyan-500/40' : 'border-slate-800/50 shadow-md'}
+                ${isHovered && !isPressed ? '-translate-y-1 ring-1 ring-cyan-500/30 border-cyan-500/40' : 'border-slate-800/50 shadow-md'}
                 ${!isHovered && !isPressed ? 'bg-gradient-to-br from-slate-900/90 to-slate-950/95' : 'bg-slate-900'}
                 ${className}
             `}

@@ -53,19 +53,17 @@ export function StreakWeeklyGoalHybrid({
     const getStreakLevel = () => {
         if (currentStreak >= 12) return {
             color: 'text-purple-400',
-            glow: 'shadow-purple-500/20',
+            glow: '',
             name: 'Diamante',
             icon: '💎',
             border: 'border-purple-500/30',
-            shadow: '0 0 60px -5px rgba(168, 85, 247, 0.4)' // Stronger Purple glow
         };
         if (currentStreak >= 8) return {
             color: 'text-amber-400',
-            glow: 'shadow-amber-500/20',
+            glow: '',
             name: 'Ouro',
             icon: '🥇',
             border: 'border-amber-500/30',
-            shadow: '0 0 60px -5px rgba(245, 158, 11, 0.4)' // Stronger Amber glow
         };
         if (currentStreak >= 4) return {
             color: 'text-slate-300',
@@ -73,15 +71,13 @@ export function StreakWeeklyGoalHybrid({
             name: 'Prata',
             icon: '🥈',
             border: 'border-slate-400/30',
-            shadow: '0 0 60px -5px rgba(148, 163, 184, 0.3)' // Stronger Slate glow
         };
         return {
             color: 'text-orange-400',
-            glow: 'shadow-orange-500/20',
+            glow: '',
             name: 'Bronze',
             icon: '🥉',
             border: 'border-orange-500/30',
-            shadow: '0 0 60px -5px rgba(249, 115, 22, 0.4)' // Stronger Orange glow
         };
     };
 
@@ -92,10 +88,7 @@ export function StreakWeeklyGoalHybrid({
 
             {/* --- CONTAINER DO CARD --- */}
             <div
-                className={`relative overflow-hidden rounded-[32px] border ${level.border} bg-[#020617] shadow-xl transition-all duration-300`}
-                style={{
-                    boxShadow: level.shadow
-                }}
+                className={`relative overflow-hidden rounded-[32px] border ${level.border} bg-[#071226] shadow-xl transition-all duration-300`}
             >
                 {/* Brilhos de Fundo (Sutil) */}
                 <div className="absolute top-[-20%] right-[-10%] w-[80%] h-[80%] bg-blue-600/5 blur-[100px] rounded-full pointer-events-none" />
@@ -146,7 +139,7 @@ export function StreakWeeklyGoalHybrid({
                         <div className="h-4 w-full bg-slate-900/80 rounded-full overflow-hidden border border-white/5 relative shadow-inner">
                             {/* Barra Animada */}
                             <div
-                                className="vit-grow-x h-full w-full bg-gradient-to-r from-cyan-400 to-blue-600 rounded-full relative overflow-hidden shadow-[0_0_20px_rgba(34,211,238,0.3)] will-change-transform"
+                                className="vit-grow-x h-full w-full bg-gradient-to-r from-cyan-400 to-blue-600 rounded-full relative overflow-hidden will-change-transform"
                                 style={{ transformOrigin: '0% 50%', transform: `scaleX(${progressScale})` }}
                             >
                                 <div className="absolute inset-0 bg-white/20 animate-pulse" />
@@ -211,11 +204,11 @@ export function StreakWeeklyGoalHybrid({
                                             key={idx}
                                             className={`
                                                 relative aspect-square flex items-center justify-center rounded-[12px] transition-all duration-300 group
-                                                ${isTrained ? 'bg-gradient-to-br from-cyan-500/20 to-blue-600/40 shadow-[0_4px_10px_rgba(34,211,238,0.2)] backdrop-blur-md border border-cyan-400/30 z-10' : ''}
+                                                ${isTrained ? 'bg-gradient-to-br from-cyan-500/20 to-blue-600/40 backdrop-blur-md border border-cyan-400/30 z-10' : ''}
                                                 ${!isTrained && isWeekend ? 'bg-indigo-500/20 border border-indigo-500/40 text-indigo-200' : ''}
-                                                ${!isTrained && !isWeekend && isRest ? 'bg-[#0f172a]/80 border border-slate-800 text-slate-600' : ''}
+                                                ${!isTrained && !isWeekend && isRest ? 'bg-[#0c1a33]/80 border border-slate-800 text-slate-600' : ''}
                                                 ${!isTrained && !isWeekend && !isRest ? 'bg-slate-900/40 border border-slate-800/50 text-slate-500' : ''} 
-                                                ${isToday ? 'ring-[2px] ring-amber-400 ring-offset-4 ring-offset-[#020617] z-20 shadow-[0_0_20px_rgba(251,191,36,0.15)]' : ''}
+                                                ${isToday ? 'ring-[2px] ring-amber-400 ring-offset-4 ring-offset-[#071226] z-20' : ''}
                                                 ${day.isOutsideMonth ? 'opacity-30 grayscale' : ''}
                                             `}
                                         >
@@ -256,7 +249,7 @@ export function StreakWeeklyGoalHybrid({
                             {/* Legenda - Limpa e Minimalista */}
                             <div className="flex justify-center gap-6 mt-8">
                                 <div className="flex items-center gap-2">
-                                    <div className="w-3 h-3 rounded-[4px] bg-gradient-to-br from-cyan-500/20 to-blue-600/40 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_8px_rgba(34,211,238,0.2)]">
+                                    <div className="w-3 h-3 rounded-[4px] bg-gradient-to-br from-cyan-500/20 to-blue-600/40 border border-cyan-400/50 flex items-center justify-center">
                                         <Check size={8} className="text-cyan-400" strokeWidth={3} />
                                     </div>
                                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Feito</span>

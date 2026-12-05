@@ -90,7 +90,7 @@ export function AchievementsSection({ achievements, loading, onSelect }) {
                         </div>
                         <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
                             <div
-                                className="h-full rounded-full bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.5)] transition-all duration-1000"
+                                className="h-full rounded-full bg-yellow-500 transition-all duration-1000"
                                 style={{ width: `${progress}%` }}
                             />
                         </div>

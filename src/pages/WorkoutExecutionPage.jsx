@@ -198,7 +198,7 @@ export function WorkoutExecutionPage({ user }) {
         <div
             data-testid="workout-execution-page"
             data-focus-mode={focusMode ? 'true' : 'false'}
-            className={`flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col bg-[#020617] font-sans text-slate-100 selection:bg-cyan-500/30 ${focusMode ? 'h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-hidden px-4 py-2' : 'p-4'}`}
+            className={`flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col bg-[#071226] font-sans text-slate-100 selection:bg-cyan-500/30 ${focusMode ? 'h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-hidden px-4 py-2' : 'p-4'}`}
         >
             {/* LOADER DE FINALIZAÇÃO DA SESSÃO */}
             {isFinishingSession && <FinishingSessionOverlay />}

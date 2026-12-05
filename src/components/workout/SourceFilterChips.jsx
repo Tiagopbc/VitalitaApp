@@ -52,7 +52,7 @@ export function SourceFilterChips({ value, counts, onChange }) {
                             aria-pressed={isActive}
                             onClick={() => onChange(id)}
                             className={`inline-flex shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${isActive
-                                ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/20'
+                                ? 'bg-cyan-500 text-black shadow-lg'
                                 : 'border border-slate-800 bg-slate-900/60 text-slate-400 hover:bg-slate-800 hover:text-white'
                                 }`}
                         >

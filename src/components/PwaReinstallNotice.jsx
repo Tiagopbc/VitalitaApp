@@ -37,7 +37,7 @@ export function PwaReinstallNotice() {
 
     return (
         <div className="fixed inset-0 z-[240] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-sm rounded-3xl border border-amber-400/35 bg-[#0f172a] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="w-full max-w-sm rounded-3xl border border-amber-400/35 bg-[#0c1a33] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
                 <div className="mb-5 flex flex-col items-center text-center">
                     <div className="mb-4 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber-400/10 text-amber-300">
                         <Smartphone size={28} />

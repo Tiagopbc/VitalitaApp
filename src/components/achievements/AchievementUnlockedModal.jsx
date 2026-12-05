@@ -27,7 +27,7 @@ export function AchievementUnlockedModal({ achievements, onClose }) {
             const { toPng } = await import('html-to-image');
             const dataUrl = await toPng(cardRef.current, {
                 cacheBust: true,
-                backgroundColor: '#020617', // Force dark background
+                backgroundColor: '#071226', // Force dark background
                 pixelRatio: 2 // High resolution
             });
 
@@ -71,7 +71,7 @@ export function AchievementUnlockedModal({ achievements, onClose }) {
                     <div className="flex flex-col w-full gap-3 animate-in slide-in-from-bottom-4 duration-500 delay-150 relative z-[110] mt-6">
                         <Button
                             onClick={handleShare}
-                            className="w-full h-14 bg-white hover:bg-slate-200 text-slate-900 font-bold rounded-2xl shadow-[0_0_20px_rgba(255,255,255,0.1)] text-sm tracking-wide uppercase flex items-center justify-center gap-2"
+                            className="w-full h-14 bg-white hover:bg-slate-200 text-slate-900 font-bold rounded-2xl text-sm tracking-wide uppercase flex items-center justify-center gap-2"
                             disabled={sharing}
                         >
                             {sharing ? 'Gerando...' : (

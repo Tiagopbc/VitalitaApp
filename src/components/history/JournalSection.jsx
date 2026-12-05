@@ -100,7 +100,7 @@ export function JournalSection({
                 <div className="space-y-6">
                     {Object.entries(groupedSessions).map(([month, monthSessions]) => (
                         <div key={month}>
-                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 px-1 sticky top-32 bg-[#020617]/90 py-2 z-10 backdrop-blur-sm">
+                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 px-1 sticky top-32 bg-[#071226]/90 py-2 z-10 backdrop-blur-sm">
                                 {month}
                             </h3>
                             <div className="space-y-3">

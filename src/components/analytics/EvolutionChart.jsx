@@ -208,7 +208,7 @@ export function EvolutionChart({ data }) {
             {pontoAtivo && (
                 <div
                     data-testid="chart-tooltip"
-                    className="pointer-events-none absolute top-4 bg-[#020617]/90 border border-slate-700/50 px-3 py-2 rounded-xl shadow-xl backdrop-blur-md"
+                    className="pointer-events-none absolute top-4 bg-[#071226]/90 border border-slate-700/50 px-3 py-2 rounded-xl shadow-xl backdrop-blur-md"
                     style={aDireita
                         ? { left: `calc(${percentualX}% - 12px)`, transform: 'translateX(-100%)' }
                         : { left: `calc(${percentualX}% + 12px)` }}

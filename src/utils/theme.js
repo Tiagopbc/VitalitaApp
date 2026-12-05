@@ -47,9 +47,9 @@ function resolveTheme(preference) {
 }
 
 // Cor da barra do navegador em cada tema: o fundo das telas (--vit-surface no
-// claro, o slate-900 do index.html no escuro).
+// claro, o marinho #071226 do index.html no escuro).
 const THEME_COLORS = {
-    dark: '#0f172a',
+    dark: '#071226',
     light: '#f1f5f9'
 };
 

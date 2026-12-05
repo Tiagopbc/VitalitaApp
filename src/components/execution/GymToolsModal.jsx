@@ -182,7 +182,7 @@ export function GymToolsModal({ isOpen, onClose, initialWeight, initialReps }) {
             <div
                 role="dialog"
                 aria-label="Ferramentas de treino"
-                className="w-full max-w-md max-h-[85dvh] overflow-y-auto bg-[#0f172a] border border-slate-700 rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
+                className="w-full max-w-md max-h-[85dvh] overflow-y-auto bg-[#0c1a33] border border-slate-700 rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between mb-4">

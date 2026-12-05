@@ -15,7 +15,7 @@ describe('theme', () => {
         delete document.documentElement.dataset.theme;
         const meta = document.createElement('meta');
         meta.setAttribute('name', 'theme-color');
-        meta.setAttribute('content', '#0f172a');
+        meta.setAttribute('content', '#071226');
         document.head.appendChild(meta);
     });
 
@@ -46,7 +46,7 @@ describe('theme', () => {
         expect(setTheme(THEMES.dark)).toBe(THEMES.dark);
         expect(document.documentElement.dataset.theme).toBeUndefined();
         expect(localStorage.getItem(CHAVE)).toBe('dark');
-        expect(metaThemeColor()).toHaveAttribute('content', '#0f172a');
+        expect(metaThemeColor()).toHaveAttribute('content', '#071226');
     });
 
     it('ao abrir o app, aplica o tema salvo, inclusive na barra', () => {

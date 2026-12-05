@@ -9,7 +9,7 @@ export function ProtectedRoute({ children }) {
 
     if (authLoading) {
         return (
-            <div className="min-h-screen bg-[#020617] flex items-center justify-center text-slate-400">
+            <div className="min-h-screen bg-[#071226] flex items-center justify-center text-slate-400">
                 <div className="animate-pulse">Carregando...</div>
             </div>
         );

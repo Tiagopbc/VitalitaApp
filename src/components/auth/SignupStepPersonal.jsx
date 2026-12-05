@@ -26,7 +26,7 @@ export function SignupStepPersonal({
                 <span className={authFieldLabelClass}>Gênero</span>
                 <select
                     id="signup-gender"
-                    className="w-full box-border rounded-[10px] border border-blue-900/60 bg-slate-900/95 text-text-primary px-3 py-2.5 text-[0.95rem] outline-none transition-all focus:border-accent-strong/95 focus:ring-1 focus:ring-blue-600/70 shadow-[0_18px_40px_rgba(2,6,23,0.35)] appearance-none"
+                    className="w-full box-border rounded-[10px] border border-blue-900/60 bg-slate-900/95 text-text-primary px-3 py-2.5 text-[0.95rem] outline-none transition-all focus:border-accent-strong/95 focus:ring-1 focus:ring-blue-600/70 shadow-[0_18px_40px_rgba(7,18,38,0.35)] appearance-none"
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
                     disabled={loading}

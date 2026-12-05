@@ -17,9 +17,9 @@ export function AddCardioModal({ isOpen, onClose, user }) {
 
     const activityOptions = ['Caminhada', 'Corrida', 'Bicicleta', 'Elíptico'];
     const intensityOptions = [
-        { label: 'Leve', color: 'bg-green-500/20 text-green-400 border-green-500/50 shadow-[0_0_15px_rgba(34,197,94,0.15)]' },
-        { label: 'Moderado', color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50 shadow-[0_0_15px_rgba(234,179,8,0.15)]' },
-        { label: 'Intenso', color: 'bg-red-500/20 text-red-400 border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.15)]' }
+        { label: 'Leve', color: 'bg-green-500/20 text-green-400 border-green-500/50' },
+        { label: 'Moderado', color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50' },
+        { label: 'Intenso', color: 'bg-red-500/20 text-red-400 border-red-500/50' }
     ];
 
     const handleSave = async () => {
@@ -50,12 +50,11 @@ export function AddCardioModal({ isOpen, onClose, user }) {
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-[#0f172a] border border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-[#0c1a33] border border-slate-800 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                 
                 {/* Header */}
                 <div className="flex items-center justify-between p-5 border-b border-slate-800 bg-slate-900/50 relative overflow-hidden">
                     {/* Decorative glow */}
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
                     
                     <div className="flex items-center gap-3 relative z-10">
                         <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center border border-cyan-500/30">
@@ -85,7 +84,7 @@ export function AddCardioModal({ isOpen, onClose, user }) {
                                     onClick={() => setActivityType(opt)}
                                     className={`py-2.5 px-3 rounded-xl text-sm font-bold transition-all border ${
                                         activityType === opt 
-                                            ? 'bg-cyan-500/20 border-cyan-500/80 text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.2)]'
+                                            ? 'bg-cyan-500/20 border-cyan-500/80 text-cyan-400'
                                             : 'bg-slate-900 border-slate-800 text-slate-400 hover:bg-slate-800 hover:border-slate-700'
                                     }`}
                                 >
@@ -183,7 +182,7 @@ export function AddCardioModal({ isOpen, onClose, user }) {
                 <div className="p-5 border-t border-slate-800 bg-slate-900/80">
                     <Button
                         variant="primary"
-                        className="w-full py-3.5 text-base rounded-xl uppercase tracking-widest shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_30px_rgba(6,182,212,0.4)]"
+                        className="w-full py-3.5 text-base rounded-xl uppercase tracking-widest"
                         onClick={handleSave}
                         disabled={isSaving}
                         leftIcon={isSaving ? <Activity className="animate-spin" size={18} /> : <Check size={18} />}

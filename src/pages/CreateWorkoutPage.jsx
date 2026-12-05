@@ -83,7 +83,7 @@ export default function CreateWorkoutPage({ user }) {
                         value={workoutName}
                         onChange={(e) => setWorkoutName(e.target.value)}
                         placeholder="Ex: Treino A - Peito e Tríceps"
-                        className="w-full rounded-xl border border-blue-800/60 bg-[#0f172a] text-gray-200 px-3.5 py-3 text-[0.95rem] outline-none focus:border-blue-500/95 focus:ring-1 focus:ring-blue-600/70 transition-all placeholder:text-slate-600 font-medium"
+                        className="w-full rounded-xl border border-blue-800/60 bg-[#0c1a33] text-gray-200 px-3.5 py-3 text-[0.95rem] outline-none focus:border-blue-500/95 focus:ring-1 focus:ring-blue-600/70 transition-all placeholder:text-slate-600 font-medium"
                     />
                 </label>
             </div>

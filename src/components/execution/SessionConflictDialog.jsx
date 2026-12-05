@@ -31,7 +31,7 @@ function VersionCard({ candidate, icon, title, recommended, onChoose }) {
             type="button"
             onClick={onChoose}
             className={`w-full rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5 ${recommended
-                ? 'border-cyan-400/60 bg-cyan-500/10 shadow-[0_0_24px_rgba(6,182,212,0.14)]'
+                ? 'border-cyan-400/60 bg-cyan-500/10'
                 : 'border-slate-700/70 bg-slate-900/70 hover:border-slate-500'
             }`}
         >

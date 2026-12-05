@@ -10,7 +10,7 @@ import { Button } from '../design-system/Button';
 export function InviteModal({ invite, inviteCode, inviteLoading, copied, onCopy, onGenerate, onClose }) {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200" onClick={onClose}>
-            <div className="bg-[#0f172a] border border-slate-700/50 rounded-3xl w-full max-w-sm p-0 overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
+            <div className="bg-[#0c1a33] border border-slate-700/50 rounded-3xl w-full max-w-sm p-0 overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
 
                 {/* Header com gradiente sutil */}
                 <div className="p-6 pb-2 relative flex flex-col items-center text-center">
@@ -22,7 +22,7 @@ export function InviteModal({ invite, inviteCode, inviteLoading, copied, onCopy,
                         <X size={20} />
                     </button>
 
-                    <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-full flex items-center justify-center mb-5 shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+                    <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-full flex items-center justify-center mb-5">
                         <UserPlus size={30} className="text-on-color ml-0.5" />
                     </div>
 
@@ -34,7 +34,7 @@ export function InviteModal({ invite, inviteCode, inviteLoading, copied, onCopy,
 
                 {/* Corpo com o Código */}
                 <div className="px-6 py-2">
-                    <div className="bg-[#020617] border border-slate-800 rounded-xl p-1.5 flex items-center relative group">
+                    <div className="bg-[#071226] border border-slate-800 rounded-xl p-1.5 flex items-center relative group">
                         <div className="flex-1 text-center font-mono text-base font-bold text-cyan-400 tracking-widest px-2 py-3 break-all">
                             {inviteLoading ? 'GERANDO...' : inviteCode || 'SEM CODIGO'}
                         </div>
@@ -75,7 +75,7 @@ export function InviteModal({ invite, inviteCode, inviteLoading, copied, onCopy,
                     </Button>
                     <Button
                         onClick={onClose}
-                        className="w-full h-12 bg-blue-600 hover:bg-blue-500 text-on-color font-bold rounded-xl shadow-lg shadow-blue-600/20 tracking-wide uppercase text-xs"
+                        className="w-full h-12 bg-blue-600 hover:bg-blue-500 text-on-color font-bold rounded-xl shadow-lg tracking-wide uppercase text-xs"
                     >
                         Entendi, Fechar
                     </Button>

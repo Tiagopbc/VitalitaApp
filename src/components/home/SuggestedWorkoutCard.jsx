@@ -24,7 +24,7 @@ export function SuggestedWorkoutCard({ loading, workout, onStart, onCreate, onAd
                 <button
                     onClick={() => onStart(workout.id, workout.name)}
                     className="w-full p-6 rounded-3xl relative overflow-hidden cursor-pointer hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 text-left group
-                    bg-gradient-to-br from-[#0f172a] to-[#020617] border border-cyan-500/20 shadow-[0_0_20px_rgba(6,182,212,0.1)] hover:shadow-[0_0_30px_rgba(6,182,212,0.2)]"
+                    bg-gradient-to-br from-[#0c1a33] to-[#071226] border border-cyan-500/20"
                 >
                     <div className="flex items-center justify-between relative z-10">
                         <div className="flex-1">
@@ -45,13 +45,11 @@ export function SuggestedWorkoutCard({ loading, workout, onStart, onCreate, onAd
                                 </div>
                             </div>
                         </div>
-                        <div className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-r from-cyan-400 to-blue-600 group-hover:scale-110 transition-transform shadow-[0_0_15px_rgba(6,182,212,0.5)] ml-4 border border-white/20">
+                        <div className="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-r from-cyan-400 to-blue-600 group-hover:scale-110 transition-transform ml-4 border border-white/20">
                             <Play size={24} fill="white" className="text-on-color ml-1" />
                         </div>
                     </div>
                     {/* AmbientGlow */}
-                    <div className="absolute -top-10 -right-10 w-40 h-40 bg-cyan-500/5 rounded-full blur-3xl group-hover:bg-cyan-500/10 transition-colors"></div>
-                    <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-600/5 rounded-full blur-3xl group-hover:bg-blue-600/10 transition-colors"></div>
                 </button>
             ) : (
                 <EmptyState

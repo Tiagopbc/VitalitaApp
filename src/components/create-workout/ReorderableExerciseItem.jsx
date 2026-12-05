@@ -19,7 +19,7 @@ export function ReorderableExerciseItem({ ex, index, handleEditExercise, removeE
             value={ex}
             dragListener={false}
             dragControls={dragControls}
-            className={`p-4 rounded-[14px] border bg-[#0f172a]/80 flex items-center gap-3 cursor-pointer hover:border-cyan-500/50 transition-colors select-none ${groupBadge ? 'border-cyan-500/40 border-l-4 border-l-cyan-500/70' : 'border-slate-400/35'}`}
+            className={`p-4 rounded-[14px] border bg-[#0c1a33]/80 flex items-center gap-3 cursor-pointer hover:border-cyan-500/50 transition-colors select-none ${groupBadge ? 'border-cyan-500/40 border-l-4 border-l-cyan-500/70' : 'border-slate-400/35'}`}
             onClick={() => handleEditExercise(ex)}
         >
             <div

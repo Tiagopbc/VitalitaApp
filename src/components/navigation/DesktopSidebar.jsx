@@ -82,13 +82,9 @@ export function DesktopSidebar({ activeTab, onTabChange, user, isTrainer }) {
                                 {tab.label}
                             </span>
 
-                            {/* Efeito de brilho para ativo */}
-                            {isActive && (
-                                <div className="absolute inset-0 rounded-xl bg-cyan-400/5 blur-sm -z-10" />
-                            )}
                             {/* Linha indicadora ativa (Esquerda) */}
                             {isActive && (
-                                <div className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-1 bg-cyan-500 rounded-r-full shadow-[0_0_12px_rgba(6,182,212,0.6)]" />
+                                <div className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-1 bg-cyan-500 rounded-r-full" />
                             )}
                         </button>
                     );

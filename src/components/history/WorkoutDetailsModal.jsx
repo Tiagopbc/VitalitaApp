@@ -117,7 +117,7 @@ export function WorkoutDetailsModal({ session, onClose, user }) {
             />
 
             {/* Conteúdo do Modal */}
-            <div className="relative w-full max-w-2xl bg-[#0f172a] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+            <div className="relative w-full max-w-2xl bg-[#0c1a33] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
 
                 {/* Cabeçalho */}
                 <div className="flex items-start justify-between p-6 border-b border-slate-800 bg-slate-900/50">

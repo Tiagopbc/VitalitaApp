@@ -58,7 +58,7 @@ export function NumericKeypad({ isOpen, onClose, onConfirm, initialValue = '', t
 
             {/* Container do Teclado */}
             <div
-                className={`w-full max-w-2xl mx-auto bg-[#0f172a] rounded-t-[32px] md:rounded-3xl md:mb-6 p-6 pb-12 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] border-t border-slate-800 relative z-10 transition-transform duration-300 ease-out ${animateShow ? 'translate-y-0' : 'translate-y-full'}`}
+                className={`w-full max-w-2xl mx-auto bg-[#0c1a33] rounded-t-[32px] md:rounded-3xl md:mb-6 p-6 pb-12 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] border-t border-slate-800 relative z-10 transition-transform duration-300 ease-out ${animateShow ? 'translate-y-0' : 'translate-y-full'}`}
             >
                 {/* Cabeçalho / Display */}
                 <div className="flex justify-between items-center mb-6 px-2">
@@ -114,7 +114,7 @@ export function NumericKeypad({ isOpen, onClose, onConfirm, initialValue = '', t
                 {/* Botão de Confirmar */}
                 <button
                     onClick={handleConfirm}
-                    className="w-full h-16 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 rounded-2xl text-on-color font-bold text-xl tracking-wide shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-3 active:scale-[0.98] transition-all"
+                    className="w-full h-16 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 rounded-2xl text-on-color font-bold text-xl tracking-wide shadow-lg flex items-center justify-center gap-3 active:scale-[0.98] transition-all"
                 >
                     <Check size={24} strokeWidth={3} />
                     CONFIRMAR

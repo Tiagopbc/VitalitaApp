@@ -125,7 +125,7 @@ export function BottomNavEnhanced({ activeTab, onTabChange }) {
                     aria-hidden="true"
                     className="absolute left-0 top-0 rounded-[18px] z-0 opacity-0 pointer-events-none"
                     style={{
-                        background: 'rgba(6, 182, 212, 0.1)',
+                        background: 'rgba(34, 201, 232, 0.1)',
                         backdropFilter: 'blur(8px)',
                         border: '1px solid rgba(255, 255, 255, 0.1)',
                     }}
@@ -143,9 +143,6 @@ export function BottomNavEnhanced({ activeTab, onTabChange }) {
                     // Mantém renderização separada para garantir o destaque visual e de layout
                     if (tab.isSpecial) {
                         const fabScale = isPressed ? 0.92 : 1;
-                        const fabShadow = isPressed
-                            ? '0 0 15px rgba(6,182,212,0.3)'
-                            : '0 0 30px rgba(6,182,212,0.4), inset 0 0 20px rgba(6,182,212,0.1)';
                         return (
                             <button
                                 key={tab.id}
@@ -163,20 +160,15 @@ export function BottomNavEnhanced({ activeTab, onTabChange }) {
                                 }}
                                 aria-label={tab.label}
                             >
-                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                                    <span className="pulse-ring" />
-                                    <span className="pulse-ring pulse-ring--delay" />
-                                </div>
                                 <div
                                     className="flex items-center justify-center relative z-20"
                                     style={{
                                         transform: `scale(${fabScale})`,
-                                        boxShadow: fabShadow,
-                                        transition: `transform 220ms ${SPRING}, box-shadow 220ms ease-out`,
+                                        transition: `transform 220ms ${SPRING}`,
                                         width: '44px',
                                         height: '44px',
                                         borderRadius: '22px',
-                                        background: 'rgba(6, 182, 212, 0.15)', // Glassy cyan tint
+                                        background: 'rgba(34, 201, 232, 0.15)', // Glassy cyan tint
                                         backdropFilter: 'blur(12px)',
                                         border: '1px solid rgba(255, 255, 255, 0.15)',
                                     }}
@@ -224,7 +216,7 @@ export function BottomNavEnhanced({ activeTab, onTabChange }) {
 
                             {/* Notification Badge */}
                             {tab.badge > 0 && (
-                                <div className="absolute top-1 right-2 w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)] animate-pulse" />
+                                <div className="absolute top-1 right-2 w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                             )}
                         </button>
                     );

@@ -32,7 +32,7 @@ export const ShareableWorkoutCard = forwardRef(({ session, isVisible = false, us
     const templateParts = templateLabel.split(/\s[-–—]\s/);
     const templateTitle = (templateParts[0] || templateLabel).trim();
     const templateSubtitle = templateParts.slice(1).join(' - ').trim();
-    const cyanAccent = '#22d3ee';
+    const cyanAccent = '#22c9e8';
 
     // Resolução visual: 400x711 | Resolução interna (Instagram Story): 1080x1920
     const canvasWidth = 1080;
@@ -48,7 +48,7 @@ export const ShareableWorkoutCard = forwardRef(({ session, isVisible = false, us
 
         // Limpar canvas
         ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-        ctx.fillStyle = '#020617';
+        ctx.fillStyle = '#071226';
         ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
         const img = new Image();
@@ -62,7 +62,7 @@ export const ShareableWorkoutCard = forwardRef(({ session, isVisible = false, us
             drawImageCover(ctx, img, canvasWidth, canvasHeight);
 
             // Véus escuros: a foto continua, mas o texto nunca fica sobre o halter claro
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+            ctx.fillStyle = 'rgba(7, 18, 38, 0.45)';
             ctx.fillRect(0, 0, canvasWidth, canvasHeight);
             const fillVerticalGradient = (y0, y1, stops) => {
                 const gradient = ctx.createLinearGradient(0, y0, 0, y1);
@@ -70,13 +70,13 @@ export const ShareableWorkoutCard = forwardRef(({ session, isVisible = false, us
                 ctx.fillStyle = gradient;
                 ctx.fillRect(0, y0, canvasWidth, y1 - y0);
             };
-            fillVerticalGradient(0, 560, [[0, 'rgba(2, 6, 23, 0.95)'], [1, 'rgba(2, 6, 23, 0)']]);
+            fillVerticalGradient(0, 560, [[0, 'rgba(7, 18, 38, 0.95)'], [1, 'rgba(7, 18, 38, 0)']]);
             const centerVeil = ctx.createRadialGradient(canvasWidth / 2, 860, 60, canvasWidth / 2, 860, 560);
-            centerVeil.addColorStop(0, 'rgba(2, 6, 23, 0.7)');
-            centerVeil.addColorStop(1, 'rgba(2, 6, 23, 0)');
+            centerVeil.addColorStop(0, 'rgba(7, 18, 38, 0.7)');
+            centerVeil.addColorStop(1, 'rgba(7, 18, 38, 0)');
             ctx.fillStyle = centerVeil;
             ctx.fillRect(0, 300, canvasWidth, 1100);
-            fillVerticalGradient(1280, canvasHeight, [[0, 'rgba(2, 6, 23, 0)'], [0.35, 'rgba(2, 6, 23, 0.92)'], [1, '#020617']]);
+            fillVerticalGradient(1280, canvasHeight, [[0, 'rgba(7, 18, 38, 0)'], [0.35, 'rgba(7, 18, 38, 0.92)'], [1, '#071226']]);
 
             ctx.textBaseline = 'middle';
             ctx.textAlign = 'center';
@@ -167,7 +167,7 @@ export const ShareableWorkoutCard = forwardRef(({ session, isVisible = false, us
         height: '711px',
         borderRadius: '24px',
         border: '1px solid rgba(148, 163, 184, 0.15)',
-        backgroundColor: '#020617',
+        backgroundColor: '#071226',
     } : {
         position: 'fixed',
         left: '-9999px',

@@ -14,23 +14,29 @@
     --color-cyan-50: #ecfeff;
     --color-cyan-100: #cffafe;
     --color-cyan-200: #a5f3fc;
-    --color-cyan-300: #67e8f9;
-    --color-cyan-400: #22d3ee;
-    --color-cyan-500: #06b6d4;
-    --color-cyan-600: #0891b2;
+    --color-cyan-300: #6fdcf0;
+    --color-cyan-400: #22c9e8;
+    --color-cyan-500: #14b4d4;
+    --color-cyan-600: #0e93b0;
     --color-cyan-700: #0e7490;
     --color-cyan-800: #155e75;
     --color-cyan-900: #164e63;
     --color-cyan-950: #083344;
 
-    --color-blue-400: #60a5fa;
-    --color-blue-500: #3b82f6;
-    --color-blue-600: #2563eb;
-    --color-blue-700: #1d4ed8;
+    /* Azul de estrutura e ciano de ação da marca (direção aprovada em
+       05/12/2026): azul #3b6cf6 para estrutura, ciano #22c9e8 para ação e
+       "feito". Vermelho e âmbar ficam só para estado. */
+    --color-blue-400: #6b90f8;
+    --color-blue-500: #3b6cf6;
+    --color-blue-600: #2f5ae0;
+    --color-blue-700: #2549bf;
 
-    --color-slate-800: #1e293b;
-    --color-slate-900: #0f172a;
-    --color-slate-950: #020617;
+    /* Superfícies em marinho, não no cinza-azulado padrão do Tailwind:
+       fundo #071226, superfície #0c1a33, borda #1c2d4d. */
+    --color-slate-700: #1c2d4d;
+    --color-slate-800: #13223f;
+    --color-slate-900: #0c1a33;
+    --color-slate-950: #071226;
 
     /* Branco que continua branco nos dois temas: texto e ícone sobre fundo
        colorido (botões, avatares, barras de aviso). O tema claro redefine
@@ -78,28 +84,29 @@
  * variáveis (ex.: em [data-theme="light"]), sem tocar nos componentes.
  */
 :root {
-    --vit-surface: #020617;
+    --vit-surface: #071226;
     /* fundo da página */
-    --vit-panel: #0f172a;
+    --vit-panel: #0c1a33;
     /* cartões e painéis */
-    --vit-panel-raised: #1e293b;
+    --vit-panel-raised: #13223f;
     /* superfícies elevadas (menus, inputs) */
-    --vit-border: rgba(148, 163, 184, 0.24);
+    --vit-border: #1c2d4d;
     --vit-text: #e2e8f0;
     --vit-text-strong: #f8fafc;
     --vit-text-soft: #cbd5e1;
     --vit-muted: #94a3b8;
-    --vit-primary: #06b6d4;
-    --vit-primary-strong: #0891b2;
+    --vit-primary: #22c9e8;
+    --vit-primary-strong: #0e93b0;
     --vit-success: #10b981;
     --vit-warning: #f59e0b;
     --vit-danger: #ef4444;
 
-    --vit-shadow-card: 0 20px 45px rgba(2, 6, 23, 0.35);
-    --vit-shadow-glow: 0 0 24px rgba(6, 182, 212, 0.28);
+    --vit-shadow-card: 0 20px 45px rgba(3, 8, 18, 0.35);
+    /* Sem brilho decorativo: o token fica, mas não acende nada. */
+    --vit-shadow-glow: none;
 
-    --vit-sidebar: #050b16;
-    --vit-sidebar-border: rgba(30, 41, 59, 0.4);
+    --vit-sidebar: #071226;
+    --vit-sidebar-border: #1c2d4d;
     --vit-sidebar-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
     --vit-nav-glass: rgba(12, 12, 14, 0.45);
 
@@ -123,7 +130,7 @@
     --vit-text-soft: #334155;
     --vit-muted: #64748b;
     --vit-shadow-card: 0 20px 45px rgba(15, 23, 42, 0.12);
-    --vit-shadow-glow: 0 0 24px rgba(6, 182, 212, 0.2);
+    --vit-shadow-glow: none;
 
     /* Escala slate invertida (superfícies escuras -> claras e vice-versa) */
     --color-slate-950: #f8fafc;
@@ -164,10 +171,10 @@
  */
 :root[data-theme="light"] .theme-dark-locked {
     color-scheme: dark;
-    --color-slate-950: #020617;
-    --color-slate-900: #0f172a;
-    --color-slate-800: #1e293b;
-    --color-slate-700: #334155;
+    --color-slate-950: #071226;
+    --color-slate-900: #0c1a33;
+    --color-slate-800: #13223f;
+    --color-slate-700: #1c2d4d;
     --color-slate-600: #475569;
     --color-slate-500: #64748b;
     --color-slate-400: #94a3b8;
@@ -180,20 +187,20 @@
     --color-gray-300: #d1d5db;
     --color-gray-400: #9ca3af;
     --color-white: #ffffff;
-    --color-cyan-400: #22d3ee;
-    --color-cyan-300: #67e8f9;
+    --color-cyan-400: #22c9e8;
+    --color-cyan-300: #6fdcf0;
 }
 
 /* Superfícies com hex hardcoded (fora da paleta de variáveis) */
-:root[data-theme="light"] [class*="bg-[#020617]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="bg-[#071226]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     background-color: #f1f5f9;
 }
 
-:root[data-theme="light"] [class*="bg-[#0f172a]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="bg-[#0c1a33]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     background-color: #ffffff;
 }
 
-:root[data-theme="light"] [class*="bg-[#1e293b]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="bg-[#13223f]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     background-color: #e2e8f0;
 }
 
@@ -201,7 +208,7 @@
     background-color: #cbd5e1;
 }
 
-:root[data-theme="light"] [class*="bg-[#02061740]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="bg-[#07122640]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     background-color: rgba(15, 23, 42, 0.05);
 }
 
@@ -217,28 +224,28 @@
     color: #64748b;
 }
 
-:root[data-theme="light"] [class*="border-[#1e293b]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="border-[#13223f]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     border-color: #cbd5e1;
 }
 
-:root[data-theme="light"] [class*="border-[#020617]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="border-[#071226]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     border-color: #e2e8f0;
 }
 
 /* Gradientes com stops em hex escuro (ex.: card "Próximo Treino Sugerido") */
-:root[data-theme="light"] [class*="from-[#0f172a]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="from-[#0c1a33]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     --tw-gradient-from: #ffffff;
 }
 
-:root[data-theme="light"] [class*="from-[#020617]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="from-[#071226]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     --tw-gradient-from: #f1f5f9;
 }
 
-:root[data-theme="light"] [class*="to-[#020617]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="to-[#071226]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     --tw-gradient-to: #f8fafc;
 }
 
-:root[data-theme="light"] [class*="to-[#0f172a]"]:not(.theme-dark-locked, .theme-dark-locked *) {
+:root[data-theme="light"] [class*="to-[#0c1a33]"]:not(.theme-dark-locked, .theme-dark-locked *) {
     --tw-gradient-to: #ffffff;
 }
 
@@ -326,7 +333,7 @@
 
     /* Selection */
     ::selection {
-        background-color: rgba(6, 182, 212, 0.3);
+        background-color: rgba(34, 201, 232, 0.3);
         color: #fff;
     }
 
@@ -414,13 +421,11 @@
  * Os valores escuros abaixo são os mesmos de antes (loginTema.test.jsx).
  */
 .vit-auth-bg {
-    background: radial-gradient(circle at top, #020617 0%, #000 55%);
+    background: #071226;
 }
 .vit-auth-card {
-    background:
-        radial-gradient(circle at top left, rgba(59, 130, 246, 0.25), transparent 55%),
-        radial-gradient(circle at top right, rgba(14, 165, 233, 0.2), transparent 60%),
-        linear-gradient(135deg, #020617 0%, #000 70%);
+    background: #0c1a33;
+    border-color: #1c2d4d;
 }
 :root[data-theme="light"] .vit-auth-bg {
     background: radial-gradient(circle at top, #ffffff 0%, #e2e8f0 70%);

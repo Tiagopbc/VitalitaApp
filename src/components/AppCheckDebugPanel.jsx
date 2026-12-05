@@ -59,7 +59,7 @@ export function AppCheckDebugPanel({ onClose }) {
         zIndex: 2147483647,
         maxHeight: '45vh',
         overflowY: 'auto',
-        background: 'rgba(2,6,23,0.96)',
+        background: 'rgba(7,18,38,0.96)',
         color: '#e2e8f0',
         border: '1px solid #334155',
         borderRadius: 12,
@@ -68,7 +68,7 @@ export function AppCheckDebugPanel({ onClose }) {
     };
 
     const button = {
-        background: '#1e293b',
+        background: '#13223f',
         color: '#e2e8f0',
         border: '1px solid #334155',
         borderRadius: 6,
@@ -105,7 +105,7 @@ export function AppCheckDebugPanel({ onClose }) {
                 <div style={{ color: '#64748b' }}>sem falhas registradas</div>
             ) : (
                 log.map((entry, i) => (
-                    <div key={i} style={{ borderTop: '1px solid #1e293b', paddingTop: 4, marginTop: 4 }}>
+                    <div key={i} style={{ borderTop: '1px solid #13223f', paddingTop: 4, marginTop: 4 }}>
                         <span style={{ color: '#64748b' }}>{new Date(entry.t).toLocaleString('pt-BR')}</span>
                         {' · '}
                         <span style={{ color: entry.stage === 'token:recuperado' ? '#86efac' : '#fca5a5' }}>

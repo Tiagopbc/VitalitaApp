@@ -27,8 +27,8 @@ export function StudentDetail({
     onCancelUnlink
 }) {
     return (
-        <div className="min-h-screen bg-[#020617] relative">
-            <div className="sticky top-0 z-30 bg-[#020617]/80 backdrop-blur-xl border-b border-white/5 p-4 transition-all">
+        <div className="min-h-screen bg-[#071226] relative">
+            <div className="sticky top-0 z-30 bg-[#071226]/80 backdrop-blur-xl border-b border-white/5 p-4 transition-all">
                 <div className="flex items-center justify-between max-w-5xl mx-auto">
                     <Button
                         variant="outline-primary"
@@ -55,14 +55,14 @@ export function StudentDetail({
             </div>
 
             {/* SEÇÃO HERO: Perfil + Abas */}
-            <div className="pt-8 pb-2 bg-gradient-to-b from-[#020617] to-[#0f172a]/50">
+            <div className="pt-8 pb-2 bg-gradient-to-b from-[#071226] to-[#0c1a33]/50">
                 {/* Informações de Perfil Centralizadas */}
                 <div className="flex flex-col items-center justify-center animate-in fade-in slide-in-from-top-2 duration-700 mb-6">
                     <div className="relative mb-3">
-                        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-3xl font-bold text-on-color shadow-lg shadow-cyan-500/20 ring-4 ring-black/50">
+                        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-3xl font-bold text-on-color shadow-lg ring-4 ring-black/50">
                             {student.displayName?.charAt(0)}
                         </div>
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-green-500 border-[3px] border-[#020617] shadow-sm"></div>
+                        <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-green-500 border-[3px] border-[#071226] shadow-sm"></div>
                     </div>
                     <h2 className="text-2xl font-bold text-white text-center mb-1">
                         {student.displayName}
@@ -81,7 +81,7 @@ export function StudentDetail({
                         <button
                             onClick={() => onTabChange('workouts')}
                             className={`px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 ${activeTab === 'workouts'
-                                ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/25'
+                                ? 'bg-cyan-500 text-black shadow-lg'
                                 : 'text-slate-400 hover:text-white hover:bg-white/5'
                                 }`}
                         >
@@ -90,7 +90,7 @@ export function StudentDetail({
                         <button
                             onClick={() => onTabChange('history')}
                             className={`px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-300 ${activeTab === 'history'
-                                ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/25'
+                                ? 'bg-cyan-500 text-black shadow-lg'
                                 : 'text-slate-400 hover:text-white hover:bg-white/5'
                                 }`}
                         >
