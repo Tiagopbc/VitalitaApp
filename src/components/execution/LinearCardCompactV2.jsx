@@ -238,7 +238,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
     }
 
     return (
-        <div className={`rounded-[24px] p-4 flex flex-col gap-3 transition-all duration-300 relative overflow-hidden ${containerClass}`}>
+        <div className={`rounded-[24px] px-4 py-3.5 flex flex-col gap-2 transition-all duration-300 relative overflow-hidden ${containerClass}`}>
             <div className="flex justify-between items-start gap-3">
                 <div className="flex-1 min-w-0">
                     <h3 className="text-[#e2e8f0] text-[20px] font-bold leading-tight uppercase relative" style={{ whiteSpace: 'normal', wordWrap: 'break-word', overflowWrap: 'break-word', display: 'block' }}>
@@ -260,7 +260,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                 17px — ou seja, o caso mais comum do app quebrava. Com estes
                 valores sobram 12px. Mexer neles pede remedir. O `flex-wrap`
                 continua sendo a saída quando de fato não couber. */}
-            <div className="flex flex-wrap items-center gap-1 mt-2 mb-2">
+            <div className="flex flex-wrap items-center gap-1">
                 <div className="flex items-center gap-1 bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-slate-700/50">
                     <LayoutList size={10} className="text-slate-400" />
                     <span className="text-[11px] font-medium text-slate-300">{totalSets} Séries</span>
@@ -282,7 +282,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
             {progressionHint && !isExerciseFullyCompleted && (
                 <div
                     data-testid="progression-hint"
-                    className={`flex items-start gap-2 px-3 py-2 rounded-xl border text-[12px] leading-snug font-medium mb-1 ${progressionHint.type === 'increase'
+                    className={`flex items-start gap-2 px-3 py-1.5 rounded-xl border text-[12px] leading-snug font-medium ${progressionHint.type === 'increase'
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                         : progressionHint.type === 'stagnation'
                             ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
@@ -298,20 +298,20 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                 </div>
             )}
 
-            <div className="flex gap-1.5 mb-2">
+            <div className="flex gap-1.5">
                 {Array.from({ length: totalSets }).map((_, idx) => {
                     const setNum = idx + 1;
                     const isCompleted = completedSets[idx];
                     const isActive = currentSet === setNum && !isCompleted;
                     return (
-                        <div key={idx} className={`flex-1 h-8 rounded-full transition-all duration-300 relative flex items-center justify-center text-xs font-bold select-none ${isCompleted ? 'bg-emerald-900/40 border border-emerald-500/50 text-emerald-400' : isActive ? 'bg-blue-600/20 border border-blue-500 text-blue-400' : 'bg-slate-800/40 border border-slate-700/50 text-slate-400'}`} style={isActive ? { boxShadow: '0 0 15px rgba(59,130,246,0.3)' } : {}}>
+                        <div key={idx} className={`flex-1 h-7 rounded-full transition-all duration-300 relative flex items-center justify-center text-xs font-bold select-none ${isCompleted ? 'bg-emerald-900/40 border border-emerald-500/50 text-emerald-400' : isActive ? 'bg-blue-600/20 border border-blue-500 text-blue-400' : 'bg-slate-800/40 border border-slate-700/50 text-slate-400'}`} style={isActive ? { boxShadow: '0 0 15px rgba(59,130,246,0.3)' } : {}}>
                             {isCompleted ? <Check size={16} strokeWidth={3} /> : setNum}
                         </div>
                     );
                 })}
             </div>
 
-            <div className="flex flex-col gap-3 relative leading-none z-10">
+            <div className="flex flex-col gap-2 relative leading-none z-10">
                 {itemsToRender.map((item, index) => {
                     const isPerSideL = item.weightMode === 'per_side';
                     const dispW = isPerSideL ? (parseFloat(item.baseWeight) || (parseFloat(item.weight) / 2) || 0) : (parseFloat(item.weight) || (index === 0 ? parseFloat(suggestedWeight) : 0) || 0);
@@ -319,52 +319,54 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                     
                     return (
                         <div key={item.id} className="relative">
-                            {index > 0 && (
-                                <div className="flex justify-center items-center gap-1.5 -mt-4 mb-2 relative z-0">
-                                    <div className="bg-slate-900 border border-slate-700 p-0.5 rounded-full text-cyan-500">
-                                        <ArrowDown size={14}/>
+                            <div className="grid grid-cols-2 gap-3 relative z-10 w-full">
+                                <div className="flex flex-col gap-1 w-full">
+                                    <div className="flex items-center justify-between gap-1 h-7 px-2">
+                                        {/* Na redução, o rótulo da coluna vira o da própria
+                                            redução: "PESO (TOT)" já aparece logo acima, na
+                                            primeira linha, e a faixa separada que dizia
+                                            "1ª REDUÇÃO" custava uma linha inteira de altura —
+                                            o que fazia o drop set não caber na tela no Modo Foco. */}
+                                        {index > 0 && !isPerSideL ? (
+                                            <span className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider truncate flex-1 flex items-center justify-center gap-1">
+                                                <ArrowDown size={12} className="shrink-0" />
+                                                {index}ª Redução
+                                            </span>
+                                        ) : (
+                                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider truncate flex-1 text-center">
+                                                {isPerSideL ? `LADO • TOT: ${item.weight||"0"}` : 'PESO (TOT)'}
+                                            </span>
+                                        )}
+                                        <button onClick={() => toggleLocalWeightMode(index)} aria-label="Alternar peso por lado" className={`p-1 rounded-full ${isPerSideL ? 'bg-purple-500/20 text-purple-400' : 'bg-slate-800 text-slate-500'}`}><Scale size={13} /></button>
                                     </div>
-                                    <span className="text-[9px] font-bold text-cyan-500/80 uppercase tracking-wider bg-slate-900 border border-slate-700 rounded-full px-2 py-0.5">
-                                        {index}ª Redução
-                                    </span>
-                                </div>
-                            )}
-                            <div className="grid grid-cols-2 gap-3 relative z-10 w-full mb-1">
-                                <div className="flex flex-col gap-1.5 w-full">
-                                    <div className="flex items-center justify-between gap-1 h-8 px-2">
-                                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider truncate flex-1 text-center">
-                                            {isPerSideL ? `LADO • TOT: ${item.weight||"0"}` : 'PESO (TOT)'}
-                                        </span>
-                                        <button onClick={() => toggleLocalWeightMode(index)} aria-label="Alternar peso por lado" className={`p-1.5 rounded-full ${isPerSideL ? 'bg-purple-500/20 text-purple-400' : 'bg-slate-800 text-slate-500'}`}><Scale size={13} /></button>
-                                    </div>
-                                    <div className={`bg-[#0f172a] border ${isPerSideL?'border-purple-500/50 shadow-[0_0_10px_rgba(168,85,247,0.1)]': (index > 0 ? 'border-cyan-500/30' : 'border-slate-800')} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between relative h-[56px] md:h-[64px]`}>
-                                        <button onClick={() => decrementWeight(index)} aria-label="Diminuir peso" className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-slate-800/50 border border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-800"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
+                                    <div className={`bg-[#0f172a] border ${isPerSideL?'border-purple-500/50 shadow-[0_0_10px_rgba(168,85,247,0.1)]': (index > 0 ? 'border-cyan-500/30' : 'border-slate-800')} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between relative h-[48px] md:h-[64px]`}>
+                                        <button onClick={() => decrementWeight(index)} aria-label="Diminuir peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-slate-800/50 border border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-800"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         <div className="flex-1 flex flex-col items-center justify-center cursor-pointer active:scale-95 text-center" onClick={() => openKeypad('weight', index)}>
                                             <div className={`text-xl md:text-2xl font-bold leading-none tracking-tight ${!formattedDisplay || formattedDisplay === '0' ? 'text-slate-400' : isPerSideL ? 'text-purple-400' : (index>0?'text-white':'text-white')}`}>
                                                 {formattedDisplay}
                                             </div>
                                         </div>
-                                        <button onClick={() => incrementWeight(index)} aria-label="Aumentar peso" className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
+                                        <button onClick={() => incrementWeight(index)} aria-label="Aumentar peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         {index === 0 && !item.weight && suggestedWeight && (
                                             <div className="absolute top-1 left-1/2 -translate-x-1/2 -mt-1 opacity-0 group-hover:opacity-100 pointer-events-none"><span className="text-[9px] text-slate-300 bg-slate-800/90 px-1.5 rounded border border-slate-700">Hist: {suggestedWeight}</span></div>
                                         )}
                                     </div>
                                 </div>
-                                <div className="flex flex-col gap-1.5 w-full">
-                                    <div className="flex items-center justify-between h-8 px-2">
+                                <div className="flex flex-col gap-1 w-full">
+                                    <div className="flex items-center justify-between h-7 px-2">
                                         <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider text-center flex-1">Repetições</span>
                                         {index > 0 && (
-                                            <button onClick={() => handleRemoveDrop(index)} aria-label="Remover redução" className="p-1.5 text-slate-500 hover:text-red-400"><Minus size={13}/></button>
+                                            <button onClick={() => handleRemoveDrop(index)} aria-label="Remover redução" className="p-1 text-slate-500 hover:text-red-400"><Minus size={13}/></button>
                                         )}
                                     </div>
-                                    <div className={`bg-[#0f172a] border ${index>0?'border-slate-800':'border-slate-800'} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between h-[56px] md:h-[64px]`}>
-                                        <button onClick={() => decrementReps(index)} aria-label="Diminuir repetições" className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-slate-800/50 border border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-800"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
+                                    <div className={`bg-[#0f172a] border ${index>0?'border-slate-800':'border-slate-800'} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between h-[48px] md:h-[64px]`}>
+                                        <button onClick={() => decrementReps(index)} aria-label="Diminuir repetições" className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-slate-800/50 border border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-800"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         <div className="flex-1 flex flex-col items-center justify-center cursor-pointer active:scale-95" onClick={() => openKeypad('reps', index)}>
                                             <div className={`text-xl md:text-2xl font-bold leading-none tracking-tight ${!item.reps && (index===0?suggestedReps:null) ? 'text-slate-400' : 'text-white'}`}>
                                                 {item.reps || (index===0?suggestedReps:null) || "0"}
                                             </div>
                                         </div>
-                                        <button onClick={() => incrementReps(index)} aria-label="Aumentar repetições" className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
+                                        <button onClick={() => incrementReps(index)} aria-label="Aumentar repetições" className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                     </div>
                                 </div>
                             </div>
@@ -374,17 +376,17 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
             </div>
 
             {isCascadingAllowed && (
-                 <button onClick={handleAddDrop} disabled={isCurrentSetCompleted} className="mt-1 mb-2 mx-auto text-[10px] uppercase font-bold text-slate-400 border border-dashed border-slate-700 rounded-xl py-2 px-6 hover:border-cyan-500 hover:text-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors w-fit">
+                 <button onClick={handleAddDrop} disabled={isCurrentSetCompleted} className="mx-auto text-[10px] uppercase font-bold text-slate-400 border border-dashed border-slate-700 rounded-xl py-1.5 px-6 hover:border-cyan-500 hover:text-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors w-fit">
                       + Adicionar Redução / Drop
                  </button>
             )}
 
-            <button onClick={handleCompleteSet} disabled={isCurrentSetCompleted} className={`w-auto min-w-[240px] px-8 self-center py-3 rounded-[20px] font-bold text-base tracking-wide shadow-lg transition-all duration-300 flex items-center justify-center gap-2 ${isCurrentSetCompleted ? 'bg-emerald-500/20 text-emerald-400 cursor-default border border-emerald-500/20' : 'bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-on-color shadow-cyan-500/20 hover:shadow-cyan-500/40 active:scale-[0.98]'}`}>
-                {isCurrentSetCompleted ? <><CheckCircle2 size={24} strokeWidth={2.5} /> SÉRIE CONCLUÍDA</> : <>CONCLUIR SÉRIE {currentSet} {hasDrops ? '(COMPLETA)' : ''} <ArrowRight size={22} strokeWidth={2.5} /></>}
+            <button onClick={handleCompleteSet} disabled={isCurrentSetCompleted} className={`w-auto min-w-[240px] px-8 self-center py-2.5 rounded-[20px] font-bold text-base tracking-wide shadow-lg transition-all duration-300 flex items-center justify-center gap-2 ${isCurrentSetCompleted ? 'bg-emerald-500/20 text-emerald-400 cursor-default border border-emerald-500/20' : 'bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-on-color shadow-cyan-500/20 hover:shadow-cyan-500/40 active:scale-[0.98]'}`}>
+                {isCurrentSetCompleted ? <><CheckCircle2 size={24} strokeWidth={2.5} /> SÉRIE CONCLUÍDA</> : <>CONCLUIR SÉRIE {currentSet} <ArrowRight size={22} strokeWidth={2.5} /></>}
             </button>
 
-            <div className="pt-2">
-                <input type="text" value={observation || ''} onChange={(e) => onUpdateNotes(exerciseId, e.target.value)} aria-label="Observação" placeholder="Adicionar observação..." className="w-full bg-transparent border-b border-slate-700/50 text-xs text-slate-300 py-3 focus:border-cyan-500/50 focus:text-slate-200 outline-none transition-colors placeholder:text-slate-500" />
+            <div>
+                <input type="text" value={observation || ''} onChange={(e) => onUpdateNotes(exerciseId, e.target.value)} aria-label="Observação" placeholder="Adicionar observação..." className="w-full bg-transparent border-b border-slate-700/50 text-xs text-slate-300 py-2 focus:border-cyan-500/50 focus:text-slate-200 outline-none transition-colors placeholder:text-slate-500" />
             </div>
 
             <NumericKeypad isOpen={keypadOpen} onClose={() => setKeypadOpen(false)} onConfirm={handleKeypadConfirm} initialValue={numpadInitial} title={numpadTitle} />

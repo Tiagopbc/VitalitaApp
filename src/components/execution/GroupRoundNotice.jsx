@@ -29,7 +29,7 @@ export function GroupRoundNotice({ round, currentSet, totalSets }) {
         return (
             <div
                 data-testid="group-round-notice"
-                className="flex flex-col gap-2 px-3 py-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/40 mb-1"
+                className="flex flex-col gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/40"
             >
                 <div className="flex items-center gap-1.5 text-cyan-300 text-[11px] font-bold uppercase tracking-wide">
                     <Link2 size={12} className="shrink-0" />
@@ -79,7 +79,7 @@ export function GroupRoundNotice({ round, currentSet, totalSets }) {
     return (
         <div
             data-testid="group-round-notice"
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/25 mb-1"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/25"
         >
             {round.isLastMember
                 ? <RotateCcw size={13} className="shrink-0 text-cyan-400" />

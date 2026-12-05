@@ -7,7 +7,7 @@ import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '../design-system/Button';
 
-export function FinishWorkoutFooter({ saving, onFinish }) {
+export function FinishWorkoutFooter({ saving, onFinish, compact = false }) {
     return (
         /* `mt-auto` encosta o rodapé na base da tela sem `position:
            fixed` — com ficha curta (série de linha única) o
@@ -15,10 +15,15 @@ export function FinishWorkoutFooter({ saving, onFinish }) {
            rendia toque errado. O `pb` não repete
            `env(safe-area-inset-bottom)`: o `body` já reserva esse
            espaço e somar de novo deixava o botão boiando acima do
-           rodapé real. */
+           rodapé real.
+
+           `compact` (Modo Foco): o `pt-8` vira `pt-3`. Lá a ficha mora num
+           `<main>` próprio, separado do rodapé, então não há risco de colar no
+           "CONCLUIR SÉRIE" — e os 20px fazem falta para drop set e bi-set
+           caberem na tela sem rolar. */
         <div
             data-testid="workout-finish-footer"
-            className="w-full mt-auto pt-8 pb-1"
+            className={`w-full mt-auto ${compact ? 'pt-3' : 'pt-8'} pb-1`}
         >
             <div className="max-w-2xl mx-auto flex justify-center">
                 <div className="space-y-4 w-full flex flex-col items-center px-4">
