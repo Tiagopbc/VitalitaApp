@@ -1,35 +1,41 @@
 /**
  * DailyQuoteCard.jsx
- * Card do "pensamento do dia" na home, com o botão de compartilhar e o canvas
- * oculto (ShareableQuoteCard) que vira a imagem compartilhada. JSX movido de
- * HomeDashboard (D17); o estado vem de useShareQuote.
+ * "Pensamento do dia" no fim da home: frase em destaque, autor e o
+ * Compartilhar em texto. O canvas oculto (ShareableQuoteCard) vira a imagem
+ * compartilhada; o estado vem de useShareQuote.
  */
 import React from 'react';
-import { Star, Share2 } from 'lucide-react';
 import { ShareableQuoteCard } from '../sharing/ShareableQuoteCard';
 
+// As frases guardam o autor depois de " — " (motivationalQuotes.js).
+function splitQuote(quote) {
+    const index = quote.lastIndexOf(' — ');
+    if (index === -1) return { text: quote, author: '' };
+    return { text: quote.slice(0, index), author: quote.slice(index + 3) };
+}
+
 export function DailyQuoteCard({ quote, userName, sharing, onShare, shareRef }) {
+    const { text, author } = splitQuote(quote);
+
     return (
         <>
-            {/* 3. MOTIVACIONAL */}
-            <div className="mb-6 p-5 lg:mb-8 lg:p-6 rounded-2xl text-center bg-gradient-to-br from-blue-500/5 to-cyan-500/5 border border-blue-500/10 relative group">
-                <Star size={20} className="text-cyan-400 mx-auto mb-3" />
-                <p className="text-sm text-slate-300 italic font-medium">
-                    &quot;{quote}&quot;
+            <section className="mt-6 px-1" aria-label="Pensamento do dia">
+                <p className="mb-2 text-xs font-semibold text-slate-400">Pensamento do dia</p>
+                <p className="font-heading text-[17px] font-semibold leading-snug text-white">
+                    “{text}”
                 </p>
-                <button
-                    onClick={onShare}
-                    disabled={sharing}
-                    className="absolute top-3 right-3 p-2 rounded-full bg-slate-800/50 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-400 transition-colors"
-                    title="Compartilhar pensamento"
-                >
-                    {sharing ? (
-                        <div className="w-4 h-4 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
-                    ) : (
-                        <Share2 size={16} />
-                    )}
-                </button>
-            </div>
+                <div className="mt-1 flex items-center justify-between">
+                    <span className="text-[13px] text-slate-400">{author}</span>
+                    <button
+                        type="button"
+                        onClick={onShare}
+                        disabled={sharing}
+                        className="-mr-2 px-2 py-3 text-xs font-semibold text-cyan-400 disabled:opacity-50"
+                    >
+                        {sharing ? 'Gerando imagem…' : 'Compartilhar'}
+                    </button>
+                </div>
+            </section>
 
             <ShareableQuoteCard
                 ref={shareRef}

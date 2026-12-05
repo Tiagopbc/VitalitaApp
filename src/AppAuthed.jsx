@@ -359,7 +359,6 @@ function AppAuthedContent() {
                                         onNavigateToCreateWorkout={handleCreateWorkout}
                                         onNavigateToWorkout={startWorkout}
                                         onNavigateToHistory={handleOpenHistory}
-                                        onNavigateToAchievements={() => navigate('/profile')}
                                         onNavigateToMyWorkouts={() => navigate('/workouts')}
                                         user={user}
                                     />
