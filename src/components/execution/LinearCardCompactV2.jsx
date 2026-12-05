@@ -29,7 +29,8 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
     onToggleWeightMode,
     onValidationError,
     progressionHint,
-    groupRound
+    groupRound,
+    fill = false
 }) {
     const completedCount = completedSets.filter(Boolean).length;
     const isExerciseFullyCompleted = completedCount === totalSets && totalSets > 0;
@@ -37,6 +38,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
 
     const isCascadingAllowed = ['Drop-set', 'Bi-set', 'Rest-Pause', 'Cluster set'].includes(method);
     const hasDrops = drops && drops.length > 0;
+    const roomy = fill && !hasDrops && !groupRound;
 
     const itemsToRender = hasDrops ? drops.map((d, i) => ({ ...d, index: i })) : [{
         id: 'main', index: 0, weight, reps: actualReps, weightMode, baseWeight
@@ -238,7 +240,19 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
     }
 
     return (
-        <div className={`rounded-[24px] px-4 py-3.5 flex flex-col gap-2 transition-all duration-300 relative overflow-hidden ${containerClass}`}>
+        /* `fill` (Modo Foco): o card toma a altura que o `<main>` oferece e os
+           cinco blocos abaixo se espalham por ela (`justify-between`). Sem
+           isso, o exercício de uma variação ficava um card baixinho boiando no
+           meio da tela, bem menor que o de drop set. Os blocos existem só para
+           isso: fora do `fill` o card tem o mesmo `gap-2` entre eles e por
+           dentro, então nada muda no modo normal.
+
+           O `gap-2` continua sendo o mínimo: a sobra entra nos vãos, nunca no
+           tamanho mínimo do card — senão drop set e bi-set, que já ficam no
+           limite da tela, voltariam a rolar. Pelo mesmo motivo os controles
+           maiores (`roomy`) só valem para o exercício de uma variação. */
+        <div data-testid="exercise-card" className={`rounded-[24px] px-4 py-3.5 flex flex-col transition-all duration-300 relative overflow-hidden gap-2 ${fill ? 'flex-1 min-h-min justify-between' : ''} ${containerClass}`}>
+            <div className="flex flex-col gap-2">
             <div className="flex justify-between items-start gap-3">
                 <div className="flex-1 min-w-0">
                     <h3 className="text-[#e2e8f0] text-[20px] font-bold leading-tight uppercase relative" style={{ whiteSpace: 'normal', wordWrap: 'break-word', overflowWrap: 'break-word', display: 'block' }}>
@@ -298,13 +312,15 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                 </div>
             )}
 
+            </div>
+
             <div className="flex gap-1.5">
                 {Array.from({ length: totalSets }).map((_, idx) => {
                     const setNum = idx + 1;
                     const isCompleted = completedSets[idx];
                     const isActive = currentSet === setNum && !isCompleted;
                     return (
-                        <div key={idx} className={`flex-1 h-7 rounded-full transition-all duration-300 relative flex items-center justify-center text-xs font-bold select-none ${isCompleted ? 'bg-emerald-900/40 border border-emerald-500/50 text-emerald-400' : isActive ? 'bg-blue-600/20 border border-blue-500 text-blue-400' : 'bg-slate-800/40 border border-slate-700/50 text-slate-400'}`} style={isActive ? { boxShadow: '0 0 15px rgba(59,130,246,0.3)' } : {}}>
+                        <div key={idx} className={`flex-1 ${roomy ? 'h-10' : 'h-7'} rounded-full transition-all duration-300 relative flex items-center justify-center text-xs font-bold select-none ${isCompleted ? 'bg-emerald-900/40 border border-emerald-500/50 text-emerald-400' : isActive ? 'bg-blue-600/20 border border-blue-500 text-blue-400' : 'bg-slate-800/40 border border-slate-700/50 text-slate-400'}`} style={isActive ? { boxShadow: '0 0 15px rgba(59,130,246,0.3)' } : {}}>
                             {isCompleted ? <Check size={16} strokeWidth={3} /> : setNum}
                         </div>
                     );
@@ -339,7 +355,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                                         )}
                                         <button onClick={() => toggleLocalWeightMode(index)} aria-label="Alternar peso por lado" className={`p-1 rounded-full ${isPerSideL ? 'bg-purple-500/20 text-purple-400' : 'bg-slate-800 text-slate-500'}`}><Scale size={13} /></button>
                                     </div>
-                                    <div className={`bg-[#0f172a] border ${isPerSideL?'border-purple-500/50 shadow-[0_0_10px_rgba(168,85,247,0.1)]': (index > 0 ? 'border-cyan-500/30' : 'border-slate-800')} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between relative h-[48px] md:h-[64px]`}>
+                                    <div className={`bg-[#0f172a] border ${isPerSideL?'border-purple-500/50 shadow-[0_0_10px_rgba(168,85,247,0.1)]': (index > 0 ? 'border-cyan-500/30' : 'border-slate-800')} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between relative ${roomy ? 'h-[60px]' : 'h-[48px]'} md:h-[64px]`}>
                                         <button onClick={() => decrementWeight(index)} aria-label="Diminuir peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-slate-800/50 border border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-800"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         <div className="flex-1 flex flex-col items-center justify-center cursor-pointer active:scale-95 text-center" onClick={() => openKeypad('weight', index)}>
                                             <div className={`text-xl md:text-2xl font-bold leading-none tracking-tight ${!formattedDisplay || formattedDisplay === '0' ? 'text-slate-400' : isPerSideL ? 'text-purple-400' : (index>0?'text-white':'text-white')}`}>
@@ -359,7 +375,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                                             <button onClick={() => handleRemoveDrop(index)} aria-label="Remover redução" className="p-1 text-slate-500 hover:text-red-400"><Minus size={13}/></button>
                                         )}
                                     </div>
-                                    <div className={`bg-[#0f172a] border ${index>0?'border-slate-800':'border-slate-800'} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between h-[48px] md:h-[64px]`}>
+                                    <div className={`bg-[#0f172a] border ${index>0?'border-slate-800':'border-slate-800'} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between ${roomy ? 'h-[60px]' : 'h-[48px]'} md:h-[64px]`}>
                                         <button onClick={() => decrementReps(index)} aria-label="Diminuir repetições" className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-slate-800/50 border border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-800"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         <div className="flex-1 flex flex-col items-center justify-center cursor-pointer active:scale-95" onClick={() => openKeypad('reps', index)}>
                                             <div className={`text-xl md:text-2xl font-bold leading-none tracking-tight ${!item.reps && (index===0?suggestedReps:null) ? 'text-slate-400' : 'text-white'}`}>
@@ -375,6 +391,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                 })}
             </div>
 
+            <div className="flex flex-col gap-2">
             {isCascadingAllowed && (
                  <button onClick={handleAddDrop} disabled={isCurrentSetCompleted} className="mx-auto text-[10px] uppercase font-bold text-slate-400 border border-dashed border-slate-700 rounded-xl py-1.5 px-6 hover:border-cyan-500 hover:text-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors w-fit">
                       + Adicionar Redução / Drop
@@ -385,12 +402,14 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                 {isCurrentSetCompleted ? <><CheckCircle2 size={24} strokeWidth={2.5} /> SÉRIE CONCLUÍDA</> : <>CONCLUIR SÉRIE {currentSet} <ArrowRight size={22} strokeWidth={2.5} /></>}
             </button>
 
+            </div>
+
             <div>
                 <input type="text" value={observation || ''} onChange={(e) => onUpdateNotes(exerciseId, e.target.value)} aria-label="Observação" placeholder="Adicionar observação..." className="w-full bg-transparent border-b border-slate-700/50 text-xs text-slate-300 py-2 focus:border-cyan-500/50 focus:text-slate-200 outline-none transition-colors placeholder:text-slate-500" />
+                <div ref={cardEndRef} className="h-1" />
             </div>
 
             <NumericKeypad isOpen={keypadOpen} onClose={() => setKeypadOpen(false)} onConfirm={handleKeypadConfirm} initialValue={numpadInitial} title={numpadTitle} />
-            <div ref={cardEndRef} className="h-1" />
         </div>
     );
 });

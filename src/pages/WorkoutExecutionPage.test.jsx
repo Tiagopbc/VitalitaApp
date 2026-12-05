@@ -344,6 +344,10 @@ describe('WorkoutExecutionPage', () => {
         // `justify-center` cortaria o topo de uma ficha mais alta que a tela.
         expect(main.className).not.toContain('justify-center');
         expect(screen.getByTestId('focus-card-slot').className).toContain('my-auto');
+        // O invólucro cresce até um teto, para o card de uma variação ter a
+        // altura de um drop set em vez de boiar baixinho no meio da tela.
+        expect(screen.getByTestId('focus-card-slot').className).toContain('flex-1');
+        expect(screen.getByTestId('focus-card-slot').className).toContain('max-h-[36rem]');
     });
 
     // Modo Foco cabe numa tela: a página tem altura travada, o documento não
