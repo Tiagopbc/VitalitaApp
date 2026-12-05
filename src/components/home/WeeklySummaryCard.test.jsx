@@ -49,6 +49,12 @@ describe('WeeklySummaryCard', () => {
         expect(screen.getByText('Faltam 4 treinos e restam 2 dias.')).toBeInTheDocument();
     });
 
+    it('não conta hoje como chance se já treinou hoje', () => {
+        // Sábado: 3 de 5 com sábado incluído; só o domingo ainda conta.
+        renderCard({ completedThisWeek: 3, weekDays: week([0, 1, 5]) });
+        expect(screen.getByText('Faltam 2 treinos e resta 1 dia.')).toBeInTheDocument();
+    });
+
     it('comemora a meta batida', () => {
         renderCard({ completedThisWeek: 5 });
         expect(screen.getByText('Meta batida. Bom trabalho.')).toBeInTheDocument();
