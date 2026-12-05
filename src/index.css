@@ -269,6 +269,14 @@
         padding-right: env(safe-area-inset-right);
     }
 
+    /* Modo Foco: o documento não rola nem estica no "elástico" do iOS — ver
+       `useLockDocumentScroll`. */
+    html.scroll-locked,
+    html.scroll-locked body {
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
     /*
      * Tipografia fluida: rem respeita a preferência de fonte do usuário e
      * clamp() escala suavemente entre mobile e desktop.

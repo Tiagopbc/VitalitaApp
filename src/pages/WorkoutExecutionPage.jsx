@@ -32,6 +32,7 @@ import { useFinishWorkoutFlow } from '../hooks/workout-execution/useFinishWorkou
 import { useWorkoutShare } from '../hooks/workout-execution/useWorkoutShare';
 import { useRestPreferences } from '../hooks/workout-execution/useRestPreferences';
 import { useSessionAutoSync } from '../hooks/workout-execution/useSessionAutoSync';
+import { useLockDocumentScroll } from '../hooks/workout-execution/useLockDocumentScroll';
 import { focusGroupBehaviorLabel } from '../utils/exerciseGroups';
 import { computeSessionStats } from '../utils/computeSessionStats';
 
@@ -83,6 +84,9 @@ export function WorkoutExecutionPage({ user }) {
         handleAutoStartChange,
         toggleFocusMode
     } = useRestPreferences(user);
+
+    // No Modo Foco a tela não rola: só a ficha, por dentro, se não couber.
+    useLockDocumentScroll(focusMode && !loading);
 
     // --- NAVEGAÇÃO (Modo Foco, série ativa, avanço bi-set/circuito) ---
     const {
@@ -175,11 +179,17 @@ export function WorkoutExecutionPage({ user }) {
     // mais alta que a tela e o rodapé nunca encostaria embaixo. Com
     // `flex flex-col`, o `<main>` toma a sobra e empurra o "FINALIZAR TREINO"
     // para o fim da tela, sem precisar de botão flutuante.
+    //
+    // No Modo Foco a altura é travada (`h-` + `overflow-hidden`, e o documento
+    // não rola — `useLockDocumentScroll`): a navegação Anterior/Próximo e o
+    // "FINALIZAR TREINO" ficam sempre na tela, e quem rola, se precisar, é só
+    // a ficha (ver ExecutionExerciseList). Antes a página inteira rolava as
+    // poucas dezenas de pixels de sobra e escondia a navegação atrás da barra.
     return (
         <div
             data-testid="workout-execution-page"
             data-focus-mode={focusMode ? 'true' : 'false'}
-            className="flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col bg-[#020617] p-4 font-sans text-slate-100 selection:bg-cyan-500/30"
+            className={`flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col bg-[#020617] p-4 font-sans text-slate-100 selection:bg-cyan-500/30 ${focusMode ? 'h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-hidden' : ''}`}
         >
             {/* LOADER DE FINALIZAÇÃO DA SESSÃO */}
             {isFinishingSession && <FinishingSessionOverlay />}
@@ -209,7 +219,7 @@ export function WorkoutExecutionPage({ user }) {
                 onChoose={handleResolveSessionConflict}
                 onKeepRecommended={() => handleResolveSessionConflict(sessionConflict?.source)}
             />
-            <div className="max-w-2xl mx-auto flex flex-1 w-full flex-col">
+            <div className="max-w-2xl mx-auto flex flex-1 min-h-0 w-full flex-col">
 
                 <ExecutionTopBar
                     onBack={() => onFinish()}

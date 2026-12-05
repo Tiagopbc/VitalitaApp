@@ -319,11 +319,37 @@ describe('WorkoutExecutionPage', () => {
         const main = container.querySelector('main');
 
         expect(main.className).toContain('flex-1');
-        expect(main.className).not.toContain('justify-center');
+        expect(screen.queryByTestId('focus-card-slot')).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: 'FOCO' }));
 
-        expect(main.className).toContain('justify-center');
+        // `my-auto` e não `justify-center`: num contêiner rolável, o
+        // `justify-center` cortaria o topo de uma ficha mais alta que a tela.
+        expect(main.className).not.toContain('justify-center');
+        expect(screen.getByTestId('focus-card-slot').className).toContain('my-auto');
+    });
+
+    // Modo Foco cabe numa tela: a página tem altura travada, o documento não
+    // rola e só a ficha rola por dentro quando não cabe (bi-set, drop set).
+    it('locks the page to the viewport in focus mode, scrolling only the card', () => {
+        const { container } = render(<WorkoutExecutionPage user={{ uid: 'u1' }} />);
+        const page = screen.getByTestId('workout-execution-page');
+        const main = container.querySelector('main');
+
+        expect(page.className).not.toContain('overflow-hidden');
+        expect(document.documentElement).not.toHaveClass('scroll-locked');
+
+        fireEvent.click(screen.getByRole('button', { name: 'FOCO' }));
+
+        expect(page.className).toContain('h-[calc(100dvh');
+        expect(page.className).toContain('overflow-hidden');
+        expect(main.className).toContain('min-h-0');
+        expect(main.className).toContain('overflow-y-auto');
+        expect(document.documentElement).toHaveClass('scroll-locked');
+
+        fireEvent.click(screen.getByRole('button', { name: 'FOCO' }));
+
+        expect(document.documentElement).not.toHaveClass('scroll-locked');
     });
 
     // O modo de execução (normal ou Foco) é lembrado no perfil: o próximo

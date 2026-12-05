@@ -12,21 +12,33 @@ import { computeGroupSegments, getGroupRoundPreview } from '../../utils/exercise
 export function ExecutionExerciseList({ focusMode, exercises, currentExerciseIndex, activeSetIndices, progression, cardHandlers }) {
     return (
         <>
-            {/* `flex-1` absorve a sobra de altura. No Modo Foco a ficha
-                ainda é centralizada nessa sobra; quando ela é mais alta que
-                a tela o próprio `flex-1` cresce e a página rola normalmente,
-                sem cortar o topo. */}
-            <main className={`px-4 mt-2 space-y-4 flex-1 ${focusMode ? 'flex flex-col justify-center' : ''}`}>
+            {/* `flex-1` absorve a sobra de altura.
+
+                No Modo Foco a página tem a altura exata da tela (ver
+                WorkoutExecutionPage): a navegação fica no topo, o "FINALIZAR
+                TREINO" embaixo, e só este `<main>` pode rolar — `min-h-0`
+                deixa ele encolher abaixo do conteúdo, senão o flex o esticaria
+                e empurraria o rodapé para fora da tela. Exercício simples cabe
+                e não rola nada; bi-set com prévia da volta ou drop set com as
+                linhas de drop podem passar da altura, e aí rola só a ficha.
+
+                A centralização é por `my-auto` no invólucro, não por
+                `justify-center` no `<main>`: num contêiner rolável,
+                `justify-center` com conteúdo mais alto que ele joga o excesso
+                para cima do topo, onde a rolagem não alcança. */}
+            <main className={`px-4 mt-2 space-y-4 flex-1 ${focusMode ? 'flex flex-col min-h-0 overflow-y-auto overscroll-contain' : ''}`}>
                 {focusMode ? (
                     exercises.length > 0 && (
-                        <ExerciseCard
-                            key={exercises[currentExerciseIndex].id}
-                            exercise={exercises[currentExerciseIndex]}
-                            activeSetIndices={activeSetIndices}
-                            progression={progression}
-                            handlers={cardHandlers}
-                            groupRound={getGroupRoundPreview(exercises, currentExerciseIndex)}
-                        />
+                        <div data-testid="focus-card-slot" className="my-auto">
+                            <ExerciseCard
+                                key={exercises[currentExerciseIndex].id}
+                                exercise={exercises[currentExerciseIndex]}
+                                activeSetIndices={activeSetIndices}
+                                progression={progression}
+                                handlers={cardHandlers}
+                                groupRound={getGroupRoundPreview(exercises, currentExerciseIndex)}
+                            />
+                        </div>
                     )
                 ) : (
                     computeGroupSegments(exercises).map((segment) => (
