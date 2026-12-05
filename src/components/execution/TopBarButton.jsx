@@ -5,7 +5,7 @@ import React from 'react';
  * ações de navegação/destrutivas podem ser icon-only (rótulo vira aria-label)
  * para a barra caber sem rolagem.
  */
-export const TopBarButton = ({ icon, label, variant = 'default', onClick, active, iconOnly = false, prominence = 'compact' }) => {
+export const TopBarButton = ({ icon, label, ariaLabel, variant = 'default', onClick, active, iconOnly = false, prominence = 'compact' }) => {
     const sizeStyles = iconOnly
         ? "p-2 min-w-9 min-h-9 justify-center"
         : prominence === 'large'
@@ -23,7 +23,9 @@ export const TopBarButton = ({ icon, label, variant = 'default', onClick, active
 
     const variants = {
         primary: "bg-cyan-500/10 text-cyan-400 border-cyan-500/50 hover:bg-cyan-500/20",
-        danger: "bg-red-500/10 text-red-400 border-red-500/20 hover:bg-red-500/20",
+        // Borda a 40% para o contorno pesar o mesmo que o `white/25` das pílulas
+        // vizinhas; a 20% o CANCELAR do Modo Foco parecia desabilitado.
+        danger: "bg-red-500/10 text-red-400 border-red-500/40 hover:bg-red-500/20",
         // O inativo era `bg-slate-900/60 text-slate-300 border-white/10`: cinza
         // sobre quase-preto, com borda a 10% de branco. Ao lado do card de
         // execução, cheio de ciano e branco, lia como desabilitado.
@@ -47,8 +49,8 @@ export const TopBarButton = ({ icon, label, variant = 'default', onClick, active
     return (
         <button
             onClick={onClick}
-            aria-label={label}
-            title={iconOnly ? label : undefined}
+            aria-label={ariaLabel || label}
+            title={iconOnly ? (ariaLabel || label) : undefined}
             className={`${baseStyles} ${variants[variant]}`}
         >
             {React.cloneElement(icon, { size: iconSize, strokeWidth: 2.5 })}
