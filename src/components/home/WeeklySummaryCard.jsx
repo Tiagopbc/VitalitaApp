@@ -1,0 +1,107 @@
+/**
+ * WeeklySummaryCard.jsx
+ * Resumo da home (Home v3, aprovada em 05/12/2026): mostrador da meta da
+ * semana, dias em círculos pequenos e a classificação Bronze→Diamante com a
+ * régua de 12 semanas. Substitui o StreakWeeklyGoalHybrid. Toque abre o
+ * histórico, onde fica o calendário do mês.
+ */
+import React from 'react';
+import { Check } from 'lucide-react';
+import { WeekGoalDial } from './WeekGoalDial';
+import { STREAK_TIERS, RULER_WEEKS, getStreakTier } from './streakTiers';
+
+const DAY_LABELS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+
+function isSameDay(a, b) {
+    return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function weekMessage(completed, goal, daysLeft) {
+    const remaining = Math.max(0, goal - completed);
+    if (remaining === 0) return { text: 'Meta batida. Bom trabalho.', risk: false };
+    const treinos = remaining === 1 ? 'Falta 1 treino' : `Faltam ${remaining} treinos`;
+    if (remaining > daysLeft) {
+        return { text: `${treinos} e ${daysLeft === 1 ? 'resta 1 dia' : `restam ${daysLeft} dias`}.`, risk: true };
+    }
+    return { text: `${treinos} até domingo.`, risk: false };
+}
+
+export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, completedThisWeek, weekDays = [], onOpen, today = new Date() }) {
+    const goal = Math.max(1, Number(weeklyGoal) || 0);
+    const completed = Math.max(0, Number(completedThisWeek) || 0);
+    const todayIndex = weekDays.findIndex((d) => isSameDay(d.fullDate, today));
+    const daysLeft = todayIndex >= 0 ? 7 - todayIndex : 7;
+    const message = weekMessage(completed, goal, daysLeft);
+    const streak = Math.max(0, Number(currentStreak) || 0);
+    const { tier, next } = getStreakTier(streak);
+
+    return (
+        <button
+            type="button"
+            onClick={onOpen}
+            className="w-full text-left rounded-[20px] bg-slate-900 border border-slate-700 p-[18px] active:scale-[0.99] transition-transform"
+            aria-label="Resumo da semana. Abrir histórico"
+        >
+            <div className="flex items-center gap-4">
+                <WeekGoalDial completed={Math.min(completed, goal)} goal={goal} />
+                <div className="min-w-0">
+                    <h2 className="font-heading text-[17px] font-bold text-white">Meta da semana</h2>
+                    <p className={`mt-1 text-[13px] leading-snug ${message.risk ? 'text-amber-300' : 'text-slate-400'}`}>
+                        {message.text}
+                    </p>
+                </div>
+            </div>
+
+            <div className="mt-4 flex justify-between">
+                {weekDays.slice(0, 7).map((day, i) => {
+                    const isToday = i === todayIndex;
+                    return (
+                        <div key={i} className="flex flex-col items-center gap-1.5">
+                            <span className="text-[10px] font-semibold text-slate-500">{DAY_LABELS[i]}</span>
+                            <span
+                                data-testid="week-day"
+                                data-trained={day.trained ? 'true' : 'false'}
+                                className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${day.trained
+                                    ? 'bg-cyan-400'
+                                    : isToday ? 'border-2 border-cyan-400' : 'border border-slate-700'}`}
+                            >
+                                {day.trained && <Check size={12} strokeWidth={3.5} className="text-[#071226]" />}
+                            </span>
+                        </div>
+                    );
+                })}
+            </div>
+
+            <div className="my-4 border-t border-slate-700" />
+
+            <p className={`font-heading text-base font-bold ${tier.text}`}>Classificação: {tier.name}</p>
+            <p className="mt-0.5 text-xs text-slate-400">
+                {next
+                    ? `Bata a meta ${next.min} semanas seguidas para chegar ${next.name === 'Prata' ? 'à' : 'ao'} ${next.name}`
+                    : 'Nível máximo. Mantenha a sequência.'}
+            </p>
+
+            <div className="mt-3 flex items-end gap-1" aria-hidden="true">
+                {Array.from({ length: RULER_WEEKS }, (_, i) => (
+                    <span
+                        key={i}
+                        data-testid="ruler-week"
+                        data-filled={i < streak ? 'true' : 'false'}
+                        className={`flex-1 rounded-[2px] ${i % 4 === 0 ? 'h-3.5' : 'h-2.5'} ${i < streak ? tier.bar : 'bg-slate-700'}`}
+                    />
+                ))}
+            </div>
+            <div className="mt-1.5 flex justify-between text-[10px] font-semibold text-slate-500" aria-hidden="true">
+                {STREAK_TIERS.map((t) => (
+                    <span key={t.name} className={t.name === tier.name ? tier.text : ''}>
+                        {t.min ? `${t.name} · ${t.min}` : t.name}
+                    </span>
+                ))}
+            </div>
+
+            <p className="mt-3 text-xs text-slate-400">
+                Sequência atual: {streak} {streak === 1 ? 'semana' : 'semanas'} · melhor: {bestStreak || 0}
+            </p>
+        </button>
+    );
+}

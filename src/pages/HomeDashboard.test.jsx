@@ -5,10 +5,6 @@ import { HomeDashboard } from './HomeDashboard';
 import { workoutService } from '../services/workoutService';
 import { getDoc, doc } from 'firebase/firestore';
 
-vi.mock('../components/StreakWeeklyGoalHybrid', () => ({
-    StreakWeeklyGoalHybrid: () => <div>StreakWidget</div>
-}));
-
 vi.mock('../services/workoutService', () => ({
     SESSION_LIMITS: {
         dashboardRecent: 60
@@ -67,7 +63,7 @@ describe('HomeDashboard', () => {
         });
     });
 
-    it('renders greeting and streak widget', async () => {
+    it('renders greeting and weekly summary', async () => {
         render(
             <HomeDashboard
                 user={mockUser}
@@ -80,7 +76,7 @@ describe('HomeDashboard', () => {
 
         expect(screen.getByText(/Bom|Boa/)).toBeInTheDocument();
         await waitFor(() => {
-            expect(screen.getByText('StreakWidget')).toBeInTheDocument();
+            expect(screen.getByText('Meta da semana')).toBeInTheDocument();
         });
     });
 
@@ -129,23 +125,19 @@ describe('HomeDashboard', () => {
         expect(onNavigateToCreateWorkout).toHaveBeenCalled();
     });
 
-    it('navigates to achievements from next achievement card', async () => {
-        const onNavigateToAchievements = vi.fn();
+    it('não mostra mais a próxima conquista', async () => {
         render(
             <HomeDashboard
                 user={mockUser}
                 onNavigateToCreateWorkout={vi.fn()}
                 onNavigateToWorkout={vi.fn()}
                 onNavigateToHistory={vi.fn()}
-                onNavigateToAchievements={onNavigateToAchievements}
             />
         );
 
         await waitFor(() => {
-            expect(screen.getByText('Volume Inicial')).toBeInTheDocument();
+            expect(screen.getByText('Treino A')).toBeInTheDocument();
         });
-
-        fireEvent.click(screen.getByText('Ver todas'));
-        expect(onNavigateToAchievements).toHaveBeenCalled();
+        expect(screen.queryByText('Volume Inicial')).not.toBeInTheDocument();
     });
 });
