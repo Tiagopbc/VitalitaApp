@@ -33,7 +33,7 @@ import { useWorkoutShare } from '../hooks/workout-execution/useWorkoutShare';
 import { useRestPreferences } from '../hooks/workout-execution/useRestPreferences';
 import { useSessionAutoSync } from '../hooks/workout-execution/useSessionAutoSync';
 import { useLockDocumentScroll } from '../hooks/workout-execution/useLockDocumentScroll';
-import { focusGroupBehaviorLabel } from '../utils/exerciseGroups';
+import { focusGroupBehaviorLabel, getGroupRoundPreview } from '../utils/exerciseGroups';
 import { computeSessionStats } from '../utils/computeSessionStats';
 
 // --- COMPONENTE DA PÁGINA PRINCIPAL ---
@@ -163,6 +163,15 @@ export function WorkoutExecutionPage({ user }) {
     const completedExercisesCount = sessionData.exercisesCount;
     const totalExercises = displayExercises.length;
 
+    // Enquanto a volta do grupo não começou, o card mostra o bloco grande do
+    // `GroupRoundNotice` ("BI-SET — PREPARE OS DOIS" + "você alterna a cada
+    // série"), que já diz tudo o que o "Alterna em dupla" diria — os dois
+    // juntos empurravam o bi-set para fora da tela. Depois que a volta começa
+    // o bloco vira uma linha e o rótulo volta à navegação. Os dois derivam do
+    // `groupId`, então o comportamento real do grupo nunca fica sem indicação.
+    const focusRound = focusMode && exercises.length > 0 ? getGroupRoundPreview(exercises, currentExerciseIndex) : null;
+    const focusNavGroupLabel = focusRound?.roundNotStarted ? null : focusGroupBehaviorLabel(exercises, currentExerciseIndex);
+
     const cardHandlers = {
         updateExerciseSet,
         updateSetMultiple,
@@ -189,7 +198,7 @@ export function WorkoutExecutionPage({ user }) {
         <div
             data-testid="workout-execution-page"
             data-focus-mode={focusMode ? 'true' : 'false'}
-            className={`flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col bg-[#020617] p-4 font-sans text-slate-100 selection:bg-cyan-500/30 ${focusMode ? 'h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-hidden' : ''}`}
+            className={`flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col bg-[#020617] font-sans text-slate-100 selection:bg-cyan-500/30 ${focusMode ? 'h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-hidden px-4 py-2' : 'p-4'}`}
         >
             {/* LOADER DE FINALIZAÇÃO DA SESSÃO */}
             {isFinishingSession && <FinishingSessionOverlay />}
@@ -260,7 +269,7 @@ export function WorkoutExecutionPage({ user }) {
                         onNext={handleNextExercise}
                         onDiscard={handleDiscard}
                         syncStatus={syncState}
-                        groupLabel={focusGroupBehaviorLabel(exercises, currentExerciseIndex)}
+                        groupLabel={focusNavGroupLabel}
                     />
                 )}
 
@@ -308,7 +317,7 @@ export function WorkoutExecutionPage({ user }) {
 
                 {/* Footer Fim de Treino - Apenas mostra se o modal de finalização NÃO estiver visível */}
                 {!showFinishModal && (
-                    <FinishWorkoutFooter saving={saving} onFinish={() => setShowConfirmFinishModal(true)} />
+                    <FinishWorkoutFooter saving={saving} compact={focusMode} onFinish={() => setShowConfirmFinishModal(true)} />
                 )}
             </div>
         </div>

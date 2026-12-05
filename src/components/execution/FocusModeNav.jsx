@@ -28,7 +28,7 @@ import { SyncStatusBadge } from '../design-system/SyncStatusBadge';
  */
 export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onNext, onDiscard, syncStatus, groupLabel }) {
     return (
-        <div className="px-4 mb-2 mt-2 flex flex-col pointer-events-auto relative z-40">
+        <div className="px-4 mb-1 flex flex-col pointer-events-auto relative z-40">
             {groupLabel && (
                 <div className="flex justify-center mb-2">
                     <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-[10px] font-bold uppercase tracking-wide">

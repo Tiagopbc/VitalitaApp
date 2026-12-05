@@ -191,7 +191,12 @@ describe('WorkoutExecutionPage', () => {
     });
 
     it('shows the group label in focus mode for a grouped exercise whose method is Convencional', () => {
-        useWorkoutSession.mockReturnValue({ ...baseReturn, exercises: groupedExercises });
+        // Volta já começada: o bloco grande do `GroupRoundNotice` virou uma
+        // linha, então o rótulo volta para a navegação.
+        const started = groupedExercises.map((ex, i) => i === 1
+            ? { ...ex, sets: ex.sets.map(set => ({ ...set, completed: true })) }
+            : ex);
+        useWorkoutSession.mockReturnValue({ ...baseReturn, exercises: started });
         render(<WorkoutExecutionPage user={{ uid: 'u1' }} />);
 
         fireEvent.click(screen.getByRole('button', { name: 'FOCO' }));
@@ -201,6 +206,18 @@ describe('WorkoutExecutionPage', () => {
         // O texto descreve o comportamento, não o nome do método, para não
         // repetir a tag "Bi-set" que o card já mostra.
         expect(screen.getByText('Alterna em dupla')).toBeInTheDocument();
+    });
+
+    it('hides the group label while the round has not started, since the round notice already says it', () => {
+        useWorkoutSession.mockReturnValue({ ...baseReturn, exercises: groupedExercises });
+        render(<WorkoutExecutionPage user={{ uid: 'u1' }} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'FOCO' }));
+
+        // O bloco "prepare os dois" já explica a alternância; os dois juntos
+        // empurravam o bi-set para fora da tela.
+        expect(screen.queryByText('Alterna em dupla')).not.toBeInTheDocument();
+        expect(screen.getByTestId('card-group-round')).toHaveTextContent('|true');
     });
 
     it('omits the group label in focus mode for an ungrouped exercise', () => {
@@ -346,6 +363,9 @@ describe('WorkoutExecutionPage', () => {
         expect(main.className).toContain('min-h-0');
         expect(main.className).toContain('overflow-y-auto');
         expect(document.documentElement).toHaveClass('scroll-locked');
+        // Rodapé encolhido no Foco: o `pt-8` do modo normal é o que faltava
+        // para drop set e bi-set caberem.
+        expect(screen.getByTestId('workout-finish-footer').className).toContain('pt-3');
 
         fireEvent.click(screen.getByRole('button', { name: 'FOCO' }));
 
