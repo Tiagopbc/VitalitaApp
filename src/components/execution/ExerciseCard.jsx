@@ -11,8 +11,11 @@ import { LinearCardCompactV2 } from './LinearCardCompactV2';
  * `groupRound` (opcional) é o resumo da volta do grupo, vindo de
  * `getGroupRoundPreview`. Só o Modo Foco passa: na lista os exercícios do
  * grupo já aparecem juntos dentro da moldura do `ExerciseGroupCard`.
+ *
+ * `fill` (só Modo Foco) faz o card ocupar a altura do contêiner — ver
+ * `LinearCardCompactV2`.
  */
-export function ExerciseCard({ exercise: ex, activeSetIndices, progression, handlers, groupRound }) {
+export function ExerciseCard({ exercise: ex, activeSetIndices, progression, handlers, groupRound, fill = false }) {
     const {
         updateExerciseSet,
         updateSetMultiple,
@@ -63,6 +66,7 @@ export function ExerciseCard({ exercise: ex, activeSetIndices, progression, hand
             onValidationError={onValidationError}
             progressionHint={progression?.[ex.id]}
             groupRound={groupRound}
+            fill={fill}
         />
     );
 }
