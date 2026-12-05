@@ -8,6 +8,7 @@
  * compartilham, e a navegação entre as telas.
  */
 import React, { useState } from 'react';
+import { BrandMark } from '../components/design-system/BrandMark';
 import { ForgotPasswordView } from '../components/auth/ForgotPasswordView';
 import { LoginForm } from '../components/auth/LoginForm';
 import { SignupWizard } from '../components/auth/SignupWizard';
@@ -50,6 +51,7 @@ export default function LoginPage() {
         <div className="vit-auth-bg min-h-screen flex flex-col items-center justify-center px-6 py-8 text-text-primary">
             <div className="w-full max-w-[1120px] flex flex-col items-center transform -translate-y-3">
                 <header className="text-center mb-8 flex flex-col items-center">
+                    <BrandMark size={72} ring className="text-slate-100 mb-3" />
                     <h1 className="text-2xl font-bold tracking-widest uppercase text-white mb-1.5">VITALITÀ</h1>
                     <p className="text-[0.95rem] text-text-secondary mb-4">
                         {view === 'signup' ? 'Crie sua conta' : 'Seu diário inteligente de treinos'}

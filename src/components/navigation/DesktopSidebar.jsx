@@ -1,4 +1,5 @@
 import React from 'react';
+import { BrandMark } from '../design-system/BrandMark';
 import { Home, Dumbbell, PlusCircle, History, TrendingUp, Users } from 'lucide-react';
 
 export function DesktopSidebar({ activeTab, onTabChange, user, isTrainer }) {
@@ -47,19 +48,10 @@ export function DesktopSidebar({ activeTab, onTabChange, user, isTrainer }) {
         >
             {/* Seção do Logo */}
             <div className="flex items-center gap-3 px-4 mb-4 mt-2">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 p-[1px] shadow-lg shadow-blue-500/20">
-                    <div className="w-full h-full rounded-[11px] bg-black/40 flex items-center justify-center overflow-hidden">
-                        <img src="/apple-touch-icon.png" alt="Logo" className="w-full h-full object-cover" />
-                    </div>
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xl font-bold text-white tracking-wide leading-none">
-                        VITALITÀ
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-medium tracking-wider mt-0.5">
-                        Fitness Tracker Pro
-                    </span>
-                </div>
+                <BrandMark size={40} className="text-slate-100 shrink-0" />
+                <span className="text-xl font-bold text-white tracking-wide leading-none">
+                    Vitalità
+                </span>
             </div>
 
             {/* Navegação */}
