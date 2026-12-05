@@ -12,6 +12,7 @@ import React, { useState } from 'react';
 import { Plus, Search, Sparkles } from 'lucide-react';
 import { Button } from '../components/design-system/Button';
 import { EmptyState } from '../components/design-system/EmptyState';
+import { Skeleton } from '../components/design-system/Skeleton';
 import { ConfirmDialog } from '../components/design-system/ConfirmDialog';
 import { AddCardioModal } from '../components/AddCardioModal';
 import { StarterWorkoutsLibrary } from '../components/workout/StarterWorkoutsLibrary';
@@ -27,7 +28,7 @@ import { usePresence } from '../hooks/usePresence';
 const EditExerciseModal = React.lazy(() => import('../components/workout/EditExerciseModal').then(module => ({ default: module.EditExerciseModal })));
 
 export default function WorkoutsPage({ onNavigateToCreate, onNavigateToWorkout, user, isTrainerMode }) {
-    const { workouts, setWorkouts, loadWorkouts } = useWorkoutTemplates(user);
+    const { workouts, setWorkouts, loadWorkouts, loading } = useWorkoutTemplates(user);
     const filters = useWorkoutFilters({ workouts, user });
     const { activeCardMenu, setActiveCardMenu } = useCardMenu();
 
@@ -87,13 +88,19 @@ export default function WorkoutsPage({ onNavigateToCreate, onNavigateToWorkout, 
                 searchQuery={filters.searchQuery}
                 onSearchChange={filters.setSearchQuery}
                 sourceFilter={filters.sourceFilter}
-                sourceCounts={filters.sourceCounts}
+                sourceCounts={loading ? null : filters.sourceCounts}
                 onSourceFilterChange={filters.setSourceFilter}
             />
 
             {/* 3. WORKOUTS GRID */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {filteredWorkouts.length > 0 ? (
+                {loading ? (
+                    // Esqueleto até a primeira busca terminar: o estado vazio só
+                    // aparece quando a lista vazia é verdade (ver useWorkoutTemplates).
+                    [0, 1, 2].map(i => (
+                        <Skeleton key={i} data-testid="workout-card-skeleton" className="h-[190px] rounded-[24px]" />
+                    ))
+                ) : filteredWorkouts.length > 0 ? (
                     filteredWorkouts.map((workout, idx) => (
                         <WorkoutCard
                             key={workout.id}

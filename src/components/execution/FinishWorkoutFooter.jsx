@@ -7,7 +7,14 @@ import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '../design-system/Button';
 
-export function FinishWorkoutFooter({ saving, onFinish, compact = false }) {
+/**
+ * `emphasized` (todas as séries feitas): só então o FINALIZAR vira o botão
+ * verde e cheio. Antes disso ele é secundário, em contorno — era o elemento
+ * mais chamativo da tela, na área do polegar, enquanto a ação repetida do
+ * treino é o CONCLUIR SÉRIE (crítica Impeccable de 05/12/2026, F1). Continua
+ * sempre disponível: terminar com séries puladas é um caso legítimo.
+ */
+export function FinishWorkoutFooter({ saving, onFinish, compact = false, emphasized = false }) {
     return (
         /* `mt-auto` encosta o rodapé na base da tela sem `position:
            fixed` — com ficha curta (série de linha única) o
@@ -30,14 +37,16 @@ export function FinishWorkoutFooter({ saving, onFinish, compact = false }) {
                     <Button
                         onClick={onFinish}
                         disabled={saving}
-                        variant="success"
-                        className="w-auto min-w-[240px] px-8 font-bold h-12 rounded-full tracking-wide flex items-center justify-center gap-2 shadow-[0_4px_30px_rgba(34,197,94,0.2)]"
+                        variant={emphasized ? 'success' : 'secondary'}
+                        className={emphasized
+                            ? 'w-auto min-w-[240px] px-8 font-bold h-12 rounded-full tracking-wide flex items-center justify-center gap-2 shadow-[0_4px_30px_rgba(34,197,94,0.2)]'
+                            : 'w-auto min-w-[200px] px-6 font-bold h-11 rounded-full tracking-wide flex items-center justify-center gap-2 text-slate-300'}
                     >
                         {saving ? (
                             'SALVANDO...'
                         ) : (
                             <>
-                                <CheckCircle2 size={18} strokeWidth={3} />
+                                <CheckCircle2 size={emphasized ? 18 : 16} strokeWidth={emphasized ? 3 : 2.5} />
                                 FINALIZAR TREINO
                             </>
                         )}

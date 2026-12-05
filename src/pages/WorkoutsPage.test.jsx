@@ -83,6 +83,30 @@ describe('WorkoutsPage', () => {
         return { onNavigateToCreate, onNavigateToWorkout };
     };
 
+    // Enquanto as fichas carregam, nada de "Nenhum treino encontrado": o estado
+    // vazio só aparece quando a lista vazia é verdade.
+    it('mostra esqueleto, e não o estado vazio, enquanto as fichas carregam', async () => {
+        let resolve;
+        workoutService.getTemplates.mockReturnValue(new Promise(r => { resolve = r; }));
+
+        render(<WorkoutsPage user={mockUser} onNavigateToCreate={vi.fn()} onNavigateToWorkout={vi.fn()} />);
+
+        expect(screen.getAllByTestId('workout-card-skeleton')).toHaveLength(3);
+        expect(screen.queryByText('Nenhum treino encontrado')).not.toBeInTheDocument();
+
+        resolve(workoutsData);
+        await waitFor(() => expect(screen.getByText('Treino Peito')).toBeInTheDocument());
+        expect(screen.queryByTestId('workout-card-skeleton')).not.toBeInTheDocument();
+    });
+
+    it('mostra o estado vazio quando não há fichas de verdade', async () => {
+        workoutService.getTemplates.mockResolvedValue([]);
+
+        render(<WorkoutsPage user={mockUser} onNavigateToCreate={vi.fn()} onNavigateToWorkout={vi.fn()} />);
+
+        await waitFor(() => expect(screen.getByText('Nenhum treino encontrado')).toBeInTheDocument());
+    });
+
     it('renders workouts and filters by search', async () => {
         await renderPage();
 

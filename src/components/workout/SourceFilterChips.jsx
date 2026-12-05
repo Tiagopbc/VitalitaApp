@@ -16,7 +16,8 @@ import { SOURCE_FILTERS } from '../../utils/workoutSourceFilter';
  *
  * O contador é decorativo (`aria-hidden`): a lista logo abaixo já é a resposta
  * para leitores de tela, e mantê-lo fora do nome acessível deixa cada chip
- * anunciado só pelo próprio rótulo.
+ * anunciado só pelo próprio rótulo. Com `counts` nulo (fichas ainda
+ * carregando) o contador some, em vez de mostrar um 0 que não é verdade.
  */
 export function SourceFilterChips({ value, counts, onChange }) {
     const stripRef = useRef(null);
@@ -56,12 +57,12 @@ export function SourceFilterChips({ value, counts, onChange }) {
                                 }`}
                         >
                             {label}
-                            <span
+                            {counts && <span
                                 aria-hidden="true"
                                 className={`rounded-full px-1.5 text-[10px] font-bold tabular-nums ${isActive ? 'bg-black/20 text-black' : 'bg-slate-800 text-slate-400'}`}
                             >
                                 {counts[id] ?? 0}
-                            </span>
+                            </span>}
                         </button>
                     );
                 })}

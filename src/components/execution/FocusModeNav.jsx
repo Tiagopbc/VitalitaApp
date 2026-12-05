@@ -24,6 +24,28 @@ import { SyncStatusBadge } from '../design-system/SyncStatusBadge';
  * vez do nome do método ("Bi-set"): quando os dois campos coincidem, repetir
  * a mesma palavra faria parecer que é a mesma informação duplicada.
  */
+/**
+ * Estende a área de toque do Anterior/Próximo para 44px de altura sem crescer
+ * a pílula de 28px (crítica Impeccable de 05/12/2026, F2): a linha mais alta
+ * roubaria a folga que deixa o bi-set caber na tela. O `Button` tem
+ * `overflow-hidden`, então um pseudo-elemento nele seria recortado; por isso a
+ * faixa extra é um irmão por trás do botão, invisível e fora da árvore de
+ * acessibilidade — o botão continua sendo o alvo de teclado e de leitor de tela.
+ */
+function TouchArea({ onPress, disabled, children }) {
+    return (
+        <span className="relative inline-flex">
+            <span
+                aria-hidden="true"
+                data-testid="touch-area"
+                onClick={disabled ? undefined : onPress}
+                className="absolute -inset-x-1 -inset-y-2"
+            />
+            {children}
+        </span>
+    );
+}
+
 export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onNext, syncStatus, groupLabel }) {
     return (
         <div className="px-4 mb-1 flex flex-col pointer-events-auto relative z-40">
@@ -39,29 +61,33 @@ export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onN
             <div className="flex items-center justify-between gap-1.5">
                 <span aria-hidden="true" className="h-8 w-8 flex-shrink-0" />
 
-                <Button
-                    variant="outline-primary-strong"
-                    size="xs"
-                    onClick={onPrev}
-                    disabled={currentExerciseIndex === 0}
-                    leftIcon={<ChevronLeft size={14} />}
-                >
-                    Anterior
-                </Button>
+                <TouchArea onPress={onPrev} disabled={currentExerciseIndex === 0}>
+                    <Button
+                        variant="outline-primary-strong"
+                        size="xs"
+                        onClick={onPrev}
+                        disabled={currentExerciseIndex === 0}
+                        leftIcon={<ChevronLeft size={14} />}
+                    >
+                        Anterior
+                    </Button>
+                </TouchArea>
 
                 <span className="text-xs font-bold text-slate-400 whitespace-nowrap">
                     {currentExerciseIndex + 1} de {totalExercises}
                 </span>
 
-                <Button
-                    variant="outline-primary-strong"
-                    size="xs"
-                    onClick={onNext}
-                    disabled={currentExerciseIndex === totalExercises - 1}
-                    rightIcon={<ChevronRight size={14} />}
-                >
-                    Próximo
-                </Button>
+                <TouchArea onPress={onNext} disabled={currentExerciseIndex === totalExercises - 1}>
+                    <Button
+                        variant="outline-primary-strong"
+                        size="xs"
+                        onClick={onNext}
+                        disabled={currentExerciseIndex === totalExercises - 1}
+                        rightIcon={<ChevronRight size={14} />}
+                    >
+                        Próximo
+                    </Button>
+                </TouchArea>
 
                 <SyncStatusBadge status={syncStatus} compact />
             </div>
