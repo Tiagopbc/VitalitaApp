@@ -21,7 +21,8 @@ function weekMessage(completed, goal, daysLeft) {
     if (remaining === 0) return { text: 'Meta batida. Bom trabalho.', risk: false };
     const treinos = remaining === 1 ? 'Falta 1 treino' : `Faltam ${remaining} treinos`;
     if (remaining > daysLeft) {
-        return { text: `${treinos} e ${daysLeft === 1 ? 'resta 1 dia' : `restam ${daysLeft} dias`}.`, risk: true };
+        const dias = daysLeft === 0 ? 'não restam dias nesta semana' : daysLeft === 1 ? 'resta 1 dia' : `restam ${daysLeft} dias`;
+        return { text: `${treinos} e ${dias}.`, risk: true };
     }
     return { text: `${treinos} até domingo.`, risk: false };
 }
@@ -30,7 +31,9 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
     const goal = Math.max(1, Number(weeklyGoal) || 0);
     const completed = Math.max(0, Number(completedThisWeek) || 0);
     const todayIndex = weekDays.findIndex((d) => isSameDay(d.fullDate, today));
-    const daysLeft = todayIndex >= 0 ? 7 - todayIndex : 7;
+    // Dias que ainda contam: de hoje até domingo, sem os já treinados. A meta
+    // conta dias distintos, então um segundo treino hoje não adianta nada.
+    const daysLeft = weekDays.slice(Math.max(0, todayIndex), 7).filter((d) => !d.trained).length;
     const message = weekMessage(completed, goal, daysLeft);
     const streak = Math.max(0, Number(currentStreak) || 0);
     const { tier, next } = getStreakTier(streak);

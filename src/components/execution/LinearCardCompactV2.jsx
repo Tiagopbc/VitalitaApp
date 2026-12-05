@@ -1,7 +1,8 @@
 import React, { useState, memo, useRef } from 'react';
-import { Minus, Plus, CheckCircle2, Info, Check, ArrowRight, Scale, LayoutList, Target, ArrowDown, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Minus, Plus, CheckCircle2, Info, ArrowRight, Scale, Target, ArrowDown, TrendingUp, AlertTriangle } from 'lucide-react';
 import { NumericKeypad } from '../common/NumericKeypad';
 import { GroupRoundNotice } from './GroupRoundNotice';
+import { SetDial } from './SetDial';
 import { generateId } from '../../utils/ids';
 
 
@@ -253,39 +254,29 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
            maiores (`roomy`) só valem para o exercício de uma variação. */
         <div data-testid="exercise-card" className={`rounded-[24px] px-4 py-3.5 flex flex-col transition-all duration-300 relative overflow-hidden gap-2 ${fill ? 'flex-1 min-h-min justify-between' : ''} ${containerClass}`}>
             <div className="flex flex-col gap-2">
-            <div className="flex justify-between items-start gap-3">
+            {/* Cabeçalho: mostrador das séries ao lado do nome, em caixa normal.
+                A linha de baixo resume série da vez e meta; o método continua
+                tocável para abrir a explicação. Sem as pílulas de série, que
+                repetiam o que o mostrador já diz (e devolvem altura à tela). */}
+            <div className="flex items-center gap-3">
+                <SetDial totalSets={totalSets} completedSets={completedSets} currentSet={currentSet} />
                 <div className="flex-1 min-w-0">
-                    <h3 className="text-[#e2e8f0] text-[20px] font-bold leading-tight uppercase relative" style={{ whiteSpace: 'normal', wordWrap: 'break-word', overflowWrap: 'break-word', display: 'block' }}>
+                    <h3 className="font-heading text-[19px] font-bold leading-tight text-white" style={{ overflowWrap: 'break-word' }}>
                         {exerciseName}
                     </h3>
-                </div>
-                <div className={`px-3 py-1.5 rounded-full text-base font-bold flex-shrink-0 border ${isExerciseFullyCompleted ? 'text-green-500 bg-green-500/10 border-green-500/30' : 'text-blue-500 bg-blue-500/10 border-blue-500/25'}`}>
-                    {completedCount} / {totalSets}
-                </div>
-            </div>
-
-            {/* Ocupa a largura inteira do card, e não a coluna do título: assim o
-                método fica ao lado da meta em vez de cair para a linha de baixo.
-
-                Os espaçamentos são apertados de propósito (gap-1, px-1.5, ícones
-                de 10px). A régua é "Convencional", o método padrão e a pill mais
-                larga: a 375px sobram 277px para a linha, e com o layout antigo
-                (dentro da coluna do título, px-2/gap-2/ícones 11px) faltavam
-                17px — ou seja, o caso mais comum do app quebrava. Com estes
-                valores sobram 12px. Mexer neles pede remedir. O `flex-wrap`
-                continua sendo a saída quando de fato não couber. */}
-            <div className="flex flex-wrap items-center gap-1">
-                <div className="flex items-center gap-1 bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-slate-700/50">
-                    <LayoutList size={10} className="text-slate-400" />
-                    <span className="text-[11px] font-medium text-slate-300">{totalSets} Séries</span>
-                </div>
-                <div className="flex items-center gap-1 bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-slate-700/50">
-                    <Target size={10} className="text-cyan-500" />
-                    <span className="text-[11px] font-bold text-cyan-400 tracking-wide">Meta: {repsGoal}</span>
-                </div>
-                <div onClick={onMethodClick} className="flex items-center gap-1 bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-slate-700/50 cursor-pointer hover:bg-slate-700 transition-all group/badge">
-                    <Info size={10} className="text-blue-400 group-hover/badge:text-cyan-400 transition-colors" />
-                    <span className="text-[10px] font-bold text-slate-300 uppercase truncate max-w-[160px]">{method}</span>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span data-testid="set-summary" className="text-[13px] text-slate-400">
+                            {isExerciseFullyCompleted
+                                ? `${totalSets} de ${totalSets} séries feitas`
+                                : `Série ${currentSet} de ${totalSets} · meta ${repsGoal} reps`}
+                        </span>
+                        {method && (
+                            <button type="button" onClick={onMethodClick} className="flex items-center gap-1 rounded-md border border-slate-700/50 bg-slate-800/50 px-1.5 py-0.5 hover:bg-slate-700 transition-colors">
+                                <Info size={10} className="text-blue-400" />
+                                <span className="text-[10px] font-bold uppercase text-slate-300 truncate max-w-[160px]">{method}</span>
+                            </button>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -312,19 +303,6 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                 </div>
             )}
 
-            </div>
-
-            <div className="flex gap-1.5">
-                {Array.from({ length: totalSets }).map((_, idx) => {
-                    const setNum = idx + 1;
-                    const isCompleted = completedSets[idx];
-                    const isActive = currentSet === setNum && !isCompleted;
-                    return (
-                        <div key={idx} className={`flex-1 ${roomy ? 'h-10' : 'h-7'} rounded-full transition-all duration-300 relative flex items-center justify-center text-xs font-bold select-none ${isCompleted ? 'bg-emerald-900/40 border border-emerald-500/50 text-emerald-400' : isActive ? 'bg-blue-600/20 border border-blue-500 text-blue-400' : 'bg-slate-800/40 border border-slate-700/50 text-slate-400'}`}>
-                            {isCompleted ? <Check size={16} strokeWidth={3} /> : setNum}
-                        </div>
-                    );
-                })}
             </div>
 
             <div className="flex flex-col gap-2 relative leading-none z-10">

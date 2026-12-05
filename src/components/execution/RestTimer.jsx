@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Play, Pause, RotateCcw, X, Minus, Plus, Timer } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { TickRing } from './TickRing';
 import {
     primeRestAudio,
     playRestCompleteSound,
@@ -178,8 +179,6 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
     }, [isOpen]);
 
     // Aumentei o raio de 52 para 80
-    const radius = 80;
-    const circumference = 2 * Math.PI * radius;
 
     // Helper de vibração
     const vibrate = (pattern) => {
@@ -346,7 +345,6 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
         }
     };
 
-    const progressOffset = circumference - (timeLeft / initialTime) * circumference;
 
     const modalContent = (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-300">
@@ -420,41 +418,14 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                     </div>
                 )}
 
-                {/* Display Circular do Cronômetro */}
-                <div className="relative my-6">
-                    {/* Círculo SVG */}
-                    <svg className="w-64 h-64 transform -rotate-90 drop-shadow-2xl">
-                        {/* Trilho de Fundo */}
-                        <circle
-                            cx="128"
-                            cy="128"
-                            r={radius}
-                            stroke="#13223f"
-                            strokeWidth="6"
-                            fill="transparent"
-                        />
-                        {/* Progresso */}
-                        <circle
-                            cx="128"
-                            cy="128"
-                            r={radius}
-                            stroke={status === 'complete' ? '#22c55e' : '#22c9e8'}
-                            strokeWidth="6"
-                            fill="transparent"
-                            strokeDasharray={circumference}
-                            strokeDashoffset={progressOffset}
-                            strokeLinecap="round"
-                            className="transition-all duration-300 ease-linear"
-                            style={{ filter: status === 'running' ? 'drop-shadow(0 0 8px rgba(34,201,232,0.5))' : 'none' }}
-                        />
-                    </svg>
-
-                    {/* Texto de Tempo */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        <span className={`text-5xl font-bold tracking-tighter ${status === 'complete' ? 'text-emerald-400' : 'text-white'}`}>
+                {/* Anel de 60 marcas: as acesas são o tempo que falta. */}
+                <div className="my-6">
+                    <TickRing fraction={initialTime > 0 ? timeLeft / initialTime : 0} complete={status === 'complete'}>
+                        <span className={`font-mono text-5xl font-bold tracking-tight ${status === 'complete' ? 'text-emerald-400' : 'text-white'}`}>
                             {formatTime(timeLeft)}
                         </span>
-                    </div>
+                        <span className="mt-1 text-xs text-slate-400">de {formatTime(initialTime)}</span>
+                    </TickRing>
                 </div>
 
                 {/* Área de Controles */}
@@ -464,12 +435,8 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                         <button
                             onClick={handlePlayPause}
                             aria-label={status === 'running' ? 'Pausar descanso' : 'Iniciar descanso'}
-                            className={`w-20 h-20 rounded-full flex items-center justify-center text-on-color transition-all duration-200 shadow-lg hover:scale-105 active:scale-95
-                                ${status === 'running'
-                                    ? 'bg-cyan-500'
-                                    : status === 'complete'
-                                        ? 'bg-emerald-500'
-                                        : 'bg-cyan-500'}`}
+                            className={`w-20 h-20 rounded-full flex items-center justify-center text-[#071226] transition-all duration-200 hover:scale-105 active:scale-95
+                                ${status === 'complete' ? 'bg-emerald-500' : 'bg-[#22c9e8]'}`}
                         >
                             {status === 'running' ? <Pause size={32} fill="currentColor" /> : <Play size={32} fill="currentColor" className="ml-1" />}
                         </button>
