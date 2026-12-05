@@ -20,9 +20,21 @@ describe('ExecutionTopBar', () => {
         expect(baseProps.onDiscard).toHaveBeenCalledTimes(1);
     });
 
-    it('hides the Cancelar treino button in focus mode', () => {
+    it('mostra a CALC fora do Modo Foco', () => {
+        render(<ExecutionTopBar {...baseProps} />);
+        expect(screen.getByRole('button', { name: 'CALC' })).toBeInTheDocument();
+    });
+
+    // No Modo Foco a CALC sai e o cancelar ocupa o lugar dela, com rótulo
+    // visível em vez de só o ícone.
+    it('no Modo Foco troca a CALC pelo CANCELAR com rótulo', () => {
         render(<ExecutionTopBar {...baseProps} focusMode />);
-        expect(screen.queryByRole('button', { name: 'Cancelar treino' })).not.toBeInTheDocument();
+
+        expect(screen.queryByRole('button', { name: 'CALC' })).not.toBeInTheDocument();
+        expect(screen.getByText('CANCELAR')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Cancelar treino' }));
+        expect(baseProps.onDiscard).toHaveBeenCalled();
     });
 
     // No WebKit do iPhone, um elemento com `backdrop-filter` vira camada de

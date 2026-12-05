@@ -5,9 +5,12 @@ import { TopBarButton } from './TopBarButton';
  * Barra superior fixa da execução: voltar (esquerda) + ações (cancelar,
  * calculadora, timer, foco). Puramente controlada por props.
  *
- * O botão de cancelar só aparece aqui fora do Modo Foco. No Modo Foco ele
- * mora em `FocusModeNav`, pareado com o `SyncStatusBadge` — ver comentário
- * lá para o histórico dessa ida e volta.
+ * No Modo Foco a CALC sai da barra e o cancelar treino ganha rótulo
+ * ("CANCELAR") no lugar dela. Até 05/12/2026 o cancelar morava na fileira de
+ * Anterior/Próximo, como um círculo vermelho colado no "Anterior": perto
+ * demais da navegação, que é o toque mais frequente do treino. A barra
+ * continua com as duas fileiras de propósito — o Tiago testou a versão numa
+ * linha só e achou apertada demais para manusear no meio da série.
  */
 export function ExecutionTopBar({
     onBack,
@@ -85,23 +88,34 @@ export function ExecutionTopBar({
 
                     {/* Right side - Action buttons */}
                     <div className="flex items-center gap-1.5 py-1 flex-1 justify-end min-w-0 pl-2">
-                        {!focusMode && (
+                        {focusMode ? (
                             <TopBarButton
                                 icon={<Trash2 />}
-                                label="Cancelar treino"
+                                label="CANCELAR"
+                                ariaLabel="Cancelar treino"
                                 variant="danger"
+                                prominence="large"
                                 onClick={onDiscard}
-                                iconOnly
                             />
-                        )}
+                        ) : (
+                            <>
+                                <TopBarButton
+                                    icon={<Trash2 />}
+                                    label="Cancelar treino"
+                                    variant="danger"
+                                    onClick={onDiscard}
+                                    iconOnly
+                                />
 
-                        <TopBarButton
-                            icon={<Calculator />}
-                            label="CALC"
-                            active={showGymTools}
-                            prominence="large"
-                            onClick={onOpenGymTools}
-                        />
+                                <TopBarButton
+                                    icon={<Calculator />}
+                                    label="CALC"
+                                    active={showGymTools}
+                                    prominence="large"
+                                    onClick={onOpenGymTools}
+                                />
+                            </>
+                        )}
 
                         <TopBarButton
                             icon={<Timer />}

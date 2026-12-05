@@ -1,18 +1,16 @@
-import { ChevronLeft, ChevronRight, Link2, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
 import { Button } from '../design-system/Button';
 import { SyncStatusBadge } from '../design-system/SyncStatusBadge';
 
 /**
- * Navegação Anterior/Próximo do Modo Foco — uma linha só. Cancelar treino e
- * o status de sincronização moram nas pontas dessa mesma linha, como
- * círculos de ícone (sem rótulo de texto): antes cada um tinha sua própria
- * fileira acima do stepper, e as três fileiras empilhadas (barra superior +
- * essa linha + stepper) apertavam demais o topo da tela no Modo Foco. O
- * texto de cada um continua acessível via `aria-label`/`title` — só não
- * aparece visualmente.
+ * Navegação Anterior/Próximo do Modo Foco — uma linha só, com o status de
+ * sincronização como círculo de ícone na ponta direita (texto acessível via
+ * `aria-label`/`title`). Um espaçador do mesmo tamanho na ponta esquerda
+ * mantém o "N de M" centralizado.
  *
- * O botão de cancelar treino não aparece na `ExecutionTopBar` no Modo Foco —
- * mora aqui.
+ * O cancelar treino morou na ponta esquerda desta linha até 05/12/2026; subiu
+ * para a `ExecutionTopBar`, no lugar da CALC, para não ficar colado no
+ * "Anterior" — ver o comentário lá.
  *
  * O rótulo do grupo é derivado do `groupId` (via `getGroupInfo` na página) e
  * **não** pode ser substituído pela tag de método do card: `method` é só
@@ -26,7 +24,7 @@ import { SyncStatusBadge } from '../design-system/SyncStatusBadge';
  * vez do nome do método ("Bi-set"): quando os dois campos coincidem, repetir
  * a mesma palavra faria parecer que é a mesma informação duplicada.
  */
-export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onNext, onDiscard, syncStatus, groupLabel }) {
+export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onNext, syncStatus, groupLabel }) {
     return (
         <div className="px-4 mb-1 flex flex-col pointer-events-auto relative z-40">
             {groupLabel && (
@@ -39,15 +37,7 @@ export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onN
             )}
 
             <div className="flex items-center justify-between gap-1.5">
-                <button
-                    type="button"
-                    onClick={onDiscard}
-                    aria-label="Cancelar treino"
-                    title="Cancelar treino"
-                    className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:border-red-500/50 transition-colors"
-                >
-                    <Trash2 size={14} />
-                </button>
+                <span aria-hidden="true" className="h-8 w-8 flex-shrink-0" />
 
                 <Button
                     variant="outline-primary-strong"
