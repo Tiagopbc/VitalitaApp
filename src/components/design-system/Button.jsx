@@ -60,35 +60,33 @@ export const Button = ({
 
     // Estilos de variante combinando com "Variantes" e "Design Tokens"
     const variantStyles = {
-        // PRIMÁRIO: Gradiente ciano + brilho + borda (reservado à ação principal da tela)
-        primary: 'bg-[radial-gradient(circle_at_top_left,#3abff8_0%,#0ea5e9_42%,#1d4ed8_100%)] border border-sky-400/80 text-on-color shadow-[0_8px_20px_rgba(37,99,235,0.4)] hover:shadow-[0_12px_30px_rgba(37,99,235,0.5)]',
+        // PRIMÁRIO: ciano chapado da marca, sem gradiente nem brilho (ação principal da tela).
+        primary: 'bg-[#22c9e8] border border-[#22c9e8] text-[#071226] hover:bg-[#4dd5ee] hover:border-[#4dd5ee]',
 
         // SECUNDÁRIO: Contorno transparente em slate neutro
         secondary: 'bg-transparent border border-slate-400/30 text-slate-400 hover:border-slate-400/70 hover:text-slate-200',
 
         // TERCIÁRIO: Fundo preenchido sutil + contorno
-        tertiary: 'bg-[#0f172a]/90 border border-slate-400/45 text-slate-400 hover:bg-[#0f172a] hover:text-white',
+        tertiary: 'bg-[#0c1a33]/90 border border-slate-400/45 text-slate-400 hover:bg-[#0c1a33] hover:text-white',
 
         // GHOST: Mínimo, sem borda
         ghost: 'bg-transparent border-transparent text-slate-400 hover:bg-slate-700/10 hover:text-slate-300',
 
-        // PERIGO: Gradiente vermelho + brilho + borda
-        danger: 'bg-[radial-gradient(circle_at_top_left,#ef4444_0%,#dc2626_42%,#991b1b_100%)] border border-red-500/80 text-on-color shadow-[0_8px_20px_rgba(220,38,38,0.4)] hover:shadow-[0_12px_30px_rgba(220,38,38,0.5)]',
+        // PERIGO: vermelho chapado — vermelho só para estado/ação destrutiva.
+        danger: 'bg-red-600 border border-red-500 text-on-color hover:bg-red-500',
 
-        // OUTLINE-PRIMÁRIO: Destaque ciano sem glow (o brilho fica só no primary)
+        // OUTLINE-PRIMÁRIO: destaque ciano em contorno
         'outline-primary': 'bg-cyan-500/10 border border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/15 hover:border-cyan-500/60',
 
         // OUTLINE-PRIMÁRIO FORTE: mesmo espírito do outline-primary, com traço
-        // sólido e leve glow — usado nos botões Anterior/Próximo do Modo Foco,
+        // sólido — usado nos botões Anterior/Próximo do Modo Foco,
         // que precisam se destacar mais que o outline padrão (sem herdar o
-        // gradiente do primary, reservado à ação principal da tela).
-        'outline-primary-strong': 'bg-cyan-500/15 border-2 border-cyan-500/80 text-cyan-300 shadow-[0_0_14px_rgba(6,182,212,0.25)] hover:bg-cyan-500/25 hover:border-cyan-400',
+        // preenchimento do primary, reservado à ação principal da tela).
+        'outline-primary-strong': 'bg-cyan-500/15 border-2 border-cyan-500/80 text-cyan-300 hover:bg-cyan-500/25 hover:border-cyan-400',
 
-        // SUCESSO: Gradiente esmeralda — celebração/conclusão (finalizar treino, PR)
-        // Texto escuro, não branco: sobre este gradiente o branco fica em 2,54:1 no
-        // meio, abaixo do mínimo de 4,5:1 do WCAG AA. O slate-900 fica em 4,74:1 no
-        // ponto mais escuro do gradiente e 9,29:1 no mais claro.
-        success: 'bg-[radial-gradient(circle_at_top_left,#34d399_0%,#10b981_42%,#059669_100%)] border border-emerald-500/80 text-slate-900 shadow-[0_8px_20px_rgba(16,185,129,0.4)] hover:shadow-[0_12px_30px_rgba(16,185,129,0.5)]',
+        // SUCESSO: esmeralda chapado — celebração/conclusão (finalizar treino, PR).
+        // Texto marinho, não branco: o branco sobre esmeralda fica abaixo de 4,5:1.
+        success: 'bg-emerald-500 border border-emerald-500 text-[#071226] hover:bg-emerald-400',
     };
 
     // Combinar classes

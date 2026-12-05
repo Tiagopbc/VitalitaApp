@@ -39,7 +39,7 @@ export function FinishWorkoutFooter({ saving, onFinish, compact = false, emphasi
                         disabled={saving}
                         variant={emphasized ? 'success' : 'secondary'}
                         className={emphasized
-                            ? 'w-auto min-w-[240px] px-8 font-bold h-12 rounded-full tracking-wide flex items-center justify-center gap-2 shadow-[0_4px_30px_rgba(34,197,94,0.2)]'
+                            ? 'w-auto min-w-[240px] px-8 font-bold h-12 rounded-full tracking-wide flex items-center justify-center gap-2'
                             : 'w-auto min-w-[200px] px-6 font-bold h-11 rounded-full tracking-wide flex items-center justify-center gap-2 text-slate-300'}
                     >
                         {saving ? (

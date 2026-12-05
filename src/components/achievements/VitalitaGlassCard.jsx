@@ -14,14 +14,14 @@ export const VitalitaGlassCard = forwardRef(({ achievement, className = '' }, re
     // Define exact colors for each category to match ProfilePage.jsx
     const themes = {
         'Consistência': {
-            main: '#22d3ee', // Cyan-400
-            secondary: '#3b82f6', // Blue-500
-            glow: 'rgba(34,211,238,0.2)',
+            main: '#22c9e8', // Cyan-400
+            secondary: '#3b6cf6', // Blue-500
+            glow: 'rgba(34,201,232,0.2)',
             border: '#155e75', // Cyan-800
             bgBadge: '#083344', // Cyan-950
-            gradientText: 'from-[#06b6d4] to-[#3b82f6]', // Cyan to Blue
-            glowBlob1: 'bg-[#06b6d4]/20',
-            glowBlob2: 'bg-[#3b82f6]/20',
+            gradientText: 'from-[#22c9e8] to-[#3b6cf6]', // Cyan to Blue
+            glowBlob1: 'bg-[#22c9e8]/20',
+            glowBlob2: 'bg-[#3b6cf6]/20',
             icon: Zap
         },
         'Volume': {
@@ -71,7 +71,7 @@ export const VitalitaGlassCard = forwardRef(({ achievement, className = '' }, re
         // CONTAINER PRINCIPAL: Define tamanho, borda e efeito de vidro
         <div
             ref={ref}
-            className={`theme-dark-locked relative flex h-[500px] w-[340px] flex-col overflow-hidden rounded-[30px] border border-slate-800/50 bg-[#020617]/70 p-8 shadow-2xl backdrop-blur-[24px] transition-transform duration-500 hover:scale-[1.02] ${className}`}
+            className={`theme-dark-locked relative flex h-[500px] w-[340px] flex-col overflow-hidden rounded-[30px] border border-slate-800/50 bg-[#071226]/70 p-8 shadow-2xl backdrop-blur-[24px] transition-transform duration-500 hover:scale-[1.02] ${className}`}
         >
 
             {/* CAMADA 0: Ambient Glows (Luzes de fundo) */}
@@ -102,8 +102,8 @@ export const VitalitaGlassCard = forwardRef(({ achievement, className = '' }, re
 
                     {/* Container do Ícone (Caixa escura com borda suave) */}
                     <div
-                        className="mb-8 flex h-32 w-32 items-center justify-center rounded-3xl border bg-gradient-to-br from-[#0f172a] to-[#020617] shadow-lg transition-transform duration-500 hover:rotate-3"
-                        style={{ borderColor: '#1e293b' }} // Keep neutral border for container to pop the icon inside? Or match theme? User said "badge tem que ser igual". Let's try matching theme border subtly.
+                        className="mb-8 flex h-32 w-32 items-center justify-center rounded-3xl border bg-gradient-to-br from-[#0c1a33] to-[#071226] shadow-lg transition-transform duration-500 hover:rotate-3"
+                        style={{ borderColor: '#13223f' }} // Keep neutral border for container to pop the icon inside? Or match theme? User said "badge tem que ser igual". Let's try matching theme border subtly.
                     >
                         <Icon
                             className="h-16 w-16 drop-shadow-lg"

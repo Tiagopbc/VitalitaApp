@@ -34,7 +34,7 @@ export function PushDebugPanel({ onClose }) {
         zIndex: 2147483647,
         maxHeight: '45vh',
         overflowY: 'auto',
-        background: 'rgba(2,6,23,0.96)',
+        background: 'rgba(7,18,38,0.96)',
         color: '#e2e8f0',
         border: '1px solid #334155',
         borderRadius: 12,
@@ -49,14 +49,14 @@ export function PushDebugPanel({ onClose }) {
                 <div style={{ display: 'flex', gap: 6 }}>
                     <button
                         onClick={() => { clearPushLog(); setLog([]); }}
-                        style={{ background: '#1e293b', color: '#e2e8f0', border: '1px solid #334155', borderRadius: 6, padding: '2px 8px' }}
+                        style={{ background: '#13223f', color: '#e2e8f0', border: '1px solid #334155', borderRadius: 6, padding: '2px 8px' }}
                     >
                         limpar
                     </button>
                     <button
                         onClick={onClose}
                         aria-label="Fechar diagnóstico"
-                        style={{ background: '#1e293b', color: '#e2e8f0', border: '1px solid #334155', borderRadius: 6, padding: '2px 10px' }}
+                        style={{ background: '#13223f', color: '#e2e8f0', border: '1px solid #334155', borderRadius: 6, padding: '2px 10px' }}
                     >
                         ✕
                     </button>
@@ -75,7 +75,7 @@ export function PushDebugPanel({ onClose }) {
                 <div style={{ color: '#94a3b8' }}>sem eventos ainda…</div>
             ) : (
                 log.slice().reverse().map((e, i) => (
-                    <div key={i} style={{ borderTop: '1px solid #1e293b', padding: '2px 0' }}>
+                    <div key={i} style={{ borderTop: '1px solid #13223f', padding: '2px 0' }}>
                         <span style={{ color: '#64748b' }}>{e.t?.slice(11, 19)}</span>{' '}
                         <span style={{ color: '#38bdf8' }}>{e.stage}</span>{' '}
                         <span style={{ color: '#64748b' }}>[{e.vis}]</span>

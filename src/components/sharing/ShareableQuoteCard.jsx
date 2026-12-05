@@ -12,7 +12,7 @@ export const ShareableQuoteCard = forwardRef(({ quote, isVisible = false, userNa
     const author = parts[1] ? `— ${parts[1]}` : '';
 
     const displayName = displayNameOf(userName);
-    const cyanAccent = '#22d3ee';
+    const cyanAccent = '#22c9e8';
 
     // Resolução visual: 400x711 | Resolução interna (Instagram Story): 1080x1920
     const canvasWidth = 1080;
@@ -28,7 +28,7 @@ export const ShareableQuoteCard = forwardRef(({ quote, isVisible = false, userNa
 
         // Limpar canvas
         ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-        ctx.fillStyle = '#020617';
+        ctx.fillStyle = '#071226';
         ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
         const img = new Image();
@@ -94,7 +94,7 @@ export const ShareableQuoteCard = forwardRef(({ quote, isVisible = false, userNa
             const logoY = cardY + 45;
             if (logoImg.width > 0) {
                 ctx.save();
-                ctx.shadowColor = 'rgba(34, 211, 238, 0.5)';
+                ctx.shadowColor = 'rgba(34, 201, 232, 0.5)';
                 ctx.shadowBlur = 25;
                 ctx.beginPath();
                 ctx.roundRect((canvasWidth / 2) - (logoSize / 2), logoY, logoSize, logoSize, 35);
@@ -210,7 +210,7 @@ export const ShareableQuoteCard = forwardRef(({ quote, isVisible = false, userNa
         height: '711px',
         borderRadius: '24px',
         border: '1px solid rgba(148, 163, 184, 0.15)',
-        backgroundColor: '#020617',
+        backgroundColor: '#071226',
     } : {
         position: 'fixed',
         left: '-9999px',

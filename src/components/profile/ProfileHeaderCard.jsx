@@ -22,12 +22,11 @@ export function ProfileHeaderCard({
     return (
         <div className="bg-slate-900/50 rounded-3xl p-5 sm:p-6 border border-slate-800 relative overflow-hidden">
             {/* Brilho de Fundo */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
             <div className="flex gap-4 sm:gap-6 items-center relative z-10">
                 {/* Grupo de Avatar (Esquerda) */}
                 <div className="relative shrink-0">
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-linear-to-br from-[#2998FF] to-[#1E6BFF] flex items-center justify-center text-2xl sm:text-3xl shadow-xl shadow-blue-500/20 ring-4 ring-slate-900 z-10 relative">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-linear-to-br from-[#2998FF] to-[#1E6BFF] flex items-center justify-center text-2xl sm:text-3xl shadow-xl ring-4 ring-slate-900 z-10 relative">
                         {profile.displayName && profile.displayName.length > 0
                             ? <span className="font-bold text-on-color">{profile.displayName.substring(0, 2).toUpperCase()}</span>
                             : <User size={32} className="text-on-color" />
@@ -104,7 +103,7 @@ export function ProfileHeaderCard({
                 {/* Fundo da Barra de Progresso */}
                 <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
                     <div
-                        className="h-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)] rounded-full transition-all duration-1000"
+                        className="h-full bg-blue-500 rounded-full transition-all duration-1000"
                         style={{ width: `${xpProgress}%` }}
                     />
                 </div>

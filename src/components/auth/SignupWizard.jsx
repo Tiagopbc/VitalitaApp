@@ -23,8 +23,8 @@ export function SignupWizard({
     return (
         <>
             <div className="flex justify-center gap-3 my-2.5 mb-3.5" aria-hidden="true">
-                <span className={`w-11 h-1 rounded-full ${step === 1 ? 'bg-sky-400/95 shadow-[0_10px_20px_rgba(56,189,248,0.22)]' : 'bg-sky-400/55'} `} />
-                <span className={`w-11 h-1 rounded-full ${step === 2 ? 'bg-sky-400/95 shadow-[0_10px_20px_rgba(56,189,248,0.22)]' : 'bg-slate-400/20'} `} />
+                <span className={`w-11 h-1 rounded-full ${step === 1 ? 'bg-sky-400/95' : 'bg-sky-400/55'} `} />
+                <span className={`w-11 h-1 rounded-full ${step === 2 ? 'bg-sky-400/95' : 'bg-slate-400/20'} `} />
             </div>
 
             <h2 className="text-center m-0 mb-4 text-[1.45rem] font-bold text-slate-200/95">{step === 1 ? 'Dados básicos' : 'Dados pessoais'}</h2>

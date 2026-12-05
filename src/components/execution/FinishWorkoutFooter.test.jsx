@@ -8,12 +8,12 @@ describe('FinishWorkoutFooter', () => {
     it('fica secundário enquanto há séries por fazer', () => {
         render(<FinishWorkoutFooter saving={false} onFinish={vi.fn()} />);
         const button = screen.getByRole('button', { name: /Finalizar treino/i });
-        expect(button.className).not.toMatch(/radial-gradient/);
+        expect(button.className).not.toMatch(/bg-emerald-500/);
     });
 
     it('vira a ação principal quando tudo foi feito', () => {
         render(<FinishWorkoutFooter saving={false} onFinish={vi.fn()} emphasized />);
         const button = screen.getByRole('button', { name: /Finalizar treino/i });
-        expect(button.className).toMatch(/radial-gradient/);
+        expect(button.className).toMatch(/bg-emerald-500/);
     });
 });

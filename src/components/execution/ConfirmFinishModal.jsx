@@ -8,7 +8,7 @@ import { Button } from '../design-system/Button';
 export function ConfirmFinishModal({ onClose, onConfirm }) {
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-xs bg-[#0f172a] border border-slate-700 rounded-2xl p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="w-full max-w-xs bg-[#0c1a33] border border-slate-700 rounded-2xl p-6 shadow-2xl animate-in zoom-in-95 duration-200">
                 <h3 className="text-lg font-bold text-white mb-2">Finalizar Treino?</h3>
                 <p className="text-slate-400 text-sm mb-6">
                     Tem certeza que deseja encerrar o treino agora? Certifique-se de que registrou todas as séries.

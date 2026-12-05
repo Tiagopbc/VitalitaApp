@@ -36,7 +36,7 @@ export const TopBarButton = ({ icon, label, ariaLabel, variant = 'default', onCl
         // app já usa para "ligado" (ver o `primary` logo acima), em vez de
         // continuar disputando o mesmo cinza com o inativo.
         //
-        // O ativo se marca por contorno, não por sombra: `shadow-cyan-500/20`
+        // O ativo se marca por contorno, não por sombra: ``
         // desenhava um halo em volta da pílula. Borda em opacidade cheia e
         // preenchimento um pouco mais forte dão o mesmo recado sem espalhar luz.
         // A espessura fica em 1px — `border-2` só no ativo empurraria o layout

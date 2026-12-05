@@ -33,9 +33,9 @@ describe('ConfirmFinishModal', () => {
         expect(classes).not.toMatch(/\btext-green-/);
     });
 
-    it('usa texto escuro sobre o gradiente verde, não branco', () => {
+    it('usa texto escuro sobre o verde, não branco', () => {
         const classes = renderizar().className;
-        expect(classes).toMatch(/\btext-slate-900\b/);
+        expect(classes).toMatch(/text-\[#071226\]/);
         expect(classes).not.toMatch(/text-\[#fff\]/);
     });
 });

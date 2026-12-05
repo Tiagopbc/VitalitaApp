@@ -53,7 +53,7 @@ export function TrainerStudentList({
                         aria-label="Buscar aluno"
                         value={searchTerm}
                         onChange={(e) => onSearchChange(e.target.value)}
-                        className="relative w-full bg-[#0f172a] border border-slate-800 rounded-2xl px-5 py-4 text-white focus:outline-none focus:border-cyan-500/50 shadow-xl transition-all placeholder:text-slate-600 font-medium"
+                        className="relative w-full bg-[#0c1a33] border border-slate-800 rounded-2xl px-5 py-4 text-white focus:outline-none focus:border-cyan-500/50 shadow-xl transition-all placeholder:text-slate-600 font-medium"
                     />
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
                         <Users size={18} />

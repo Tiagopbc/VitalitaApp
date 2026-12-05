@@ -50,7 +50,7 @@ export function PwaUpdatePrompt() {
         <div className="fixed inset-0 z-[240] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
             <div className={`w-full max-w-sm rounded-3xl border p-6 shadow-2xl animate-in zoom-in-95 duration-200 ${hasActiveWorkout
                 ? 'border-amber-400/35 bg-amber-950/95'
-                : 'border-cyan-400/35 bg-[#0f172a]'
+                : 'border-cyan-400/35 bg-[#0c1a33]'
             }`}>
                 <div className="mb-5 flex flex-col items-center text-center">
                     <div className={`mb-4 flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${hasActiveWorkout

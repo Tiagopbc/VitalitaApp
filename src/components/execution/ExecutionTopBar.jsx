@@ -28,7 +28,7 @@ export function ExecutionTopBar({
      *
      * Tirar o blur se justifica sozinho: os botões também tinham
      * `backdrop-blur-md`, aninhado dentro deste, e desfocar o resultado já
-     * desfocado do pai não muda nada — `slate-950` é `#020617`, a mesma cor do
+     * desfocado do pai não muda nada — `slate-950` é `#071226`, a mesma cor do
      * fundo da página, então numa área chapada o painel opaco é indistinguível
      * do translúcido. Era GPU gasta à toa. A única diferença real aparece com
      * conteúdo rolando por baixo: antes passava um borrão, agora some limpo.

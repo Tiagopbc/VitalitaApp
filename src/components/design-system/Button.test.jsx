@@ -27,7 +27,7 @@ describe('Button', () => {
         render(<Button variant="danger">Delete</Button>);
         const button = screen.getByRole('button');
         // Check for parts of the danger variant class
-        expect(button.className).toContain('bg-[radial-gradient(circle_at_top_left,#ef4444_0%,#dc2626_42%,#991b1b_100%)]');
+        expect(button.className).toContain('bg-red-600');
     });
 
     it('applies the outline-primary-strong variant classes', () => {

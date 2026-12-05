@@ -351,7 +351,7 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
     const modalContent = (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-300">
             {/* Cartão Principal */}
-            <div className="w-full max-w-[340px] bg-[#020617] rounded-[32px] border border-slate-800 shadow-2xl overflow-hidden relative flex flex-col items-center"
+            <div className="w-full max-w-[340px] bg-[#071226] rounded-[32px] border border-slate-800 shadow-2xl overflow-hidden relative flex flex-col items-center"
                 onClick={e => e.stopPropagation()}>
 
                 {/* Cabeçalho */}
@@ -372,7 +372,7 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                                     onChange={(e) => onAutoStartChange(e.target.checked)}
                                 />
                                 <svg 
-                                    className="absolute w-3 h-3 text-[#020617] opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" 
+                                    className="absolute w-3 h-3 text-[#071226] opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" 
                                     viewBox="0 0 24 24" 
                                     fill="none" 
                                     stroke="currentColor" 
@@ -429,7 +429,7 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                             cx="128"
                             cy="128"
                             r={radius}
-                            stroke="#1e293b"
+                            stroke="#13223f"
                             strokeWidth="6"
                             fill="transparent"
                         />
@@ -438,14 +438,14 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                             cx="128"
                             cy="128"
                             r={radius}
-                            stroke={status === 'complete' ? '#22c55e' : '#06b6d4'}
+                            stroke={status === 'complete' ? '#22c55e' : '#22c9e8'}
                             strokeWidth="6"
                             fill="transparent"
                             strokeDasharray={circumference}
                             strokeDashoffset={progressOffset}
                             strokeLinecap="round"
                             className="transition-all duration-300 ease-linear"
-                            style={{ filter: status === 'running' ? 'drop-shadow(0 0 8px rgba(6,182,212,0.5))' : 'none' }}
+                            style={{ filter: status === 'running' ? 'drop-shadow(0 0 8px rgba(34,201,232,0.5))' : 'none' }}
                         />
                     </svg>
 
@@ -466,10 +466,10 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                             aria-label={status === 'running' ? 'Pausar descanso' : 'Iniciar descanso'}
                             className={`w-20 h-20 rounded-full flex items-center justify-center text-on-color transition-all duration-200 shadow-lg hover:scale-105 active:scale-95
                                 ${status === 'running'
-                                    ? 'bg-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.4)]'
+                                    ? 'bg-cyan-500'
                                     : status === 'complete'
-                                        ? 'bg-emerald-500 shadow-[0_0_20px_rgba(34,197,94,0.4)]'
-                                        : 'bg-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.4)]'}`}
+                                        ? 'bg-emerald-500'
+                                        : 'bg-cyan-500'}`}
                         >
                             {status === 'running' ? <Pause size={32} fill="currentColor" /> : <Play size={32} fill="currentColor" className="ml-1" />}
                         </button>
@@ -484,7 +484,7 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                     </div>
 
                     {/* Ajustar Tempo */}
-                    <div className="flex items-center gap-3 bg-[#0f172a] p-1.5 rounded-2xl border border-slate-800/60 shadow-inner">
+                    <div className="flex items-center gap-3 bg-[#0c1a33] p-1.5 rounded-2xl border border-slate-800/60 shadow-inner">
                         <button
                             onClick={() => adjustTime(-10)}
                             aria-label="Diminuir 10 segundos"
@@ -507,7 +507,7 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                     {/* Botão Fechar */}
                     <button
                         onClick={onClose}
-                        className="w-full py-4 rounded-2xl bg-[#1e293b] text-slate-300 font-bold tracking-wide hover:bg-slate-700 hover:text-white transition-all active:scale-98 text-sm"
+                        className="w-full py-4 rounded-2xl bg-[#13223f] text-slate-300 font-bold tracking-wide hover:bg-slate-700 hover:text-white transition-all active:scale-98 text-sm"
                     >
                         Fechar
                     </button>

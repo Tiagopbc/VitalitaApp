@@ -47,7 +47,7 @@ export class ErrorBoundary extends React.Component {
                 <div style={{
                     padding: '20px',
                     color: '#f8fafc',
-                    background: '#020617', // Slate-950 match
+                    background: '#071226', // Slate-950 match
                     height: '100vh',
                     display: 'flex',
                     flexDirection: 'column',
@@ -68,7 +68,7 @@ export class ErrorBoundary extends React.Component {
                         }}
                         style={{
                             padding: '12px 24px',
-                            background: '#06b6d4',
+                            background: '#22c9e8',
                             color: 'black',
                             fontWeight: 'bold',
                             border: 'none',

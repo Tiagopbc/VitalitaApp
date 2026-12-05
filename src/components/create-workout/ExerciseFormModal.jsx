@@ -22,7 +22,7 @@ export function ExerciseFormModal({
 }) {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-[#0f172a] rounded-2xl border border-slate-700 shadow-2xl p-6 animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+            <div className="w-full max-w-md bg-[#0c1a33] rounded-2xl border border-slate-700 shadow-2xl p-6 animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
                 <div className="flex items-center justify-between mb-6 shrink-0">
                     <h4 className="text-lg font-bold text-white">
                         {editingExerciseId ? 'Editar Exercício' : 'Novo Exercício'}

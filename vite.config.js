@@ -118,8 +118,8 @@ export default defineConfig(({ mode }) => {
         name: 'Vitalita Training App',
         short_name: 'Vitalita',
         description: 'Seu app de treino inteligente',
-        theme_color: '#020617',
-        background_color: '#020617',
+        theme_color: '#071226',
+        background_color: '#071226',
         display: 'standalone',
         icons: [
           {

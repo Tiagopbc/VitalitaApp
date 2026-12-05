@@ -74,7 +74,7 @@ export function SignupStepAccount({
                 />
             </label>
 
-            <div className="my-2.5 mb-1.5 p-3 px-3 rounded-xl border border-slate-400/20 bg-[#02061740]" aria-live="polite">
+            <div className="my-2.5 mb-1.5 p-3 px-3 rounded-xl border border-slate-400/20 bg-[#07122640]" aria-live="polite">
                 <p className="mb-2 text-[0.82rem] text-slate-200/80">Requisitos da senha</p>
                 <ul className="m-0 pl-4 grid gap-1.5 text-[0.82rem]">
                     {PASSWORD_RULES.map(({ key, label }) => (
