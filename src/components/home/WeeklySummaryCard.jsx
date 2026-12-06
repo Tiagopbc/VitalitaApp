@@ -66,7 +66,7 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
                                 data-trained={day.trained ? 'true' : 'false'}
                                 className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${day.trained
                                     ? 'vit-done-dot'
-                                    : isToday ? 'vit-well border-2 border-cyan-400' : 'vit-well'}`}
+                                    : isToday ? 'vit-well border-2 !border-cyan-400' : 'vit-well'}`}
                             >
                                 {day.trained && <Check size={12} strokeWidth={3.5} className="text-[#071226]" />}
                             </span>
