@@ -112,7 +112,7 @@ calculados no cliente por decisão (ADR-0003).
 
 A igualdade vale porque os dois caminhos de escrita usam `serverTimestamp()`:
 `hooks/workout-session/useSessionFinish.js` para treino de força e
-`services/workoutService.js` em `saveCardioSession` para cardio. Qualquer
+`services/workouts/sessionMethods.js` em `saveCardioSession` para cardio. Qualquer
 caminho novo precisa fazer o mesmo, ou a escrita é negada.
 
 Os campos numéricos (`elapsedSeconds`, `durationMin`, `distanceKm`, `calories`)

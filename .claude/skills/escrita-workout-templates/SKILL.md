@@ -14,7 +14,8 @@ description: >-
 ## Caminho único de escrita
 
 **Toda escrita em `workout_templates` passa por `workoutService`**
-(`createTemplate`/`updateTemplate` em `src/services/workoutService.js`). É o
+(`createTemplate`/`updateTemplate`, expostos por `src/services/workoutService.js` e
+implementados em `src/services/workouts/templateMethods.js`). É o
 caminho usado pela criação manual, pela biblioteca de modelos
 (`src/data/starterWorkouts.js`) e pela importação por PDF. Não chame `addDoc`
 ou `updateDoc` direto numa página — se precisar de um caso novo, adicione ao
@@ -42,7 +43,7 @@ completo ao alterar rules.
 ## Red flags
 
 - `addDoc(collection(db, 'workout_templates'), ...)` ou `updateDoc` direto fora
-  de `workoutService.js`.
+  de `workoutService` (`services/workouts/templateMethods.js`).
 - Campo novo de topo em `workout_templates`/`workout_sessions` no diff sem
   mudança correspondente em `firestore.rules` e em
   `tests/security/firestore.rules.test.js`.
