@@ -389,10 +389,8 @@ export async function checkNewAchievements(userId, currentSessionData, workoutSe
     if (!userId || !workoutServiceInstance) return [];
 
     try {
-        // 1. Prefer a bounded recent window to keep post-workout evaluation fast.
-        const allSessions = typeof workoutServiceInstance.getRecentSessions === 'function'
-            ? await workoutServiceInstance.getRecentSessions(userId, 300)
-            : await workoutServiceInstance.getAllSessions(userId);
+        // 1. Janela recente limitada, para a avaliação pós-treino ser rápida.
+        const allSessions = await workoutServiceInstance.getRecentSessions(userId, 300);
 
         // 2. Filter out the current session to get "Previous State"
         // We identify current session by ID or exact timestamp

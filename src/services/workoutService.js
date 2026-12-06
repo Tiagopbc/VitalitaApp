@@ -243,39 +243,6 @@ export const workoutService = {
     },
 
     /**
-     * Obter a ÚLTIMA sessão CONCLUÍDA do usuário (Limit 1).
-     * Otimizado para lógica de "Próxima Sugestão".
-     * @param {string} userId 
-     * @returns {Promise<Object|null>}
-     */
-    async getLatestSession(userId) {
-        try {
-            const { db, collection, query, where, orderBy, limit, getDocs } = await getFirestoreDeps();
-            const sessionsRef = collection(db, SESSIONS_COLLECTION);
-            const q = query(
-                sessionsRef,
-                where('userId', '==', userId),
-                orderBy('completedAt', 'desc'),
-                limit(1)
-            );
-
-            const snap = await getDocs(q);
-            if (snap.empty) return null;
-
-            const doc = snap.docs[0];
-            return {
-                id: doc.id,
-                ...doc.data(),
-                date: doc.data().completedAt?.toDate()
-            };
-        } catch (err) {
-            console.error("Error fetching latest session:", err);
-            // Silent fail is acceptable here for UI, but logging is good.
-            return null; // Fail gracefully
-        }
-    },
-
-    /**
      * Busca sessões de histórico de treino com paginação.
      * @param {string} userId - O UID do usuário.
      * @param {string} templateName - Filtro por nome de template ou ID (Legado usa templateName).
@@ -379,23 +346,6 @@ export const workoutService = {
     },
 
     /**
-     * Buscar todas as sessões para análise (sem paginação)
-     * @param {string} userId 
-     * @returns {Promise<Array>}
-     */
-    async getAllSessions(userId) {
-        const { db, collection, query, where, getDocs } = await getFirestoreDeps();
-        const sessionsRef = collection(db, SESSIONS_COLLECTION);
-        const q = query(
-            sessionsRef,
-            where('userId', '==', userId)
-            // Sem limite, talvez orderBy dependendo da necessidade, mas para stats apenas precisamos dos dados.
-        );
-        const snap = await getDocs(q);
-        return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    },
-
-    /**
      * Inscrever-se nas sessões recentes do usuário.
      * Mantém o dashboard em tempo real sem abrir stream sobre todo o histórico.
      * @param {string} userId
@@ -418,27 +368,6 @@ export const workoutService = {
             callback(sessions);
         }, (error) => {
             console.error("Error subscribing to recent sessions:", error);
-        });
-    },
-
-    /**
-     * Inscrever-se em sessões do usuário (histórico em tempo real)
-     * @param {string} userId
-     * @param {function} callback
-     * @returns {function} unsubscribe
-     */
-    async subscribeToSessions(userId, callback) {
-        const { db, collection, query, where, onSnapshot } = await getFirestoreDeps();
-        const sessionsRef = collection(db, SESSIONS_COLLECTION);
-        const q = query(
-            sessionsRef,
-            where('userId', '==', userId)
-        );
-        return onSnapshot(q, (snapshot) => {
-            const sessions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            callback(sessions);
-        }, (error) => {
-            console.error("Error subscribing to sessions:", error);
         });
     },
 

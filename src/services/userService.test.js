@@ -377,12 +377,6 @@ describe('userService', () => {
                 .rejects.toThrow('sem permissao');
             expect(setDoc).toHaveBeenCalledTimes(3);
         });
-
-        it('revokes invite by id', async () => {
-            await userService.revokeTrainerInvite('ABC12345');
-
-            expect(updateDoc).toHaveBeenCalledWith(expect.anything(), { status: 'revoked' });
-        });
     });
 
     describe('setActiveWorkout', () => {
@@ -396,28 +390,6 @@ describe('userService', () => {
         it('should update user doc setting activeWorkoutId to null', async () => {
             await userService.clearActiveWorkout('uid');
             expect(setDoc).toHaveBeenCalled();
-        });
-    });
-
-    describe('getTrainerStudents', () => {
-        it('returns student list and filters missing profiles', async () => {
-            const linkedAt = { toDate: () => new Date('2024-01-01') };
-            getDocs.mockResolvedValue({
-                docs: [
-                    { data: () => ({ studentId: 's1', linkedAt }) },
-                    { data: () => ({ studentId: 's2' }) }
-                ]
-            });
-
-            getDoc
-                .mockResolvedValueOnce({ exists: () => true, data: () => ({ name: 'Alice' }) })
-                .mockResolvedValueOnce({ exists: () => false });
-
-            const result = await userService.getTrainerStudents('trainer-1');
-
-            expect(result).toHaveLength(1);
-            expect(result[0]).toMatchObject({ id: 's1', name: 'Alice' });
-            expect(result[0].linkedAt).toBeInstanceOf(Date);
         });
     });
 

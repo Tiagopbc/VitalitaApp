@@ -201,49 +201,6 @@ describe('workoutService', () => {
         });
     });
 
-    describe('getLatestSession', () => {
-        it('should return null if no sessions found', async () => {
-            getDocs.mockResolvedValue({ empty: true, docs: [] });
-
-            const result = await workoutService.getLatestSession(mockUserId);
-            expect(result).toBeNull();
-        });
-
-        it('should return formatted session object if found', async () => {
-            const mockDate = { toDate: () => new Date('2023-01-01') };
-            const mockDoc = {
-                id: 'session1',
-                data: () => ({
-                    completedAt: mockDate,
-                    templateName: 'Leg Day'
-                })
-            };
-
-            getDocs.mockResolvedValue({
-                empty: false,
-                docs: [mockDoc]
-            });
-
-            const result = await workoutService.getLatestSession(mockUserId);
-
-            expect(result).not.toBeNull();
-            expect(result.id).toBe('session1');
-            expect(result.date).toBeInstanceOf(Date);
-        });
-
-        it('should return null on error', async () => {
-            const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-            getDocs.mockRejectedValue(new Error('fail'));
-
-            try {
-                const result = await workoutService.getLatestSession(mockUserId);
-                expect(result).toBeNull();
-            } finally {
-                consoleSpy.mockRestore();
-            }
-        });
-    });
-
     describe('getHistory', () => {
         it('throws and shows index error when missing Firestore index', async () => {
             const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});

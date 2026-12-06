@@ -21,7 +21,6 @@ export class ErrorBoundary extends React.Component {
         if (isChunkError) {
             const hasReloaded = sessionStorage.getItem('retry-lazy-chunk');
             if (!hasReloaded) {
-                console.log("Chunk load error detected. Reloading...");
                 sessionStorage.setItem('retry-lazy-chunk', 'true');
                 window.location.reload();
                 return;
