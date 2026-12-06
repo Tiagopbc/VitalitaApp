@@ -23,7 +23,7 @@ import { EditProfileModal } from './profile/EditProfileModal';
 import { LinkTrainerModal } from './profile/LinkTrainerModal';
 import { EditExerciseModal } from './workout/EditExerciseModal';
 import { ExerciseCard } from './workout/ExerciseCard';
-import { LinearCardCompactV2 } from './execution/LinearCardCompactV2';
+import { ExerciseSetCard } from './execution/ExerciseSetCard';
 
 describe('botões só-ícone têm nome acessível', () => {
     it('modais e avisos anunciam "Fechar"', () => {
@@ -81,7 +81,7 @@ describe('botões só-ícone têm nome acessível', () => {
 
     it('card de execução nomeia os ajustes de peso e repetições e a observação', () => {
         render(
-            <LinearCardCompactV2
+            <ExerciseSetCard
                 exerciseId="e1"
                 setId="s1"
                 exerciseName="Supino"
