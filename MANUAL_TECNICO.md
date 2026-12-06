@@ -58,7 +58,8 @@ src/
 │   └── ...
 ├── services/           # Camada de comunicação com APIs/Firebase
 │   ├── userService.js      # Operações relacionadas a usuários
-│   └── workoutService.js   # Lógica complexa de busca e cache de treinos
+│   ├── workoutService.js   # Fachada de fichas, sessões e catálogo de exercícios
+│   └── workouts/           # Implementação: fichas e cache, sessões, catálogo
 ├── utils/              # Funções utilitárias puras (Formatadores, Cifras)
 ├── App.jsx             # Componente Raiz, Roteamento e Layout Base
 ├── main.jsx            # Ponto de entrada da aplicação React
@@ -104,7 +105,7 @@ Este é o núcleo do app. O fluxo de treino é robusto contra falhas (ex: recarr
 - **Estado Local:** Durante a execução, as mudanças (pesos, reps) são gerenciadas localmente no componente para performance instantânea, e salvas ao finalizar.
 
 ### 4.3. Serviço de Treinos (`workoutService.js`)
-Centraliza a lógica de negócios para treinos. Implementa padrões como:
+Centraliza a lógica de negócios para treinos. `workoutService.js` é uma fachada que junta os módulos de `services/workouts/` (`templateMethods`, `templateCache`, `sessionMethods`, `exerciseCatalogMethods`). Implementa padrões como:
 - **Cache em Memória:** Armazena templates por 5 minutos para evitar leituras desnecessárias no Firestore.
 - **Client-Side Sorting:** Ordena treinos alfabeticamente no cliente.
 - **Paginação:** Suporta carga incremental do histórico.
