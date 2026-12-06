@@ -7,6 +7,7 @@
  */
 import React from 'react';
 import { Check } from 'lucide-react';
+import { TickHalo } from '../design-system/TickHalo';
 
 const SIZE = 52;
 const RADIUS = 21;
@@ -38,7 +39,9 @@ export function SetDial({ totalSets, completedSets, currentSet }) {
 
     return (
         <div className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
-            <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+            <TickHalo size={SIZE + 16} inner={RADIUS + 7} outer={RADIUS + 11} />
+            <span className="vit-well absolute rounded-full" style={{ inset: STROKE + 5 }} aria-hidden="true" />
+            <svg className="relative" width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
                 {total === 1 ? (
                     <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE}
                         className={segmentClass(completedSets[0], currentSet === 1)} />

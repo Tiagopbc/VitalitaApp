@@ -112,7 +112,7 @@ export function BottomNavEnhanced({ activeTab, onTabChange }) {
                 className="flex items-center gap-1 p-1.5 rounded-[28px] border border-white/10 relative overflow-hidden backdrop-blur-3xl"
                 style={{
                     background: 'var(--vit-nav-glass)',
-                    boxShadow: '0 20px 40px -10px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05) inset',
+                    boxShadow: 'var(--vit-nav-shadow)',
                     WebkitBackdropFilter: 'blur(40px) saturate(180%)'
                 }}
             >

@@ -140,7 +140,7 @@ export default function ProfilePage({ user, onLogout, onNavigateToHistory, onNav
     }
 
     return (
-        <div className="min-h-screen bg-slate-950 pb-8 px-4 pt-2 w-full max-w-3xl mx-auto lg:pb-12 lg:pt-6">
+        <div className="min-h-screen bg-transparent pb-8 px-4 pt-2 w-full max-w-3xl mx-auto lg:pb-12 lg:pt-6">
 
             {/* Espaçamento único entre as seções — os componentes não carregam
                 margens próprias, para o ritmo ficar consistente. */}

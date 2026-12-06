@@ -67,7 +67,7 @@ function HistoryPage({ user, isEmbedded = false }) {
     return (
         <div
             data-testid="history-page"
-            className="min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-[#071226] pb-8 lg:pb-12"
+            className="min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-transparent pb-8 lg:pb-12"
         >
             {/* --- CABEÇALHO --- */}
             <div className="sticky top-0 z-40 bg-[#071226]/95 backdrop-blur-md pt-2 pb-4 lg:pt-[calc(1.5rem+env(safe-area-inset-top))]">

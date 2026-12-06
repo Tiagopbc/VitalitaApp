@@ -61,7 +61,7 @@ export const Button = ({
     // Estilos de variante combinando com "Variantes" e "Design Tokens"
     const variantStyles = {
         // PRIMÁRIO: ciano chapado da marca, sem gradiente nem brilho (ação principal da tela).
-        primary: 'bg-[#22c9e8] border border-[#22c9e8] text-[#071226] hover:bg-[#4dd5ee] hover:border-[#4dd5ee]',
+        primary: 'vit-cta border border-transparent text-[#071226]',
 
         // SECUNDÁRIO: Contorno transparente em slate neutro
         secondary: 'bg-transparent border border-slate-400/30 text-slate-400 hover:border-slate-400/70 hover:text-slate-200',

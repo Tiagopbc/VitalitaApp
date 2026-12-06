@@ -46,9 +46,8 @@ export function ExecutionTopBar({
         <div
             className="
                 fixed top-0 left-0 right-0 z-50 pointer-events-none
-                bg-slate-950
-                border-b border-white/5
-                shadow-2xl shadow-black/40
+                bg-slate-950 vit-raised
+                !border-t-0
                 rounded-b-3xl
             "
             style={{

@@ -1,0 +1,125 @@
+/**
+ * theme-depth.css
+ * Profundidade da interface (direção B aprovada pelo Tiago em 06/12/2026).
+ *
+ * Com a paleta chapada de 05/12, fundo (#071226) e card (#0c1a33) ficaram
+ * quase do mesmo tom e o app parecia "apagado": a borda era a única coisa
+ * separando as camadas. O brilho em ciano não volta. A profundidade vem de:
+ *
+ * - luz vindo de cima: o fundo clareia no topo e escurece embaixo, com um
+ *   grão leve (textura, não efeito);
+ * - camadas: `vit-raised` sobe (filete de luz na borda de cima e sombra
+ *   escura com deslocamento), `vit-well` afunda (sombra interna). Controles
+ *   que recebem toque repetido (steppers, dias, régua) ficam rebaixados;
+ * - volume no botão principal (`vit-cta`): ciano em degradê vertical curto,
+ *   com luz em cima e sombra escura embaixo. Nunca halo colorido.
+ *
+ * As classes ficam fora de @layer de propósito: precisam vencer as utilities
+ * do Tailwind (bg-*, border-*) dos componentes que ainda as carregam.
+ * O tema claro tem a própria versão logo abaixo, mais discreta.
+ */
+
+:root {
+    --vit-depth-raised: linear-gradient(180deg, #13264a 0%, #0f1f3d 100%);
+    --vit-depth-hero: radial-gradient(120% 80% at 0% 0%, #1a3466 0%, rgba(26, 52, 102, 0) 60%), linear-gradient(180deg, #14284d 0%, #0f1f3d 100%);
+    --vit-depth-border: rgba(130, 165, 230, 0.14);
+    --vit-depth-raised-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 36px -14px rgba(0, 0, 0, 0.75);
+    --vit-depth-well: #08122a;
+    --vit-depth-well-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    --vit-depth-knob: linear-gradient(180deg, #1a3157 0%, #12244a 100%);
+    --vit-depth-knob-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.5);
+    --vit-depth-cta: linear-gradient(180deg, #4adaf3 0%, #1fbcd9 55%, #16a9c6 100%);
+    --vit-depth-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(0, 0, 0, 0.15), 0 2px 3px rgba(0, 0, 0, 0.45), 0 10px 20px -6px rgba(0, 0, 0, 0.7);
+    --vit-depth-page: linear-gradient(180deg, #0d1d3a 0%, #081428 38%, #050d1c 100%);
+    --vit-depth-grain: 0.08;
+}
+
+:root[data-theme="light"] {
+    --vit-depth-raised: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+    --vit-depth-hero: radial-gradient(120% 80% at 0% 0%, #e8f0ff 0%, rgba(232, 240, 255, 0) 60%), linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+    --vit-depth-border: rgba(71, 85, 105, 0.16);
+    --vit-depth-raised-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 30px -14px rgba(15, 23, 42, 0.22);
+    --vit-depth-well: #eef2f7;
+    --vit-depth-well-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+    --vit-depth-knob: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    --vit-depth-knob-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(15, 23, 42, 0.18);
+    --vit-depth-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 2px 3px rgba(15, 23, 42, 0.15), 0 8px 16px -6px rgba(15, 23, 42, 0.3);
+    --vit-depth-page: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 40%, #e9eef5 100%);
+    --vit-depth-grain: 0.035;
+}
+
+/* O body fica transparente para o fundo abaixo aparecer; a cor sólida
+   continua no <html> (index.css), que também pinta a área segura. */
+body {
+    background-color: transparent;
+}
+
+/* Fundo da página: luz de cima e grão. Fica num ::before fixo porque o
+   Safari do iPhone ignora `background-attachment: fixed`. */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--vit-depth-page);
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--vit-depth-grain);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="light"] body::after {
+    filter: invert(1);
+}
+
+/* Camada elevada: cards e painéis. */
+.vit-raised {
+    background: var(--vit-depth-raised);
+    border: 1px solid var(--vit-depth-border);
+    box-shadow: var(--vit-depth-raised-shadow);
+}
+
+/* O card principal da tela: a mesma camada, com a luz azul de estrutura
+   entrando pelo canto de cima. Um por tela. */
+.vit-raised-hero {
+    background: var(--vit-depth-hero);
+    border: 1px solid var(--vit-depth-border);
+    box-shadow: var(--vit-depth-raised-shadow);
+}
+
+/* Campo rebaixado: controles e trilhos. */
+.vit-well {
+    background: var(--vit-depth-well);
+    border-color: transparent;
+    box-shadow: var(--vit-depth-well-shadow);
+}
+
+/* Botão pequeno em relevo (−/+ dos steppers). */
+.vit-knob {
+    background: var(--vit-depth-knob);
+    border-color: transparent;
+    box-shadow: var(--vit-depth-knob-shadow);
+}
+
+/* Ação principal em ciano, com volume. */
+.vit-cta {
+    background: var(--vit-depth-cta);
+    box-shadow: var(--vit-depth-cta-shadow);
+}
+
+.vit-cta:active {
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Bolinha "feito" (dias da semana): ciano com volume. */
+.vit-done-dot {
+    background: linear-gradient(180deg, #4fdaf2 0%, #1cb9d6 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.35);
+}

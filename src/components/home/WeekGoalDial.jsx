@@ -5,6 +5,7 @@
  * marca aprovada em 05/12/2026).
  */
 import React from 'react';
+import { TickHalo } from '../design-system/TickHalo';
 
 const SIZE = 96;
 const RADIUS = 39;
@@ -30,7 +31,10 @@ export function WeekGoalDial({ completed, goal }) {
 
     return (
         <div className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
-            <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+            <TickHalo size={SIZE + 28} inner={RADIUS + 13} outer={RADIUS + 18} />
+            {/* Centro rebaixado: o número fica num poço, o arco por cima. */}
+            <span className="vit-well absolute rounded-full" style={{ inset: STROKE + 9 }} aria-hidden="true" />
+            <svg className="relative" width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
                 {segments === 1 ? (
                     <circle
                         cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE}
