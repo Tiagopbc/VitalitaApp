@@ -7,7 +7,6 @@ Este documento registra as decisões atuais para reduzir leituras grandes no Fir
 - `getHistory(userId, templateName, lastDoc, pageSize)` é a API principal para histórico paginado.
 - `getRecentSessions(userId, limitCount)` deve ser usada em telas de resumo e estatísticas recentes.
 - `subscribeToRecentSessions(userId, callback, limitCount)` deve ser usada em dashboards que precisam de atualização em tempo real.
-- `getAllSessions(userId)` continua existindo apenas como compatibilidade para fluxos que ainda dependem de histórico completo.
 
 ## Limites atuais
 

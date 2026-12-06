@@ -262,43 +262,6 @@ export const userService = {
         return activeInvite || this.createTrainerInvite(trainerId);
     },
 
-    /**
-     * Revoga convite ativo.
-     * @param {string} inviteId
-     */
-    async revokeTrainerInvite(inviteId) {
-        const { db, doc, updateDoc } = await getFirestoreDeps();
-        await updateDoc(doc(db, INVITES_COLLECTION, inviteId), {
-            status: 'revoked'
-        });
-    },
-
-    /**
-     * Obter lista de estudantes para um treinador
-     * @param {string} trainerId 
-     * @returns {Promise<Array>}
-     */
-    async getTrainerStudents(trainerId) {
-        const { db, collection, query, where, getDocs, getDoc, doc } = await getFirestoreDeps();
-        const q = query(
-            collection(db, TRAINER_STUDENTS_COLLECTION),
-            where('trainerId', '==', trainerId),
-            where('status', '==', 'active')
-        );
-        const snap = await getDocs(q);
-        const links = snap.docs.map(d => d.data());
-
-        // Buscar detalhes do estudante
-        const students = await Promise.all(links.map(async (link) => {
-            const studentDoc = await getDoc(doc(db, 'users', link.studentId));
-            if (studentDoc.exists()) {
-                return { id: link.studentId, ...studentDoc.data(), linkedAt: link.linkedAt?.toDate() };
-            }
-            return null;
-        }));
-
-        return students.filter(s => s !== null);
-    },
 
     /**
      * Desvincular um estudante de um treinador

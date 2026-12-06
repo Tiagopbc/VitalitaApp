@@ -99,12 +99,7 @@ export function WorkoutProvider({ children }) {
                         // Apenas se NÃO estivermos em execução que limpamos.
                         // FIX: Use window.location directly to avoid stale closue issues
                         if (!isExecutePath()) {
-                            console.log("WorkoutContext: Clearing active session because not on execute page.");
                             clearLocalActiveWorkout();
-                        } else {
-                            console.log("WorkoutContext: PREVENTED clearing active session explicitly on execute page.");
-                            // Safety: Do not clear even if logic thinks we should?
-                            // No, relying on standard check.
                         }
                     }
                 }

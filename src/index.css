@@ -414,13 +414,6 @@
 @keyframes vit-scale-in { from { transform: scale(0); } to { transform: scale(1); } }
 .vit-scale-in { animation: vit-scale-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-/* Barra de progresso: entra crescendo de zero até o transform do estilo. */
-@keyframes vit-grow-x { from { transform: scaleX(0); } }
-.vit-grow-x {
-    animation: vit-grow-x 900ms cubic-bezier(0.22, 1, 0.36, 1);
-    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /*
  * Fundos da tela de login (e de cadastro e recuperação de senha, que usam o
  * mesmo contêiner). Antes eram gradientes escuros no style da LoginPage e não

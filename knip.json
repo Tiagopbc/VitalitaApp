@@ -6,8 +6,7 @@
         "api/*.js",
         "public/push-sw.js",
         "tests/security/**/*.test.js",
-        "vite.visualizer.config.js",
-        "vitest.rules.config.js"
+        "vite.visualizer.config.js"
       ],
       "project": [
         "src/**/*.{js,jsx,css}",
