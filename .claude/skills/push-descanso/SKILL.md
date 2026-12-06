@@ -21,6 +21,10 @@ src/services/restPushService.js
 
 `public/push-sw.js` é importado no service worker pelo `vite-plugin-pwa`.
 
+No cliente, o agendamento e o cancelamento a partir do timer moram em
+`src/hooks/rest-timer/useRestPushSchedule.js` (usado por `RestTimer.jsx`, que
+fica com o relógio do descanso).
+
 Segredos de servidor — `QSTASH_TOKEN`, `QSTASH_URL`, `PUSH_INTERNAL_SECRET` e a
 chave VAPID privada — existem só nas variáveis de ambiente da Vercel.
 
