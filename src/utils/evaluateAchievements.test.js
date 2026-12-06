@@ -46,6 +46,49 @@ describe('evaluateHistory', () => {
 
         expect(history.pr_2).toBeUndefined();
     });
+
+    it('registra a data da sessão em que a sequência de dias foi atingida', () => {
+        const history = evaluateHistory([
+            session('2026-07-03T09:00:00', [exercise('Supino', 40)]),
+            session('2026-07-01T09:00:00', [exercise('Supino', 40)]),
+            session('2026-07-01T18:00:00', [exercise('Supino', 40)]),
+            session('2026-07-02T09:00:00', [exercise('Supino', 40)])
+        ], [{ id: 'streak_3', type: 'streak_days', target: 3 }]);
+
+        expect(history.streak_3.unlockedAt).toBe(new Date('2026-07-03T09:00:00').toISOString());
+    });
+
+    it('mede os 7 dias e o ano a partir de cada sessão', () => {
+        const history = evaluateHistory([
+            session('2025-12-30T09:00:00', [exercise('Supino', 40)]),
+            session('2026-01-02T09:00:00', [exercise('Supino', 40)]),
+            session('2026-01-20T09:00:00', [exercise('Supino', 40)])
+        ], [
+            { id: 'week_2', type: 'workouts_last_7_days', target: 2 },
+            { id: 'year_2', type: 'workouts_current_year', target: 2 }
+        ]);
+
+        expect(history.week_2.unlockedAt).toBe(new Date('2026-01-02T09:00:00').toISOString());
+        // A virada de ano zera a contagem anual.
+        expect(history.year_2.unlockedAt).toBe(new Date('2026-01-20T09:00:00').toISOString());
+    });
+});
+
+describe('calculateStats: volume e sequência', () => {
+    it('soma só séries feitas e aceita o formato legado', () => {
+        const stats = calculateStats([
+            { completedAt: new Date('2026-07-01T09:00:00'), exercises: [
+                { name: 'Supino', sets: [{ weight: 50, reps: 10 }, { weight: 60, reps: 8, completed: false }] }
+            ] },
+            { completedAt: new Date('2026-07-02T09:00:00'), results: { Remada: { weight: 40, reps: 12 } } }
+        ]);
+
+        expect(stats.totalSets).toBe(2);
+        expect(stats.totalReps).toBe(22);
+        expect(stats.totalTonnageKg).toBe(50 * 10 + 40 * 12);
+        expect(stats.currentStreakDays).toBe(2);
+        expect(stats.distinctExercises).toBe(2);
+    });
 });
 
 describe('evaluateAchievements', () => {

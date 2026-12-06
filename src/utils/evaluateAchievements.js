@@ -3,6 +3,7 @@
 
 import { createExerciseMaxTracker, normalizeExerciseName } from './exerciseName';
 import { toDate } from './firestoreDate';
+import { achievementsCatalog } from '../data/achievementsCatalog';
 
 /**
  * Conquista já registrada em `unlockedMap` continua desbloqueada mesmo que o
@@ -63,10 +64,100 @@ function getSessionDate(session) {
     return toDate(raw) || new Date(0);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function sortByDateAsc(sessions) {
+    return [...sessions].sort((a, b) => getSessionDate(a) - getSessionDate(b));
+}
+
+function startOfDay(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    return d;
+}
+
+/**
+ * Acumulador compartilhado por `calculateStats` e `evaluateHistory`: totais,
+ * volume, PRs, exercícios distintos e streak, alimentado sessão a sessão em
+ * ordem cronológica. As janelas que dependem de referência (7 dias e ano)
+ * ficam com quem chama, porque cada função mede a partir de um ponto diferente.
+ */
+function createStatsAccumulator() {
+    const exerciseMaxTracker = createExerciseMaxTracker();
+    const distinctExercises = new Set();
+    const totals = { totalWorkouts: 0, totalTonnageKg: 0, totalSets: 0, totalReps: 0, prsCount: 0 };
+    let currentStreak = 0;
+    let lastDate = null;
+
+    function processExercise(name, data) {
+        // Grafias diferentes do mesmo exercício compartilham a chave canônica.
+        const key = normalizeExerciseName(name);
+        if (!key) return;
+        distinctExercises.add(key);
+
+        // Estrutura nova é array de séries; a legada, um objeto único {weight, reps}.
+        const sets = Array.isArray(data) ? data : [data];
+        let sessionMaxWeight = 0;
+        sets.forEach((set) => {
+            const w = Number(set.weight) || 0;
+            const r = Number(set.reps) || 0;
+            const isCompleted = set.completed !== false; // indefinido conta como feita
+            if (isCompleted && w > 0 && r > 0) {
+                totals.totalSets++;
+                totals.totalReps += r;
+                totals.totalTonnageKg += w * r;
+                if (w > sessionMaxWeight) sessionMaxWeight = w;
+            }
+        });
+
+        // A primeira vez no exercício também conta como recorde.
+        if (exerciseMaxTracker.record(name, sessionMaxWeight)) {
+            totals.prsCount++;
+        }
+    }
+
+    function updateStreak(date) {
+        if (!lastDate) {
+            currentStreak = 1;
+        } else {
+            // Vários treinos no mesmo dia não mexem na sequência; dia seguinte
+            // soma um; intervalo maior recomeça.
+            const diffDays = (startOfDay(date) - startOfDay(lastDate)) / DAY_MS;
+            if (diffDays === 1) currentStreak++;
+            else if (diffDays !== 0) currentStreak = 1;
+        }
+        lastDate = date;
+    }
+
+    return {
+        add(session, date) {
+            totals.totalWorkouts++;
+            updateStreak(date);
+
+            const exercises = session.results || session.exercises || []; // layout novo/legado
+            if (Array.isArray(exercises)) {
+                exercises.forEach((ex) => processExercise(ex.name, ex.sets || ex));
+            } else if (typeof exercises === 'object') {
+                Object.entries(exercises).forEach(([name, data]) => processExercise(name, data));
+            }
+        },
+        snapshot() {
+            return {
+                ...totals,
+                currentStreakDays: currentStreak,
+                distinctExercises: distinctExercises.size,
+            };
+        },
+        exerciseMaxes() {
+            return exerciseMaxTracker.toObject();
+        },
+    };
+}
+
 /**
  * Calcula estatísticas do usuário a partir do histórico de sessões.
- * @param {Array} sessions - Array de sessões de treino ordenadas por data (qualquer ordem, será ordenado internamente se necessário).
- * @returns {Object} stats object for evaluateAchievements
+ * @param {Array} sessions - Sessões de treino em qualquer ordem (ordenadas internamente).
+ * @returns {Object} stats para evaluateAchievements
  */
 export function calculateStats(sessions) {
     if (!sessions || sessions.length === 0) {
@@ -83,300 +174,79 @@ export function calculateStats(sessions) {
         };
     }
 
-    // Ordenar por data ascendente para cálculo de PR e Streak
-    const sortedSessions = [...sessions].sort((a, b) => {
-        const dateA = getSessionDate(a);
-        const dateB = getSessionDate(b);
-        return dateA - dateB;
-    });
-
-    let totalWorkouts = 0;
-    let totalTonnageKg = 0;
-    let totalSets = 0;
-    let totalReps = 0;
-    let prsCount = 0;
-    let distinctExercisesSet = new Set();
-
-    // Máximos por exercício canônico (também é a fonte do prsCount).
-    const exerciseMaxTracker = createExerciseMaxTracker();
-
+    // Janelas medidas a partir de agora.
     const now = new Date();
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(now.getDate() - 7);
     const startOfYear = new Date(now.getFullYear(), 0, 1);
 
+    const acc = createStatsAccumulator();
     let workoutsLast7Days = 0;
     let workoutsCurrentYear = 0;
 
-    // Auxiliares de Cálculo de Streak
-    let currentStreak = 0;
-    let lastDate = null;
-
-    sortedSessions.forEach(session => {
-        // Basic Counts
-        totalWorkouts++;
-
+    sortByDateAsc(sessions).forEach((session) => {
         const date = getSessionDate(session);
-
         if (date >= oneWeekAgo) workoutsLast7Days++;
         if (date >= startOfYear) workoutsCurrentYear++;
-
-        // Lógica de Streak (simplificada: verifica se é mesmo dia ou dia seguinte)
-        // Na verdade, dias estritamente consecutivos. 
-        // Precisa lidar com múltiplos treinos no mesmo dia.
-        if (lastDate) {
-            // const diffTime = Math.abs(date - lastDate);
-            // const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-            // Mesmo dia: ignorar
-            const isSameDay = date.getDate() === lastDate.getDate() &&
-                date.getMonth() === lastDate.getMonth() &&
-                date.getFullYear() === lastDate.getFullYear();
-
-            if (!isSameDay) {
-                // Verificar se é o dia seguinte
-                // Construct midnight dates for comparison
-                const d1 = new Date(lastDate); d1.setHours(0, 0, 0, 0);
-                const d2 = new Date(date); d2.setHours(0, 0, 0, 0);
-                const diffDaysMidnight = (d2 - d1) / (1000 * 60 * 60 * 24);
-
-                if (diffDaysMidnight === 1) {
-                    currentStreak++;
-                } else {
-                    currentStreak = 1; // Resetar streak se intervalo > 1 dia
-                }
-            }
-        } else {
-            currentStreak = 1;
-        }
-        lastDate = date;
-
-
-        // Detalhes do Exercício
-        const exercises = session.results || session.exercises || []; // Suporte a layout novo/legado
-
-        // Auxiliar para iterar exercícios
-        const processExercise = (name, sets) => {
-            // Grafias diferentes do mesmo exercício compartilham a chave canônica.
-            const key = normalizeExerciseName(name);
-            if (!key) return;
-            distinctExercisesSet.add(key);
-            let sessionMaxWeight = 0;
-
-            if (Array.isArray(sets)) {
-                // Nova estrutura: array de séries
-                sets.forEach(set => {
-                    const w = Number(set.weight) || 0;
-                    const r = Number(set.reps) || 0;
-                    const isCompleted = set.completed !== false; // Assumir true se indefinido
-
-                    if (isCompleted && w > 0 && r > 0) {
-                        totalSets++;
-                        totalReps += r;
-                        totalTonnageKg += (w * r);
-                        if (w > sessionMaxWeight) sessionMaxWeight = w;
-                    }
-                });
-            } else {
-                // Estrutura legada: pode ser objeto único {weight, reps}
-                const w = Number(sets.weight) || 0;
-                const r = Number(sets.reps) || 0;
-                if (w > 0 && r > 0) {
-                    totalSets++; // Assumir 1 série
-                    totalReps += r;
-                    totalTonnageKg += (w * r);
-                    sessionMaxWeight = w;
-                }
-            }
-
-            // Verificação de PR (a primeira vez também conta como recorde).
-            if (exerciseMaxTracker.record(name, sessionMaxWeight)) {
-                prsCount++;
-            }
-        };
-
-        if (Array.isArray(exercises)) {
-            exercises.forEach(ex => {
-                processExercise(ex.name, ex.sets || ex);
-            });
-        } else if (typeof exercises === 'object') {
-            Object.entries(exercises).forEach(([name, data]) => {
-                processExercise(name, data);
-            });
-        }
+        acc.add(session, date);
     });
 
     return {
-        totalWorkouts,
-        currentStreakDays: currentStreak,
+        ...acc.snapshot(),
         workoutsLast7Days,
         workoutsCurrentYear,
-        totalTonnageKg,
-        totalSets,
-        totalReps,
-        prsCount,
-
-        distinctExercises: distinctExercisesSet.size,
-        exerciseMaxes: exerciseMaxTracker.toObject()
+        exerciseMaxes: acc.exerciseMaxes()
     };
 }
 
 /**
- * Replays history to find the exact date achievements were unlocked.
- * @param {Array} sessions 
- * @param {Array} catalog 
- * @returns {Object} map { [id]: { unlockedAt: ISOString, value: number } }
+ * Reproduz o histórico para achar a data exata em que cada conquista foi desbloqueada.
+ * @param {Array} sessions
+ * @param {Array} catalog
+ * @returns {Object} mapa { [id]: { unlockedAt: ISOString, value: number } }
  */
 export function evaluateHistory(sessions, catalog) {
     if (!sessions || sessions.length === 0) return {};
 
-    // 1. Sort sessions
-    const sortedSessions = [...sessions].sort((a, b) => {
-        const dateA = getSessionDate(a);
-        const dateB = getSessionDate(b);
-        return dateA - dateB;
-    });
-
     const unlockedMap = {};
-    const runningStats = {
-        totalWorkouts: 0,
-        totalTonnage: 0,
-        totalSets: 0,
-        totalReps: 0,
-        prsCount: 0,
-        distinctExercises: new Set(),
-        exerciseMaxTracker: createExerciseMaxTracker()
-    };
+    const acc = createStatsAccumulator();
 
-    // Sliding window for 7 days: array of timestamps
+    // Janelas medidas a partir de cada sessão: os 7 dias que terminam nela
+    // e o ano dela.
     let window7Days = [];
-
-    // Streak tracking
-    let currentStreak = 0;
-    let lastDateObj = null;
-
-    // Year tracking
     let currentYear = null;
     let workoutsInYear = 0;
 
-    sortedSessions.forEach(session => {
-        const dateObj = getSessionDate(session);
-        const timestamp = dateObj.getTime();
-        const isoDate = dateObj.toISOString();
+    sortByDateAsc(sessions).forEach((session) => {
+        const date = getSessionDate(session);
+        const timestamp = date.getTime();
 
-        // --- UPDATE STATS ---
-
-        // 1. Total Workouts
-        runningStats.totalWorkouts++;
-
-        // 2. Sliding Window (7 Days)
         window7Days.push(timestamp);
-        // Remove older than 7 days relative to THIS session
-        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-        window7Days = window7Days.filter(t => (timestamp - t) <= sevenDaysMs);
-        // Note: This logic counts workouts within the 7 days ending at this session.
-        // It's a valid interpretation of "X workouts in 7 days". 
+        window7Days = window7Days.filter((t) => (timestamp - t) <= 7 * DAY_MS);
 
-        // 3. Streak
-        if (lastDateObj) {
-            const isSameDay = dateObj.getDate() === lastDateObj.getDate() &&
-                dateObj.getMonth() === lastDateObj.getMonth() &&
-                dateObj.getFullYear() === lastDateObj.getFullYear();
-
-            if (!isSameDay) {
-                const d1 = new Date(lastDateObj); d1.setHours(0, 0, 0, 0);
-                const d2 = new Date(dateObj); d2.setHours(0, 0, 0, 0);
-                const diffDays = (d2 - d1) / (1000 * 60 * 60 * 24);
-
-                if (diffDays === 1) currentStreak++;
-                else currentStreak = 1;
-            }
-        } else {
-            currentStreak = 1;
-        }
-        lastDateObj = dateObj;
-
-        // 4. Yearly
-        if (currentYear !== dateObj.getFullYear()) {
-            currentYear = dateObj.getFullYear();
+        if (currentYear !== date.getFullYear()) {
+            currentYear = date.getFullYear();
             workoutsInYear = 0;
         }
         workoutsInYear++;
 
-        // 5. Volume & PRs
-        const exercises = session.results || session.exercises || [];
-
-        const processSet = (name, set) => {
-            const w = Number(set.weight) || 0;
-            const r = Number(set.reps) || 0;
-            const isCompleted = set.completed !== false;
-
-            if (isCompleted && w > 0 && r > 0) {
-                runningStats.totalSets++;
-                runningStats.totalReps += r;
-                runningStats.totalTonnage += (w * r);
-                return w;
-            }
-            return 0;
+        acc.add(session, date);
+        const stats = {
+            ...acc.snapshot(),
+            workoutsLast7Days: window7Days.length,
+            workoutsCurrentYear: workoutsInYear,
         };
 
-        const processExercise = (name, data) => {
-            const key = normalizeExerciseName(name);
-            if (!key) return;
-            runningStats.distinctExercises.add(key);
-            let sessionMax = 0;
-            const sets = Array.isArray(data) ? data : [data];
-
-            sets.forEach(s => {
-                const w = processSet(name, s);
-                if (w > sessionMax) sessionMax = w;
-            });
-
-            // A primeira vez no exercício também conta como recorde.
-            if (runningStats.exerciseMaxTracker.record(name, sessionMax)) {
-                runningStats.prsCount++;
-            }
-        };
-
-        if (Array.isArray(exercises)) {
-            exercises.forEach(ex => processExercise(ex.name, ex.sets || ex));
-        } else if (typeof exercises === 'object') {
-            Object.entries(exercises).forEach(([n, d]) => processExercise(n, d));
-        }
-
-
-        // --- CHECK ACHIEVEMENTS ---
-        catalog.forEach(ach => {
-            if (unlockedMap[ach.id]) return; // Already unlocked
-
-            let achieved = false;
-            switch (ach.type) {
-                case "total_workouts": achieved = runningStats.totalWorkouts >= ach.target; break;
-                case "workouts_last_7_days": achieved = window7Days.length >= ach.target; break;
-                case "streak_days": achieved = currentStreak >= ach.target; break;
-                case "total_tonnage": achieved = runningStats.totalTonnage >= ach.target; break;
-                case "total_sets": achieved = runningStats.totalSets >= ach.target; break;
-                case "total_reps": achieved = runningStats.totalReps >= ach.target; break;
-                case "prs_count": achieved = runningStats.prsCount >= ach.target; break;
-                case "distinct_exercises": achieved = runningStats.distinctExercises.size >= ach.target; break;
-                case "workouts_current_year": achieved = workoutsInYear >= ach.target; break;
-            }
-
-            if (achieved) {
-                unlockedMap[ach.id] = {
-                    unlockedAt: isoDate,
-                    value: ach.target // Store target or actual? usually unlock date is most important
-                };
+        catalog.forEach((ach) => {
+            if (unlockedMap[ach.id]) return;
+            if (getValue(ach.type, stats) >= ach.target) {
+                unlockedMap[ach.id] = { unlockedAt: date.toISOString(), value: ach.target };
             }
         });
     });
 
     return unlockedMap;
 }
-
-// Import catalog dynamically or assume it's passed? 
-// Better to import it since it's static data.
-import { achievementsCatalog } from '../data/achievementsCatalog';
 
 /**
  * Checks if new achievements were unlocked by the current session.

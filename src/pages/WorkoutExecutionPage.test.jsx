@@ -49,8 +49,8 @@ vi.mock('../components/design-system/Skeleton', () => ({
 // O card é mockado, mas expõe o `groupRound` recebido: o que esta suíte
 // verifica é a fiação (a página calcular e passar o resumo da volta). A
 // renderização dos dois estados do aviso é coberta por GroupRoundNotice.test.
-vi.mock('../components/execution/LinearCardCompactV2', () => ({
-    LinearCardCompactV2: ({ groupRound }) => (
+vi.mock('../components/execution/ExerciseSetCard', () => ({
+    ExerciseSetCard: ({ groupRound }) => (
         <div>
             Card
             {groupRound && (
