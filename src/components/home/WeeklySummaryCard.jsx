@@ -42,7 +42,7 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
         <button
             type="button"
             onClick={onOpen}
-            className="w-full text-left rounded-[20px] bg-slate-900 border border-slate-700 p-[18px] active:scale-[0.99] transition-transform"
+            className="w-full text-left vit-raised-hero rounded-[20px] p-[18px] active:scale-[0.99] transition-transform"
             aria-label="Resumo da semana. Abrir histórico"
         >
             <div className="flex items-center gap-4">
@@ -65,8 +65,8 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
                                 data-testid="week-day"
                                 data-trained={day.trained ? 'true' : 'false'}
                                 className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${day.trained
-                                    ? 'bg-cyan-400'
-                                    : isToday ? 'border-2 border-cyan-400' : 'border border-slate-700'}`}
+                                    ? 'vit-done-dot'
+                                    : isToday ? 'vit-well border-2 border-cyan-400' : 'vit-well'}`}
                             >
                                 {day.trained && <Check size={12} strokeWidth={3.5} className="text-[#071226]" />}
                             </span>
@@ -75,7 +75,7 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
                 })}
             </div>
 
-            <div className="my-4 border-t border-slate-700" />
+            <div className="my-4 h-px bg-black/35 shadow-[0_1px_0_rgba(255,255,255,0.05)]" />
 
             <p className={`font-heading text-base font-bold ${tier.text}`}>Classificação: {tier.name}</p>
             <p className="mt-0.5 text-xs text-slate-400">
@@ -90,7 +90,7 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
                         key={i}
                         data-testid="ruler-week"
                         data-filled={i < streak ? 'true' : 'false'}
-                        className={`flex-1 rounded-[2px] ${i % 4 === 0 ? 'h-3.5' : 'h-2.5'} ${i < streak ? tier.bar : 'bg-slate-700'}`}
+                        className={`flex-1 rounded-[2px] ${i % 4 === 0 ? 'h-3.5' : 'h-2.5'} ${i < streak ? `${tier.bar} shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]` : 'vit-well'}`}
                     />
                 ))}
             </div>

@@ -222,7 +222,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
 
     const containerClass = isExerciseFullyCompleted
         ? "bg-emerald-900/20 border border-emerald-500/30"
-        : "bg-slate-900/40 border border-slate-700/50 shadow-lg backdrop-blur-md";
+        : "vit-raised";
 
     // Determinar valor inicial do numpad
     let numpadInitial = '';
@@ -337,14 +337,14 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                                         )}
                                         <button onClick={() => toggleLocalWeightMode(index)} aria-label="Alternar peso por lado" className={`p-1 rounded-full ${isPerSideL ? 'bg-purple-500/20 text-purple-400' : 'bg-slate-800 text-slate-500'}`}><Scale size={13} /></button>
                                     </div>
-                                    <div className={`bg-[#0c1a33] border ${isPerSideL?'border-purple-500/50': (index > 0 ? 'border-cyan-500/30' : 'border-slate-800')} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between relative ${roomy ? 'h-[60px]' : 'h-[48px]'} md:h-[64px]`}>
-                                        <button onClick={() => decrementWeight(index)} aria-label="Diminuir peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full bg-slate-800/50 border border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-800"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
+                                    <div className={`vit-well border ${isPerSideL?'!border-purple-500/50': (index > 0 ? '!border-cyan-500/30' : '')} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between relative ${roomy ? 'h-[60px]' : 'h-[48px]'} md:h-[64px]`}>
+                                        <button onClick={() => decrementWeight(index)} aria-label="Diminuir peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full vit-knob border text-slate-300 flex items-center justify-center"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         <div className="flex-1 flex flex-col items-center justify-center cursor-pointer active:scale-95 text-center" onClick={() => openKeypad('weight', index)}>
                                             <div className={`text-xl md:text-2xl font-bold leading-none tracking-tight ${!formattedDisplay || formattedDisplay === '0' ? 'text-slate-400' : isPerSideL ? 'text-purple-400' : (index>0?'text-white':'text-white')}`}>
                                                 {formattedDisplay}
                                             </div>
                                         </div>
-                                        <button onClick={() => incrementWeight(index)} aria-label="Aumentar peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
+                                        <button onClick={() => incrementWeight(index)} aria-label="Aumentar peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full vit-knob border text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         {index === 0 && !item.weight && suggestedWeight && (
                                             <div className="absolute top-1 left-1/2 -translate-x-1/2 -mt-1 opacity-0 group-hover:opacity-100 pointer-events-none"><span className="text-[9px] text-slate-300 bg-slate-800/90 px-1.5 rounded border border-slate-700">Hist: {suggestedWeight}</span></div>
                                         )}
@@ -357,14 +357,14 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                                             <button onClick={() => handleRemoveDrop(index)} aria-label="Remover redução" className="p-1 text-slate-500 hover:text-red-400"><Minus size={13}/></button>
                                         )}
                                     </div>
-                                    <div className={`bg-[#0c1a33] border ${index>0?'border-slate-800':'border-slate-800'} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between ${roomy ? 'h-[60px]' : 'h-[48px]'} md:h-[64px]`}>
-                                        <button onClick={() => decrementReps(index)} aria-label="Diminuir repetições" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full bg-slate-800/50 border border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-800"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
+                                    <div className={`vit-well border rounded-[24px] p-1 md:p-1.5 flex items-center justify-between ${roomy ? 'h-[60px]' : 'h-[48px]'} md:h-[64px]`}>
+                                        <button onClick={() => decrementReps(index)} aria-label="Diminuir repetições" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full vit-knob border text-slate-300 flex items-center justify-center"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         <div className="flex-1 flex flex-col items-center justify-center cursor-pointer active:scale-95" onClick={() => openKeypad('reps', index)}>
                                             <div className={`text-xl md:text-2xl font-bold leading-none tracking-tight ${!item.reps && (index===0?suggestedReps:null) ? 'text-slate-400' : 'text-white'}`}>
                                                 {item.reps || (index===0?suggestedReps:null) || "0"}
                                             </div>
                                         </div>
-                                        <button onClick={() => incrementReps(index)} aria-label="Aumentar repetições" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
+                                        <button onClick={() => incrementReps(index)} aria-label="Aumentar repetições" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full vit-knob border text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                     </div>
                                 </div>
                             </div>
@@ -384,7 +384,7 @@ export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
                 o botão mais largo da tela (crítica Impeccable de 05/12/2026, F1).
                 Até então era uma pílula de ~44px no meio do card, e o FINALIZAR
                 TREINO, verde e com brilho logo abaixo, chamava mais atenção. */}
-            <button onClick={handleCompleteSet} disabled={isCurrentSetCompleted} className={`w-full h-[52px] rounded-[20px] font-bold text-base tracking-wide shadow-lg transition-all duration-300 flex items-center justify-center gap-2 ${isCurrentSetCompleted ? 'bg-emerald-500/20 text-emerald-400 cursor-default border border-emerald-500/20' : 'bg-[#22c9e8] hover:bg-[#4dd5ee] text-[#071226] active:scale-[0.98]'}`}>
+            <button onClick={handleCompleteSet} disabled={isCurrentSetCompleted} className={`w-full h-[52px] rounded-[20px] font-bold text-base tracking-wide transition-all duration-300 flex items-center justify-center gap-2 ${isCurrentSetCompleted ? 'bg-emerald-500/20 text-emerald-400 cursor-default border border-emerald-500/20' : 'vit-cta text-[#071226] active:scale-[0.98]'}`}>
                 {isCurrentSetCompleted ? <><CheckCircle2 size={24} strokeWidth={2.5} /> SÉRIE CONCLUÍDA</> : <>CONCLUIR SÉRIE {currentSet} <ArrowRight size={22} strokeWidth={2.5} /></>}
             </button>
 

@@ -59,7 +59,7 @@ export function TrainerDashboard({ user, onBack, onNavigateToCreateWorkout }) {
 
     // --- VISÃO PRINCIPAL DO DASHBOARD ---
     return (
-        <div className="min-h-screen bg-[#071226] pb-8 pt-2 px-4 lg:px-8 max-w-5xl mx-auto lg:pb-12 lg:pt-0">
+        <div className="min-h-screen bg-transparent pb-8 pt-2 px-4 lg:px-8 max-w-5xl mx-auto lg:pb-12 lg:pt-0">
 
             <PageHeader
                 title="Área do Personal"
