@@ -1,13 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React from 'react';
 import { X, Calendar, Clock, Dumbbell, TrendingUp, Notebook, Share2, Activity, Navigation, Flame } from 'lucide-react';
 import { ShareableWorkoutCard } from '../sharing/ShareableWorkoutCard';
 import { notify } from '../../utils/notifyStore';
-import { waitWithTimeout } from '../../utils/waitWithTimeout';
+import { useCanvasShare } from '../../hooks/sharing/useCanvasShare';
 import { sessionVolumeLoad } from '../../utils/volumeLoad';
 
 export function WorkoutDetailsModal({ session, onClose, user }) {
-    const shareCardRef = useRef(null);
-    const [sharing, setSharing] = useState(false);
+    const { canvasRef: shareCardRef, sharing, share } = useCanvasShare({ onError: notify.error });
     if (!session) return null;
 
     // Helper para formatar data
@@ -47,66 +46,12 @@ export function WorkoutDetailsModal({ session, onClose, user }) {
         volumeLoad: volumeLoad
     };
 
-    const handleShare = async () => {
-        if (sharing) return;
-        if (!shareCardRef.current) {
-            notify.error("Card de compartilhamento indisponível.");
-            return;
-        }
-
-        if (!window.isSecureContext) {
-            notify.error("O compartilhamento requer conexão segura. Use HTTPS ou localhost.");
-            return;
-        }
-
-        setSharing(true);
-        try {
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-            if (document.fonts && document.fonts.ready) {
-                await waitWithTimeout(document.fonts.ready, 2000);
-            }
-
-            const canvas = shareCardRef.current;
-            if (!canvas || !canvas.toBlob) {
-                throw new Error('Canvas não disponível para exportação.');
-            }
-
-            const blob = await new Promise((resolve, reject) => {
-                canvas.toBlob((b) => {
-                    if (b) resolve(b);
-                    else reject(new Error('Falha gerar blob do canvas'));
-                }, 'image/jpeg', 0.88);
-            });
-
-            const file = new File([blob], 'treino_concluido.jpg', { type: 'image/jpeg' });
-
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({
-                        title: 'Treino Concluído!',
-                        text: `Acabei de completar o treino ${sessionData.templateName}! 💪`,
-                        files: [file]
-                    });
-                    return;
-                } catch (err) {
-                    if (err?.name === 'AbortError') return;
-                    console.warn('Share failed, falling back to download:', err);
-                }
-            }
-
-            const blobUrl = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.download = `treino_${new Date().toISOString().slice(0, 10)}.jpg`;
-            link.href = blobUrl;
-            link.click();
-            URL.revokeObjectURL(blobUrl);
-        } catch (err) {
-            console.error("Error sharing:", err);
-            notify.error("Erro ao gerar imagem de compartilhamento.");
-        } finally {
-            setSharing(false);
-        }
-    };
+    const handleShare = () => share({
+        fileName: 'treino_concluido.jpg',
+        title: 'Treino Concluído!',
+        text: `Acabei de completar o treino ${sessionData.templateName}! 💪`,
+        downloadPrefix: 'treino'
+    });
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
