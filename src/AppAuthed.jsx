@@ -2,14 +2,18 @@
  * AppAuthed.jsx
  * Árvore principal do app após autenticação.
  */
-import React, { useEffect, useMemo, useState, Suspense, useCallback } from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { DesktopSidebar } from './components/navigation/DesktopSidebar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { useAuth } from './context/AuthContext';
 import { WorkoutProvider, useWorkout } from './context/WorkoutContext';
 import { TopBanner } from './components/design-system/TopBanner';
-import { safeGetItem, safeRemoveItem, safeGetJSON, safeSetJSON } from './utils/storage';
+import { WelcomeModal } from './components/auth/WelcomeModal';
+import { getTabFromPath, trackTabTransition } from './hooks/app-authed/tabNavigation';
+import { usePredictiveTabPreload } from './hooks/app-authed/usePredictiveTabPreload';
+import { useTrainerStatus } from './hooks/app-authed/useTrainerStatus';
+import { useWelcomeModal } from './hooks/app-authed/useWelcomeModal';
 
 // Carregamento Lazy de Páginas
 const loadHomeDashboard = () => import('./pages/HomeDashboard').then(module => ({ default: module.HomeDashboard }));
@@ -40,8 +44,6 @@ const BottomNavEnhanced = React.lazy(loadBottomNavEnhanced);
 const PwaUpdatePrompt = React.lazy(loadPwaUpdatePrompt);
 const PwaReinstallNotice = React.lazy(loadPwaReinstallNotice);
 
-const NAV_TRANSITIONS_STORAGE_KEY = 'vitalita_nav_transitions_v1';
-
 const routePreloadersByTab = {
     home: loadHomeDashboard,
     workouts: loadWorkoutsPage,
@@ -51,208 +53,33 @@ const routePreloadersByTab = {
     partners: loadTrainerDashboard
 };
 
-const fallbackTabPredictions = {
-    home: ['workouts', 'new', 'history', 'profile'],
-    workouts: ['new', 'home', 'history', 'profile'],
-    new: ['workouts', 'home', 'history', 'profile'],
-    history: ['home', 'workouts', 'profile', 'new'],
-    profile: ['home', 'history', 'workouts', 'partners'],
-    partners: ['profile', 'home', 'workouts'],
-    default: ['home', 'workouts', 'history', 'profile']
-};
-
-function readNavTransitions() {
-    const parsed = safeGetJSON(NAV_TRANSITIONS_STORAGE_KEY);
-    return parsed && typeof parsed === 'object' ? parsed : {};
-}
-
-function writeNavTransitions(value) {
-    safeSetJSON(NAV_TRANSITIONS_STORAGE_KEY, value);
-}
-
-function trackTabTransition(fromTab, toTab) {
-    if (!fromTab || !toTab || fromTab === toTab) return;
-
-    const transitions = readNavTransitions();
-    const fromMap = transitions[fromTab] && typeof transitions[fromTab] === 'object'
-        ? transitions[fromTab]
-        : {};
-
-    fromMap[toTab] = (Number(fromMap[toTab]) || 0) + 1;
-    transitions[fromTab] = fromMap;
-    writeNavTransitions(transitions);
-}
-
-function predictLikelyNextTab(currentTab, isTrainer) {
-    const transitions = readNavTransitions();
-    const fallbackOrder = fallbackTabPredictions[currentTab] || fallbackTabPredictions.default;
-    const candidates = fallbackOrder.filter((tab) => tab !== currentTab && (isTrainer || tab !== 'partners'));
-
-    const transitionMap = transitions[currentTab] && typeof transitions[currentTab] === 'object'
-        ? transitions[currentTab]
-        : {};
-
-    let bestTab = null;
-    let bestScore = -1;
-    candidates.forEach((candidate) => {
-        const score = Number(transitionMap[candidate]) || 0;
-        if (score > bestScore) {
-            bestTab = candidate;
-            bestScore = score;
-        }
-    });
-
-    if (bestTab && bestScore > 0) {
-        return bestTab;
-    }
-
-    return candidates[0] || null;
-}
-
-function getFirstNameFromDisplayName(displayName) {
-    const parts = (displayName || '').trim().split(/\s+/).filter(Boolean);
-    return parts[0] || '';
-}
-
 function AppAuthedContent() {
     const { user, authLoading, logout } = useAuth();
     const { startWorkout } = useWorkout();
-    const [isTrainer, setIsTrainer] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
     const userId = user?.uid;
+    const { isTrainer, resetTrainerStatus } = useTrainerStatus(userId);
+    const welcome = useWelcomeModal(user);
 
-    // Verificar Status de Treinador
-    useEffect(() => {
-        // Sem usuário não há o que buscar. O status volta a falso no cleanup da
-        // execução anterior (logout ou troca de usuário), e não no corpo do
-        // efeito: setState síncrono em efeito dispara render em cascata.
-        if (!userId) return undefined;
-
-        async function checkTrainerStatus() {
-            try {
-                const { userService } = await import('./services/userService');
-                const isTrainer = await userService.checkTrainerStatus(userId);
-                setIsTrainer(isTrainer);
-            } catch (err) {
-                console.error("Error checking trainer status:", err);
-            }
-        }
-
-        checkTrainerStatus();
-        return () => setIsTrainer(false);
-    }, [userId]);
-
-    useEffect(() => {
-        if (!userId || typeof window === 'undefined' || typeof navigator === 'undefined') return undefined;
-
-        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        const saveData = Boolean(connection?.saveData);
-        const slowNetwork = typeof connection?.effectiveType === 'string' && /(slow-2g|2g)/i.test(connection.effectiveType);
-        if (saveData || slowNetwork) return undefined;
-
-        const currentTab = location.pathname === '/'
-            ? 'home'
-            : location.pathname.startsWith('/workouts')
-                ? 'workouts'
-                : location.pathname.startsWith('/create')
-                    ? 'new'
-                    : location.pathname.startsWith('/history')
-                        ? 'history'
-                        : location.pathname.startsWith('/profile')
-                            ? 'profile'
-                            : location.pathname.startsWith('/trainer')
-                                ? 'partners'
-                                : 'home';
-        const predictedTab = predictLikelyNextTab(currentTab, isTrainer);
-        const preload = predictedTab ? routePreloadersByTab[predictedTab] : null;
-        if (!preload) return undefined;
-
-        let cancelled = false;
-        const warmup = () => {
-            if (cancelled) return;
-            preload().catch(() => undefined);
-        };
-
-        if ('requestIdleCallback' in window) {
-            const idleId = window.requestIdleCallback(warmup, { timeout: 1800 });
-            return () => {
-                cancelled = true;
-                window.cancelIdleCallback(idleId);
-            };
-        }
-
-        const timeoutId = window.setTimeout(warmup, 900);
-        return () => {
-            cancelled = true;
-            window.clearTimeout(timeoutId);
-        };
-    }, [userId, location.pathname, isTrainer]);
+    usePredictiveTabPreload({
+        userId,
+        pathname: location.pathname,
+        isTrainer,
+        preloadersByTab: routePreloadersByTab
+    });
 
     // Manipuladores
     async function handleLogout() {
         try {
             await logout();
-            clearWelcomeFlags();
-            setIsTrainer(false);
-            setWelcomeOpen(false);
+            welcome.dismiss();
+            resetTrainerStatus();
             navigate('/login');
         } catch (err) {
             console.error('Logout failed:', err);
         }
     }
-
-    // Lógica do Modal de Boas-vindas
-    const [welcomeOpen, setWelcomeOpen] = useState(false);
-    const [welcomeCanceled, setWelcomeCanceled] = useState(false);
-    const [welcomeSeconds, setWelcomeSeconds] = useState(10);
-
-    const welcomeFirstName = useMemo(() => {
-        const stored = safeGetItem('welcomeFirstName') || '';
-        if (stored.trim()) return stored.trim();
-        return getFirstNameFromDisplayName(user?.displayName || '');
-    }, [user?.displayName]);
-
-    const clearWelcomeFlags = useCallback(() => {
-        safeRemoveItem('welcomePending');
-        safeRemoveItem('welcomeFirstName');
-    }, []);
-
-    useEffect(() => {
-        if (!user) {
-            if (welcomeOpen) setWelcomeOpen(false);
-            return;
-        }
-        const pending = safeGetItem('welcomePending') === '1';
-        if (pending) {
-            setTimeout(() => {
-                setWelcomeOpen(true);
-                setWelcomeSeconds(10);
-            }, 0);
-        }
-    }, [user, welcomeOpen]);
-
-    useEffect(() => {
-        if (!welcomeOpen || welcomeCanceled) return;
-        const id = window.setInterval(() => {
-            setWelcomeSeconds((prev) => {
-                if (prev <= 1) {
-                    setWelcomeOpen(false);
-                    clearWelcomeFlags();
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-        return () => window.clearInterval(id);
-    }, [clearWelcomeFlags, welcomeOpen, welcomeCanceled]);
-
-    function handleWelcomeGo() {
-        setWelcomeOpen(false);
-        clearWelcomeFlags();
-    }
-    function handleWelcomeCancel() { setWelcomeCanceled(true); }
-    function handleWelcomeOverlayClick(e) { if (e.target === e.currentTarget) handleWelcomeGo(); }
 
     // Auxiliares de Navegação
     function handleCreateWorkout(workoutToEdit = null, context = null) {
@@ -287,14 +114,7 @@ function AppAuthedContent() {
     }
 
     function getActiveTab() {
-        const path = location.pathname;
-        if (path === '/') return 'home';
-        if (path.startsWith('/workouts')) return 'workouts';
-        if (path.startsWith('/create')) return 'new';
-        if (path.startsWith('/history')) return 'history';
-        if (path.startsWith('/profile')) return 'profile';
-        if (path.startsWith('/trainer')) return 'partners';
-        return 'home';
+        return getTabFromPath(location.pathname);
     }
 
     if (authLoading) {
@@ -453,18 +273,15 @@ function AppAuthedContent() {
                 </Suspense>
             )}
 
-            {welcomeOpen && (
-                <div className="welcome-overlay" role="presentation" onMouseDown={handleWelcomeOverlayClick}>
-                    <div className="welcome-modal" role="dialog">
-                        <h3 className="welcome-title">Conta criada com sucesso</h3>
-                        <p className="welcome-text">Bem-vindo ao VITALITÀ, {welcomeFirstName || 'bem-vindo'}.</p>
-                        <button className="header-history-button" style={{ width: '100%' }} onClick={handleWelcomeGo}>Ir para o app</button>
-                        <div className="welcome-footer">
-                            {!welcomeCanceled && <span className="welcome-count">Redirecionando em {welcomeSeconds}s.</span>}
-                            {!welcomeCanceled && <button className="welcome-cancel" onClick={handleWelcomeCancel}>Cancelar</button>}
-                        </div>
-                    </div>
-                </div>
+            {welcome.open && (
+                <WelcomeModal
+                    firstName={welcome.firstName}
+                    seconds={welcome.seconds}
+                    canceled={welcome.canceled}
+                    onGo={welcome.dismiss}
+                    onCancel={welcome.cancelCountdown}
+                    onOverlayClick={welcome.handleOverlayClick}
+                />
             )}
         </div>
     );
