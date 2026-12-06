@@ -6,7 +6,7 @@ import { SetDial } from './SetDial';
 import { generateId } from '../../utils/ids';
 
 
-export const LinearCardCompactV2 = memo(function LinearCardCompactV2({
+export const ExerciseSetCard = memo(function ExerciseSetCard({
     exerciseId,
     setId,
     exerciseName,

@@ -1,8 +1,8 @@
-import { LinearCardCompactV2 } from './LinearCardCompactV2';
+import { ExerciseSetCard } from './ExerciseSetCard';
 
 /**
  * Card unificado de um exercício. Concentra o cálculo da série ativa e a
- * fiação de props do LinearCardCompactV2, usado tanto no Modo Foco quanto
+ * fiação de props do ExerciseSetCard, usado tanto no Modo Foco quanto
  * na lista (elimina a duplicação de ~25 props que existia na página).
  *
  * `handlers` agrupa os callbacks vindos da página/hooks; `activeSetIndices`
@@ -13,7 +13,7 @@ import { LinearCardCompactV2 } from './LinearCardCompactV2';
  * grupo já aparecem juntos dentro da moldura do `ExerciseGroupCard`.
  *
  * `fill` (só Modo Foco) faz o card ocupar a altura do contêiner — ver
- * `LinearCardCompactV2`.
+ * `ExerciseSetCard`.
  */
 export function ExerciseCard({ exercise: ex, activeSetIndices, progression, handlers, groupRound, fill = false }) {
     const {
@@ -36,7 +36,7 @@ export function ExerciseCard({ exercise: ex, activeSetIndices, progression, hand
     const repsGoal = ex.reps || (ex.target ? ex.target.replace(/^\d+\s*x\s*/i, '').trim() : "12");
 
     return (
-        <LinearCardCompactV2
+        <ExerciseSetCard
             exerciseId={ex.id}
             setId={activeSet.id}
             exerciseName={ex.name}
