@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { preloadImage } from '../../utils/imagePreload';
-import { loadShareableWorkoutCard } from '../../components/execution/shareableWorkoutCardLoader';
+import { loadShareableMindsetWorkoutCard, loadShareableWorkoutCard } from '../../components/execution/shareableWorkoutCardLoader';
 import { useCanvasShare } from '../sharing/useCanvasShare';
 
 const shareCardBgSrc = '/bg-share-dumbbells.jpg';
@@ -25,6 +25,7 @@ export function useWorkoutShare({ templateName, setError }) {
             if (cancelled) return;
             Promise.allSettled([
                 loadShareableWorkoutCard(),
+                loadShareableMindsetWorkoutCard(),
                 import('html-to-image'),
                 preloadImage(shareCardBgSrc),
                 preloadImage('/pwa-192x192.png')

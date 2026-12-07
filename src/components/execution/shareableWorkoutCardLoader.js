@@ -5,3 +5,6 @@
  */
 export const loadShareableWorkoutCard = () =>
     import('../sharing/ShareableWorkoutCard').then(module => ({ default: module.ShareableWorkoutCard }));
+
+export const loadShareableMindsetWorkoutCard = () =>
+    import('../sharing/ShareableMindsetWorkoutCard').then(module => ({ default: module.ShareableMindsetWorkoutCard }));
