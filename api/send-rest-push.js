@@ -6,6 +6,7 @@
  */
 import crypto from 'node:crypto';
 import * as webPushModule from 'web-push';
+import { isAllowedPushEndpoint } from './_lib/pushEndpoint.js';
 
 // O web-push 3 (CommonJS) só expõe as funções pelo `default`; o 4 (ESM) só
 // pelos exports com nome. Assim a função roda com os dois — com
@@ -40,7 +41,8 @@ export default async function handler(req, res) {
     if (!secretMatches(secret, internalSecret)) {
         return res.status(401).json({ error: 'unauthorized' });
     }
-    if (!subscription?.endpoint) {
+    // Segunda barreira: mensagens já agendadas antes da checagem no schedule.
+    if (!isAllowedPushEndpoint(subscription?.endpoint)) {
         return res.status(400).json({ error: 'invalid_subscription' });
     }
 

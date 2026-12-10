@@ -32,7 +32,7 @@ describe('/api/send-rest-push com o formato do web-push 4', () => {
 
         await handler({
             method: 'POST',
-            body: { secret: SEGREDO, subscription: { endpoint: 'https://push.example.com/abc', keys: { p256dh: 'p', auth: 'a' } } }
+            body: { secret: SEGREDO, subscription: { endpoint: 'https://web.push.apple.com/abc', keys: { p256dh: 'p', auth: 'a' } } }
         }, res);
 
         expect(webpush.setVapidDetails).toHaveBeenCalledWith(expect.any(String), 'publica', 'privada');
