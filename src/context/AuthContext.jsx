@@ -5,7 +5,7 @@
  * Fornece um Contexto React para o estado de autenticação do usuário (objeto Usuário, estado de carregamento).
  * Envolve o listener do Firebase Auth para gerenciar sessões globalmente.
  */
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const AuthContext = createContext(null);
 
@@ -39,7 +39,7 @@ export function AuthProvider({ children }) {
         };
     }, []);
 
-    const logout = async () => {
+    const logout = useCallback(async () => {
         try {
             const { authService } = await import('../services/authService');
             await authService.logout();
@@ -48,10 +48,14 @@ export function AuthProvider({ children }) {
             console.error('Erro ao fazer logout', err);
             throw err;
         }
-    };
+    }, []);
+
+    // Valor estável: sem isto, todo consumidor de useAuth re-renderiza sempre
+    // que o provider re-renderiza, mesmo sem mudar usuário nem carregamento.
+    const value = useMemo(() => ({ user, authLoading, logout }), [user, authLoading, logout]);
 
     return (
-        <AuthContext.Provider value={{ user, authLoading, logout }}>
+        <AuthContext.Provider value={value}>
             {children}
         </AuthContext.Provider>
     );

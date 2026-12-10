@@ -55,6 +55,24 @@ describe('vercel.json: login com Google no próprio domínio (#149)', () => {
     });
 });
 
+describe('vercel.json: CSP mínima', () => {
+    // Só diretivas que não tocam em carregamento de script, estilo ou conexão:
+    // uma CSP completa precisa ser medida antes contra Firebase, App Check,
+    // Sentry e o login com Google. /__/auth/* fica de fora porque o SDK
+    // emoldura o iframe do handler no próprio app.
+    it('bloqueia moldura, <base> e <object> no app', () => {
+        const [csp] = valoresDoCabecalho('/history', 'Content-Security-Policy');
+        expect(csp).toContain("frame-ancestors 'none'");
+        expect(csp).toContain("base-uri 'self'");
+        expect(csp).toContain("object-src 'none'");
+        expect(csp).not.toMatch(/script-src|default-src|connect-src/);
+    });
+
+    it('não aplica a CSP em /__/auth/*', () => {
+        expect(valoresDoCabecalho('/__/auth/iframe', 'Content-Security-Policy')).toEqual([]);
+    });
+});
+
 // O service worker do PWA responde toda navegação com o index.html
 // (navigateFallback). Sem excluir /__/auth/, a janela do login e o iframe do
 // Firebase recebem o app no lugar do handler, antes de a requisição chegar

@@ -24,7 +24,7 @@ function makeRes() {
 }
 
 const validSubscription = {
-    endpoint: 'https://push.example.com/sub/abc',
+    endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
     keys: { p256dh: 'chave', auth: 'auth' }
 };
 
@@ -104,6 +104,17 @@ describe('/api/schedule-rest-push', () => {
         await handler({ method: 'POST', body: { subscription: { endpoint: 'http://inseguro' }, delaySeconds: 90 } }, res);
         expect(res.statusCode).toBe(400);
         expect(res.body.error).toBe('invalid_subscription');
+    });
+
+    // O servidor faz POST no endpoint ao entregar: host fora dos serviços de
+    // push transformaria a função num disparador de requisições para qualquer URL.
+    it('rejeita endpoint HTTPS fora dos serviços de push', async () => {
+        const res = makeRes();
+        const subscription = { ...validSubscription, endpoint: 'https://atacante.example.com/hook' };
+        await handler({ method: 'POST', body: { subscription, delaySeconds: 90 } }, res);
+        expect(res.statusCode).toBe(400);
+        expect(res.body.error).toBe('invalid_subscription');
+        expect(fetch).not.toHaveBeenCalled();
     });
 
     it('rejeita delay fora dos limites', async () => {
