@@ -69,15 +69,23 @@ export default async function handler(req, res) {
         url: '/'
     });
 
+    // Os três desfechos respondem 200 ou 502 ao QStash, e o log de requisições
+    // da Vercel não mostra o corpo. Sem estas linhas, "push entregue ao serviço"
+    // e "inscrição expirada" são indistinguíveis. Só o host do serviço de push,
+    // nunca o endpoint inteiro (ele identifica o aparelho).
+    const pushHost = new URL(subscription.endpoint).hostname;
     try {
-        await webpush.sendNotification(subscription, payload, { TTL: 120, urgency: 'high' });
+        const result = await webpush.sendNotification(subscription, payload, { TTL: 120, urgency: 'high' });
+        console.info('rest_push_sent', { pushHost, statusCode: result?.statusCode });
         return res.status(200).json({ ok: true });
     } catch (err) {
         // 404/410: assinatura expirou/foi revogada — sucesso do ponto de vista
         // do QStash (não adianta reentregar).
         if (err?.statusCode === 404 || err?.statusCode === 410) {
+            console.warn('rest_push_subscription_expired', { pushHost, statusCode: err.statusCode });
             return res.status(200).json({ ok: false, expired: true });
         }
+        console.error('rest_push_send_failed', { pushHost, statusCode: err?.statusCode });
         return res.status(502).json({ error: 'push_send_failed' });
     }
 }

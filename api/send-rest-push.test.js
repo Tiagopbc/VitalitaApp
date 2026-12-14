@@ -92,8 +92,8 @@ describe('/api/send-rest-push', () => {
         delete process.env.VITALITA_BASE_URL;
     });
 
-    // Regressão de 14/12/2026: com `for await` no stream, o corpo chegava
-    // vazio na Vercel e todo push de descanso era recusado.
+    // Com `for await` no stream, o corpo viria vazio nesse cenário e todo push
+    // de descanso seria recusado.
     it('entrega quando o corpo chega pelo launcher da Vercel', async () => {
         const res = makeRes();
         await handler(await reqComoNaVercel({ subscription: assinatura }), res);
@@ -216,6 +216,24 @@ describe('/api/send-rest-push', () => {
         expect(opcoes).toEqual({ TTL: 120, urgency: 'high' });
     });
 
+    it('registra o desfecho só com o host do serviço de push', async () => {
+        const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+        const res = makeRes();
+
+        await handler(await reqAssinada({ subscription: assinatura }), res);
+
+        expect(info).toHaveBeenCalledWith('rest_push_sent', { pushHost: 'web.push.apple.com', statusCode: 201 });
+    });
+
+    it('registra inscrição expirada separado de envio aceito', async () => {
+        webpush.sendNotification.mockRejectedValue({ statusCode: 410 });
+        const res = makeRes();
+
+        await handler(await reqAssinada({ subscription: assinatura }), res);
+
+        expect(console.warn).toHaveBeenCalledWith('rest_push_subscription_expired', { pushHost: 'web.push.apple.com', statusCode: 410 });
+    });
+
     it('usa o VAPID_SUBJECT quando configurado', async () => {
         process.env.VAPID_SUBJECT = 'mailto:outro@example.com';
         const res = makeRes();
@@ -238,6 +256,7 @@ describe('/api/send-rest-push', () => {
     });
 
     it('responde 502 em outra falha de envio, para o QStash reentregar', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
         webpush.sendNotification.mockRejectedValue({ statusCode: 500 });
         const res = makeRes();
 

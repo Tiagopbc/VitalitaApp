@@ -115,8 +115,8 @@ describe('readRawBody', () => {
         expect(corpo.toString('utf8')).toBe('{"a":"ç"}');
     });
 
-    // Regressão de 14/12/2026: lendo com `for await`, o corpo vinha vazio na
-    // Vercel e toda entrega do QStash era recusada.
+    // Lendo com `for await`, o corpo viria vazio nesse cenário e toda entrega
+    // do QStash seria recusada.
     it('lê o corpo depois que o launcher da Vercel já consumiu o stream', async () => {
         const corpo = await readRawBody(await comoNaVercel(CORPO));
         expect(corpo.toString('utf8')).toBe(CORPO);

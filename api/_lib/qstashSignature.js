@@ -39,13 +39,13 @@ async function verifyWithKey(signature, key) {
 /**
  * Lê o corpo cru da requisição.
  *
- * Tem que ser por `data`/`end`, não por `for await (const chunk of req)`. O
- * launcher Node da Vercel (`@vercel/node`, `addHelpers`) lê o corpo inteiro
- * antes do handler e o devolve num PassThrough religado só em `req.read` e nos
- * eventos `data`/`end`; o stream original já terminou. O iterador assíncrono
- * olha o estado do stream original e devolve corpo vazio — a assinatura nunca
- * batia e o push de descanso parou em 14/12/2026 (#245). A Vercel também não
- * respeita `config.api.bodyParser` fora do Next.js.
+ * Por eventos `data`/`end`, não por `for await (const chunk of req)`. O
+ * launcher Node do `@vercel/node` (`addHelpers`, visto no `dev-server.mjs`)
+ * lê o corpo antes do handler e o religa num PassThrough só em `req.read` e
+ * nos eventos; nesse caso o iterador assíncrono devolve corpo vazio e toda
+ * assinatura falharia. Em produção (14/12/2026) o corpo chegou intacto, mas a
+ * leitura por eventos funciona nos dois casos. A Vercel não respeita
+ * `config.api.bodyParser` fora do Next.js.
  * @returns {Promise<Buffer>}
  */
 export function readRawBody(req) {
