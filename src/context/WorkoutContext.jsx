@@ -1,6 +1,6 @@
 
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getFirestoreDeps } from '../firebaseDb';
 import { useAuth } from './AuthContext';
@@ -14,7 +14,18 @@ async function loadUserService() {
 
 export function WorkoutProvider({ children }) {
     const { user } = useAuth();
-    const navigate = useNavigate();
+    const uid = user?.uid ?? null;
+    // Fora do router de dados, o `navigate` muda de identidade a cada troca de
+    // rota. Como dependência do efeito abaixo, isso derrubava e recriava o
+    // onSnapshot de users/{uid} em toda navegação — uma leitura nova por troca
+    // de tela, mais o getDoc de active_workouts quando há treino ativo. A ref
+    // mantém o listener vivo enquanto o usuário for o mesmo.
+    const routerNavigate = useNavigate();
+    const navigateRef = useRef(routerNavigate);
+    useEffect(() => {
+        navigateRef.current = routerNavigate;
+    }, [routerNavigate]);
+    const navigate = useCallback((...args) => navigateRef.current(...args), []);
 
     // Lógica de Treino Ativo (Persistência)
     const [activeWorkoutId, setActiveWorkoutId] = useState(() => {
@@ -22,28 +33,28 @@ export function WorkoutProvider({ children }) {
         return saved || null;
     });
 
-    const setLocalActiveWorkout = (id) => {
+    const setLocalActiveWorkout = useCallback((id) => {
         setActiveWorkoutId(id);
         localStorage.setItem('activeWorkoutId', id);
-    };
+    }, []);
 
-    const clearLocalActiveWorkout = () => {
+    const clearLocalActiveWorkout = useCallback(() => {
         setActiveWorkoutId(null);
         localStorage.removeItem('activeWorkoutId');
-    };
+    }, []);
 
     const isExecutePath = () => Boolean(window.location?.pathname?.includes('/execute'));
 
     // --- SINCRONIZAÇÃO EM TEMPO REAL PARA TREINO ATIVO ---
     useEffect(() => {
-        if (!user) return;
+        if (!uid) return;
         let unsubscribe = () => {};
         let active = true;
 
         (async () => {
             const { db, doc, onSnapshot, getDoc } = await getFirestoreDeps();
             if (!active) return;
-            unsubscribe = onSnapshot(doc(db, 'users', user.uid), async (docSnap) => {
+            unsubscribe = onSnapshot(doc(db, 'users', uid), async (docSnap) => {
             if (docSnap.exists()) {
                 const data = docSnap.data();
                 const remoteActiveId = data.activeWorkoutId;
@@ -56,7 +67,7 @@ export function WorkoutProvider({ children }) {
                         try {
                             if (remoteActiveId) {
                                 const userService = await loadUserService();
-                                await userService.clearActiveWorkout(user.uid);
+                                await userService.clearActiveWorkout(uid);
                             }
                         } catch (err) {
                             console.error("Failed to clear active workout after manual exit:", err);
@@ -71,7 +82,7 @@ export function WorkoutProvider({ children }) {
                     // Isso previne "Sessões Fantasmas" de prenderem o usuário em um loop.
                     if (remoteActiveId) {
                         try {
-                            const activeRef = doc(db, 'active_workouts', user.uid);
+                            const activeRef = doc(db, 'active_workouts', uid);
                             // Não podemos usar await dentro de um listener facilmente sem IIFE.
                             // Melhor fazer uma verificação única.
                             const activeSnap = await getDoc(activeRef);
@@ -86,7 +97,7 @@ export function WorkoutProvider({ children }) {
                                 // É um fantasma! Limpar.
                                 console.warn("Ghost active session detected. Clearing...");
                                 const userService = await loadUserService();
-                                await userService.clearActiveWorkout(user.uid);
+                                await userService.clearActiveWorkout(uid);
                                 clearLocalActiveWorkout();
                             }
                         } catch (e) {
@@ -111,9 +122,9 @@ export function WorkoutProvider({ children }) {
             active = false;
             unsubscribe();
         };
-    }, [user, navigate]);
+    }, [uid, navigate, setLocalActiveWorkout, clearLocalActiveWorkout]);
 
-    function startWorkout(id) {
+    const startWorkout = useCallback((id) => {
         setLocalActiveWorkout(id);
         if (user) {
             loadUserService()
@@ -121,15 +132,15 @@ export function WorkoutProvider({ children }) {
                 .catch(err => console.error("Failed to set active workout remotely", err));
         }
         navigate(`/execute/${id}`);
-    }
+    }, [user, navigate, setLocalActiveWorkout]);
 
-    async function finishWorkout() {
+    const finishWorkout = useCallback(async () => {
         // Lógica tratada principalmente no WorkoutExecutionPage, mas podemos limpar estado aqui
         clearLocalActiveWorkout();
         navigate('/');
-    }
+    }, [navigate, clearLocalActiveWorkout]);
 
-    function cancelWorkout() {
+    const cancelWorkout = useCallback(() => {
         // Lógica para saída manual/cancelamento
         sessionStorage.setItem('manual_exit', '1');
         clearLocalActiveWorkout();
@@ -139,14 +150,14 @@ export function WorkoutProvider({ children }) {
                 .catch(console.error);
         }
         navigate('/');
-    }
+    }, [user, navigate, clearLocalActiveWorkout]);
 
-    const value = {
+    const value = useMemo(() => ({
         activeWorkoutId,
         startWorkout,
         finishWorkout,
         cancelWorkout
-    };
+    }), [activeWorkoutId, startWorkout, finishWorkout, cancelWorkout]);
 
     return (
         <WorkoutContext.Provider value={value}>

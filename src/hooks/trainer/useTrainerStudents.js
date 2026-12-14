@@ -20,21 +20,21 @@ export function useTrainerStudents(user) {
                 where('trainerId', '==', user.uid)
             );
             const snap = await getDocs(q);
-            const loadedStudents = [];
 
-            for (const d of snap.docs) {
+            // Perfis em paralelo: em série, o tempo de abrir o painel crescia
+            // uma ida e volta ao Firestore por aluno.
+            const loaded = await Promise.all(snap.docs.map(async (d) => {
                 const data = d.data();
                 const userDoc = await getDoc(doc(db, 'users', data.studentId));
-                if (userDoc.exists()) {
-                    loadedStudents.push({
-                        id: userDoc.id,
-                        ...userDoc.data(),
-                        uid: userDoc.id,
-                        linkedAt: data.linkedAt?.toDate()
-                    });
-                }
-            }
-            setStudents(loadedStudents);
+                if (!userDoc.exists()) return null;
+                return {
+                    id: userDoc.id,
+                    ...userDoc.data(),
+                    uid: userDoc.id,
+                    linkedAt: data.linkedAt?.toDate()
+                };
+            }));
+            setStudents(loaded.filter(Boolean));
         } catch (error) {
             console.error("Error fetching students:", error);
         } finally {

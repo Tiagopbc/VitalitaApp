@@ -11,7 +11,7 @@ import handler from './send-rest-push';
 import webpush from 'web-push';
 
 const SEGREDO = 'segredo-interno-teste';
-const assinatura = { endpoint: 'https://push.example.com/abc', keys: { p256dh: 'p', auth: 'a' } };
+const assinatura = { endpoint: 'https://web.push.apple.com/abc', keys: { p256dh: 'p', auth: 'a' } };
 
 function makeRes() {
     return {
@@ -84,6 +84,15 @@ describe('/api/send-rest-push', () => {
         const res = makeRes();
 
         await handler(req({ subscription: { keys: {} }, secret: SEGREDO }), res);
+
+        expect(res.statusCode).toBe(400);
+        expect(webpush.sendNotification).not.toHaveBeenCalled();
+    });
+
+    it('recusa endpoint fora dos serviços de push mesmo com o segredo certo', async () => {
+        const res = makeRes();
+
+        await handler(req({ subscription: { endpoint: 'https://atacante.example.com/hook', keys: { p256dh: 'p', auth: 'a' } }, secret: SEGREDO }), res);
 
         expect(res.statusCode).toBe(400);
         expect(webpush.sendNotification).not.toHaveBeenCalled();

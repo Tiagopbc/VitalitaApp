@@ -46,11 +46,14 @@ vi.mock('./AuthContext', () => ({
 
 // Mock Router Navigation
 const mockNavigate = vi.fn();
+// Por padrão a identidade é estável; um teste troca por uma função nova a cada
+// render, como faz o useNavigate do BrowserRouter a cada mudança de rota.
+let navigateFactory = () => mockNavigate;
 vi.mock('react-router-dom', async () => {
     const actual = await vi.importActual('react-router-dom');
     return {
         ...actual,
-        useNavigate: () => mockNavigate,
+        useNavigate: () => navigateFactory(),
     };
 });
 
@@ -75,6 +78,7 @@ describe('WorkoutContext', () => {
         localStorage.clear();
         sessionStorage.clear();
         snapshotCallback = undefined;
+        navigateFactory = () => mockNavigate;
 
         // Default: capture callback and return unsubscribe
         mockOnSnapshot.mockImplementation((_ref, cb) => {
@@ -92,6 +96,36 @@ describe('WorkoutContext', () => {
             </MemoryRouter>
         );
         expect(screen.getByTestId('active-id')).toHaveTextContent('NONE');
+    });
+
+    // Antes, o `navigate` estava nas dependências do efeito: toda troca de rota
+    // recriava o onSnapshot de users/{uid} (leitura nova a cada tela).
+    it('mantém um único listener quando o navigate muda de identidade', async () => {
+        navigateFactory = () => (...args) => mockNavigate(...args);
+        const { rerender } = render(
+            <MemoryRouter>
+                <WorkoutProvider>
+                    <TestComponent />
+                </WorkoutProvider>
+            </MemoryRouter>
+        );
+        await waitFor(() => expect(mockOnSnapshot).toHaveBeenCalledTimes(1));
+
+        for (let i = 0; i < 3; i += 1) {
+            rerender(
+                <MemoryRouter>
+                    <WorkoutProvider>
+                        <TestComponent />
+                    </WorkoutProvider>
+                </MemoryRouter>
+            );
+        }
+        await act(async () => { await Promise.resolve(); });
+
+        expect(mockOnSnapshot).toHaveBeenCalledTimes(1);
+
+        await act(async () => { screen.getByText('Start').click(); });
+        expect(mockNavigate).toHaveBeenCalledWith('/execute/workout-123');
     });
 
     it('startWorkout updates state and calls service', async () => {

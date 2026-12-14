@@ -10,6 +10,7 @@
  * pública está no bundle, então forjar a inscrição é trivial.
  */
 import { requireFirebaseUser } from './_lib/firebaseToken.js';
+import { isAllowedPushEndpoint } from './_lib/pushEndpoint.js';
 // Base do QStash — IMPORTANTE: é específica por REGIÃO. `qstash.upstash.io`
 // aponta para eu-central-1; se a conta/token forem de outra região (ex.:
 // us-east-1) o publish falha com 404 "user not found in this region". Defina
@@ -23,8 +24,7 @@ const MAX_DELAY_SECONDS = 3600;
 function isValidSubscription(subscription) {
     return Boolean(
         subscription
-        && typeof subscription.endpoint === 'string'
-        && subscription.endpoint.startsWith('https://')
+        && isAllowedPushEndpoint(subscription.endpoint)
         && subscription.keys
         && typeof subscription.keys.p256dh === 'string'
         && typeof subscription.keys.auth === 'string'
