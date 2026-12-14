@@ -25,8 +25,24 @@ No cliente, o agendamento e o cancelamento a partir do timer moram em
 `src/hooks/rest-timer/useRestPushSchedule.js` (usado por `RestTimer.jsx`, que
 fica com o relógio do descanso).
 
-Segredos de servidor — `QSTASH_TOKEN`, `QSTASH_URL`, `PUSH_INTERNAL_SECRET` e a
-chave VAPID privada — existem só nas variáveis de ambiente da Vercel.
+Segredos de servidor — `QSTASH_TOKEN`, `QSTASH_URL`, `QSTASH_CURRENT_SIGNING_KEY`,
+`QSTASH_NEXT_SIGNING_KEY` e a chave VAPID privada — existem só nas variáveis de
+ambiente da Vercel.
+
+## Autenticação do send-rest-push
+
+O `send-rest-push` só aceita chamada com `Upstash-Signature` válida
+(`api/_lib/qstashSignature.js`): JWT HS256 com a signing key atual ou a próxima,
+`sub` igual à URL publicada e `body` igual ao SHA-256 do corpo **cru**. Por isso:
+
+- a função exporta `config.api.bodyParser = false` e lê o stream; não acesse
+  `req.body` nela, e não tire essa config;
+- o schedule e o send montam a URL pelo mesmo `restPushTargetUrl` (em
+  `_lib/pushEndpoint.js`) a partir de `VITALITA_BASE_URL`. Mudou o domínio?
+  Mensagens já agendadas com a URL antiga passam a ser recusadas (`invalid_subject`);
+- recusa aparece nos logs da Vercel como `qstash_signature_rejected` com o motivo.
+  Se o push parar com isso no log, confira as signing keys no Console do QStash
+  contra as da Vercel (e se a conta/região é a mesma do `QSTASH_TOKEN`).
 
 ## Como testar
 

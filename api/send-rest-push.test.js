@@ -1,4 +1,8 @@
+// @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import crypto from 'node:crypto';
+import { Readable } from 'node:stream';
+import { SignJWT } from 'jose';
 
 vi.mock('web-push', () => ({
     default: {
@@ -7,10 +11,12 @@ vi.mock('web-push', () => ({
     }
 }));
 
-import handler from './send-rest-push';
+import handler, { config } from './send-rest-push';
 import webpush from 'web-push';
 
-const SEGREDO = 'segredo-interno-teste';
+const CHAVE_ATUAL = 'sig_atual_teste';
+const BASE = 'https://vitalita.example';
+const DESTINO = `${BASE}/api/send-rest-push`;
 const assinatura = { endpoint: 'https://web.push.apple.com/abc', keys: { p256dh: 'p', auth: 'a' } };
 
 function makeRes() {
@@ -22,92 +28,170 @@ function makeRes() {
     };
 }
 
-function req(body, metodo = 'POST') {
-    return { method: metodo, body };
+// Assina como o QStash: JWT HS256 sobre o SHA-256 do corpo cru.
+async function assinar(corpo, { chave = CHAVE_ATUAL, url = DESTINO } = {}) {
+    return new SignJWT({ body: crypto.createHash('sha256').update(corpo).digest('base64url') })
+        .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+        .setIssuer('Upstash')
+        .setSubject(url)
+        .setIssuedAt()
+        .setExpirationTime('5m')
+        .sign(new TextEncoder().encode(chave));
+}
+
+// Requisição como a Vercel entrega com o body parser desligado: um stream.
+function req(corpo, { metodo = 'POST', signature } = {}) {
+    const texto = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
+    const r = Readable.from([Buffer.from(texto)]);
+    r.method = metodo;
+    r.headers = signature === undefined ? {} : { 'upstash-signature': signature };
+    return r;
+}
+
+async function reqAssinada(corpo, opcoes) {
+    const texto = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
+    return req(texto, { signature: await assinar(texto, opcoes) });
 }
 
 describe('/api/send-rest-push', () => {
     beforeEach(() => {
         process.env.VAPID_PUBLIC_KEY = 'publica';
         process.env.VAPID_PRIVATE_KEY = 'privada';
-        process.env.PUSH_INTERNAL_SECRET = SEGREDO;
+        process.env.QSTASH_CURRENT_SIGNING_KEY = CHAVE_ATUAL;
+        process.env.QSTASH_NEXT_SIGNING_KEY = 'sig_proxima_teste';
+        process.env.VITALITA_BASE_URL = `${BASE}/`;
         webpush.sendNotification.mockResolvedValue({ statusCode: 201 });
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
     });
 
     afterEach(() => {
         vi.clearAllMocks();
+        vi.restoreAllMocks();
         delete process.env.VAPID_PUBLIC_KEY;
         delete process.env.VAPID_PRIVATE_KEY;
         delete process.env.VAPID_SUBJECT;
-        delete process.env.PUSH_INTERNAL_SECRET;
+        delete process.env.QSTASH_CURRENT_SIGNING_KEY;
+        delete process.env.QSTASH_NEXT_SIGNING_KEY;
+        delete process.env.VITALITA_BASE_URL;
+    });
+
+    // A assinatura cobre o corpo cru; com o parser ligado, a Vercel consumiria
+    // o stream e o hash não teria contra o que bater.
+    it('desliga o body parser da Vercel', () => {
+        expect(config).toEqual({ api: { bodyParser: false } });
     });
 
     it('rejeita métodos diferentes de POST', async () => {
         const res = makeRes();
-        await handler(req({ subscription: assinatura, secret: SEGREDO }, 'GET'), res);
+        await handler(req({ subscription: assinatura }, { metodo: 'GET' }), res);
         expect(res.statusCode).toBe(405);
     });
 
-    it('responde 503 sem as variáveis de push configuradas', async () => {
-        delete process.env.VAPID_PRIVATE_KEY;
+    it.each(['VAPID_PRIVATE_KEY', 'QSTASH_CURRENT_SIGNING_KEY', 'VITALITA_BASE_URL'])(
+        'responde 503 sem %s configurada',
+        async (variavel) => {
+            delete process.env[variavel];
+            const res = makeRes();
+
+            await handler(await reqAssinada({ subscription: assinatura }), res);
+
+            expect(res.statusCode).toBe(503);
+            expect(webpush.sendNotification).not.toHaveBeenCalled();
+        }
+    );
+
+    it('aceita assinatura feita com a próxima chave (rotação no QStash)', async () => {
         const res = makeRes();
+        await handler(await reqAssinada({ subscription: assinatura }, { chave: 'sig_proxima_teste' }), res);
+        expect(res.statusCode).toBe(200);
+    });
 
-        await handler(req({ subscription: assinatura, secret: SEGREDO }), res);
-
-        expect(res.statusCode).toBe(503);
+    // Só uma chamada assinada pelo QStash da nossa conta, para esta URL e com
+    // este corpo, dispara a notificação.
+    it('recusa chamada sem Upstash-Signature', async () => {
+        const res = makeRes();
+        await handler(req({ subscription: assinatura }), res);
+        expect(res.statusCode).toBe(401);
         expect(webpush.sendNotification).not.toHaveBeenCalled();
     });
 
-    // Só o QStash, com o segredo que o schedule-rest-push embutiu no corpo,
-    // pode disparar a notificação.
-    it.each([
-        ['sem segredo', undefined],
-        ['segredo errado do mesmo tamanho', 'segredo-interno-xxxxx'],
-        ['segredo de tamanho diferente', 'curto'],
-        ['segredo que não é texto', 12345]
-    ])('recusa chamada %s', async (_caso, secret) => {
+    it('recusa chamada com o segredo antigo no corpo e sem assinatura', async () => {
+        const res = makeRes();
+        await handler(req({ subscription: assinatura, secret: 'qualquer-segredo' }), res);
+        expect(res.statusCode).toBe(401);
+    });
+
+    it('recusa assinatura de outra conta', async () => {
+        const res = makeRes();
+        await handler(await reqAssinada({ subscription: assinatura }, { chave: 'outra-conta' }), res);
+        expect(res.statusCode).toBe(401);
+        expect(webpush.sendNotification).not.toHaveBeenCalled();
+    });
+
+    it('recusa assinatura feita para outra URL', async () => {
+        const res = makeRes();
+        await handler(await reqAssinada({ subscription: assinatura }, { url: `${BASE}/api/outra` }), res);
+        expect(res.statusCode).toBe(401);
+    });
+
+    it('recusa corpo trocado depois de assinado', async () => {
+        const signature = await assinar(JSON.stringify({ subscription: assinatura }));
         const res = makeRes();
 
-        await handler(req({ subscription: assinatura, secret }), res);
+        await handler(req({ subscription: { ...assinatura, endpoint: 'https://web.push.apple.com/outro' } }, { signature }), res);
 
         expect(res.statusCode).toBe(401);
         expect(webpush.sendNotification).not.toHaveBeenCalled();
     });
 
-    it('recusa corpo vazio como não autorizado', async () => {
+    it('não registra a assinatura nem o corpo ao recusar', async () => {
         const res = makeRes();
-        await handler({ method: 'POST' }, res);
-        expect(res.statusCode).toBe(401);
+        await handler(await reqAssinada({ subscription: assinatura }, { chave: 'outra-conta' }), res);
+        expect(console.warn).toHaveBeenCalledWith('qstash_signature_rejected', { reason: 'invalid_signature' });
+    });
+
+    it('responde 400 a corpo assinado que não é JSON', async () => {
+        const res = makeRes();
+        await handler(await reqAssinada('não é json'), res);
+        expect(res.statusCode).toBe(400);
     });
 
     it('recusa assinatura sem endpoint', async () => {
         const res = makeRes();
 
-        await handler(req({ subscription: { keys: {} }, secret: SEGREDO }), res);
+        await handler(await reqAssinada({ subscription: { keys: {} } }), res);
 
         expect(res.statusCode).toBe(400);
         expect(webpush.sendNotification).not.toHaveBeenCalled();
     });
 
-    it('recusa endpoint fora dos serviços de push mesmo com o segredo certo', async () => {
+    it('recusa endpoint fora dos serviços de push mesmo assinado', async () => {
         const res = makeRes();
 
-        await handler(req({ subscription: { endpoint: 'https://atacante.example.com/hook', keys: { p256dh: 'p', auth: 'a' } }, secret: SEGREDO }), res);
+        await handler(await reqAssinada({ subscription: { endpoint: 'https://atacante.example.com/hook', keys: { p256dh: 'p', auth: 'a' } } }), res);
 
         expect(res.statusCode).toBe(400);
         expect(webpush.sendNotification).not.toHaveBeenCalled();
+    });
+
+    // Mensagem agendada antes da troca: corpo com o campo `secret` antigo, mas
+    // assinada pelo QStash na entrega. Tem que continuar chegando.
+    it('entrega mensagem agendada antes da troca (corpo com o segredo antigo)', async () => {
+        const res = makeRes();
+        await handler(await reqAssinada({ subscription: assinatura, secret: 'segredo-antigo' }), res);
+        expect(res.statusCode).toBe(200);
     });
 
     it('envia a notificação com TTL curto e urgência alta', async () => {
         const res = makeRes();
 
-        await handler(req({ subscription: assinatura, secret: SEGREDO }), res);
+        await handler(await reqAssinada({ subscription: assinatura }), res);
 
         expect(res.statusCode).toBe(200);
         expect(res.body).toEqual({ ok: true });
         expect(webpush.setVapidDetails).toHaveBeenCalledWith('mailto:contato@vitalita.app', 'publica', 'privada');
         const [destino, payload, opcoes] = webpush.sendNotification.mock.calls[0];
-        expect(destino).toBe(assinatura);
+        expect(destino).toEqual(assinatura);
         expect(JSON.parse(payload)).toMatchObject({ title: 'Vitalità', url: '/' });
         expect(opcoes).toEqual({ TTL: 120, urgency: 'high' });
     });
@@ -116,7 +200,7 @@ describe('/api/send-rest-push', () => {
         process.env.VAPID_SUBJECT = 'mailto:outro@example.com';
         const res = makeRes();
 
-        await handler(req({ subscription: assinatura, secret: SEGREDO }), res);
+        await handler(await reqAssinada({ subscription: assinatura }), res);
 
         expect(webpush.setVapidDetails).toHaveBeenCalledWith('mailto:outro@example.com', 'publica', 'privada');
     });
@@ -127,7 +211,7 @@ describe('/api/send-rest-push', () => {
         webpush.sendNotification.mockRejectedValue({ statusCode });
         const res = makeRes();
 
-        await handler(req({ subscription: assinatura, secret: SEGREDO }), res);
+        await handler(await reqAssinada({ subscription: assinatura }), res);
 
         expect(res.statusCode).toBe(200);
         expect(res.body).toEqual({ ok: false, expired: true });
@@ -137,7 +221,7 @@ describe('/api/send-rest-push', () => {
         webpush.sendNotification.mockRejectedValue({ statusCode: 500 });
         const res = makeRes();
 
-        await handler(req({ subscription: assinatura, secret: SEGREDO }), res);
+        await handler(await reqAssinada({ subscription: assinatura }), res);
 
         expect(res.statusCode).toBe(502);
     });

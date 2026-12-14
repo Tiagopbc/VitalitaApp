@@ -26,8 +26,11 @@ próprio**, agendado e disparado via QStash (fila com delay), **não FCM**.
 do fim (`RestTimer.jsx`), o cliente chama `api/cancel-rest-push.js` para
 cancelar o envio agendado. `public/push-sw.js` é registrado pelo
 `vite-plugin-pwa`. Segredos
-de servidor (`QSTASH_TOKEN`, `QSTASH_URL`, `PUSH_INTERNAL_SECRET`, chave
-VAPID privada) vivem só nas variáveis de ambiente da Vercel.
+de servidor (`QSTASH_TOKEN`, `QSTASH_URL`, `QSTASH_CURRENT_SIGNING_KEY`,
+`QSTASH_NEXT_SIGNING_KEY`, chave VAPID privada) vivem só nas variáveis de
+ambiente da Vercel. Desde 12/2026 o `send-rest-push` autentica a chamada pela
+assinatura do QStash (`Upstash-Signature`, sobre o corpo cru), e não mais por
+um segredo interno no corpo (`PUSH_INTERNAL_SECRET`, removido).
 
 ## Opções consideradas
 
