@@ -35,12 +35,20 @@ O `send-rest-push` só aceita chamada com `Upstash-Signature` válida
 (`api/_lib/qstashSignature.js`): JWT HS256 com a signing key atual ou a próxima,
 `sub` igual à URL publicada e `body` igual ao SHA-256 do corpo **cru**. Por isso:
 
-- a função exporta `config.api.bodyParser = false` e lê o stream; não acesse
-  `req.body` nela, e não tire essa config;
+- a função lê o corpo cru por `readRawBody` (eventos `data`/`end`). Não troque
+  por `for await (const chunk of req)`: o launcher do `@vercel/node` pode ler o
+  corpo antes e religar só os eventos, e aí o iterador vem vazio e **todo** push
+  seria recusado (`body_mismatch`).
+  `config.api.bodyParser` não tem efeito fora do Next.js. O teste em
+  `qstashSignature.test.js` simula o launcher;
 - o schedule e o send montam a URL pelo mesmo `restPushTargetUrl` (em
   `_lib/pushEndpoint.js`) a partir de `VITALITA_BASE_URL`. Mudou o domínio?
   Mensagens já agendadas com a URL antiga passam a ser recusadas (`invalid_subject`);
 - recusa aparece nos logs da Vercel como `qstash_signature_rejected` com o motivo.
+  O desfecho do envio também: `rest_push_sent` (serviço aceitou),
+  `rest_push_subscription_expired` (404/410, inscrição morta no aparelho) e
+  `rest_push_send_failed`. Status 200 no log de requisições não distingue os dois
+  primeiros — olhe a aba Runtime Logs.
   Se o push parar com isso no log, confira as signing keys no Console do QStash
   contra as da Vercel (e se a conta/região é a mesma do `QSTASH_TOKEN`).
 

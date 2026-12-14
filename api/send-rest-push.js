@@ -18,12 +18,6 @@ import { readRawBody, verifyQstashSignature } from './_lib/qstashSignature.js';
 // `import webpush from 'web-push'`, o 4 derrubava a função antes da 1ª linha.
 const webpush = webPushModule.default ?? webPushModule;
 
-// A assinatura cobre o corpo cru: o body parser da Vercel fica desligado e o
-// handler lê o stream ele mesmo.
-export const config = {
-    api: { bodyParser: false }
-};
-
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'method_not_allowed' });
@@ -42,6 +36,7 @@ export default async function handler(req, res) {
         return res.status(503).json({ error: 'push_not_configured' });
     }
 
+    // A assinatura cobre o corpo cru: nada de `req.body` aqui.
     const rawBody = await readRawBody(req);
     const verification = await verifyQstashSignature({
         signature: req.headers?.['upstash-signature'],
@@ -74,15 +69,23 @@ export default async function handler(req, res) {
         url: '/'
     });
 
+    // Os três desfechos respondem 200 ou 502 ao QStash, e o log de requisições
+    // da Vercel não mostra o corpo. Sem estas linhas, "push entregue ao serviço"
+    // e "inscrição expirada" são indistinguíveis. Só o host do serviço de push,
+    // nunca o endpoint inteiro (ele identifica o aparelho).
+    const pushHost = new URL(subscription.endpoint).hostname;
     try {
-        await webpush.sendNotification(subscription, payload, { TTL: 120, urgency: 'high' });
+        const result = await webpush.sendNotification(subscription, payload, { TTL: 120, urgency: 'high' });
+        console.info('rest_push_sent', { pushHost, statusCode: result?.statusCode });
         return res.status(200).json({ ok: true });
     } catch (err) {
         // 404/410: assinatura expirou/foi revogada — sucesso do ponto de vista
         // do QStash (não adianta reentregar).
         if (err?.statusCode === 404 || err?.statusCode === 410) {
+            console.warn('rest_push_subscription_expired', { pushHost, statusCode: err.statusCode });
             return res.status(200).json({ ok: false, expired: true });
         }
+        console.error('rest_push_send_failed', { pushHost, statusCode: err?.statusCode });
         return res.status(502).json({ error: 'push_send_failed' });
     }
 }

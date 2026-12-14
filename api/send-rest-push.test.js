@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import crypto from 'node:crypto';
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
 import { SignJWT } from 'jose';
 
 vi.mock('web-push', () => ({
@@ -11,7 +11,7 @@ vi.mock('web-push', () => ({
     }
 }));
 
-import handler, { config } from './send-rest-push';
+import handler from './send-rest-push';
 import webpush from 'web-push';
 
 const CHAVE_ATUAL = 'sig_atual_teste';
@@ -48,6 +48,23 @@ function req(corpo, { metodo = 'POST', signature } = {}) {
     return r;
 }
 
+// Como o launcher Node da Vercel entrega: o corpo já foi lido por ele e só
+// `read` e os eventos `data`/`end` foram religados num PassThrough.
+async function reqComoNaVercel(corpo) {
+    const texto = JSON.stringify(corpo);
+    const r = Readable.from([Buffer.from(texto)]);
+    for await (const _ of r) { /* o launcher consome o stream original */ }
+    const replica = new PassThrough();
+    const on = replica.on.bind(replica);
+    const originalOn = r.on.bind(r);
+    r.read = replica.read.bind(replica);
+    r.on = r.addListener = (nome, cb) => (nome === 'data' || nome === 'end' ? on(nome, cb) : originalOn(nome, cb));
+    replica.end(Buffer.from(texto));
+    r.method = 'POST';
+    r.headers = { 'content-type': 'application/json', 'upstash-signature': await assinar(texto) };
+    return r;
+}
+
 async function reqAssinada(corpo, opcoes) {
     const texto = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
     return req(texto, { signature: await assinar(texto, opcoes) });
@@ -75,10 +92,13 @@ describe('/api/send-rest-push', () => {
         delete process.env.VITALITA_BASE_URL;
     });
 
-    // A assinatura cobre o corpo cru; com o parser ligado, a Vercel consumiria
-    // o stream e o hash não teria contra o que bater.
-    it('desliga o body parser da Vercel', () => {
-        expect(config).toEqual({ api: { bodyParser: false } });
+    // Com `for await` no stream, o corpo viria vazio nesse cenário e todo push
+    // de descanso seria recusado.
+    it('entrega quando o corpo chega pelo launcher da Vercel', async () => {
+        const res = makeRes();
+        await handler(await reqComoNaVercel({ subscription: assinatura }), res);
+        expect(res.statusCode).toBe(200);
+        expect(webpush.sendNotification).toHaveBeenCalledTimes(1);
     });
 
     it('rejeita métodos diferentes de POST', async () => {
@@ -196,6 +216,24 @@ describe('/api/send-rest-push', () => {
         expect(opcoes).toEqual({ TTL: 120, urgency: 'high' });
     });
 
+    it('registra o desfecho só com o host do serviço de push', async () => {
+        const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+        const res = makeRes();
+
+        await handler(await reqAssinada({ subscription: assinatura }), res);
+
+        expect(info).toHaveBeenCalledWith('rest_push_sent', { pushHost: 'web.push.apple.com', statusCode: 201 });
+    });
+
+    it('registra inscrição expirada separado de envio aceito', async () => {
+        webpush.sendNotification.mockRejectedValue({ statusCode: 410 });
+        const res = makeRes();
+
+        await handler(await reqAssinada({ subscription: assinatura }), res);
+
+        expect(console.warn).toHaveBeenCalledWith('rest_push_subscription_expired', { pushHost: 'web.push.apple.com', statusCode: 410 });
+    });
+
     it('usa o VAPID_SUBJECT quando configurado', async () => {
         process.env.VAPID_SUBJECT = 'mailto:outro@example.com';
         const res = makeRes();
@@ -218,6 +256,7 @@ describe('/api/send-rest-push', () => {
     });
 
     it('responde 502 em outra falha de envio, para o QStash reentregar', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
         webpush.sendNotification.mockRejectedValue({ statusCode: 500 });
         const res = makeRes();
 

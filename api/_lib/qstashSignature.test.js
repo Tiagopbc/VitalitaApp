@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import crypto from 'node:crypto';
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
 import { SignJWT } from 'jose';
 import { readRawBody, verifyQstashSignature } from './qstashSignature.js';
 
@@ -92,9 +92,33 @@ describe('verifyQstashSignature', () => {
     });
 });
 
+// Reproduz o que o launcher Node da Vercel (@vercel/node, addHelpers →
+// readBody/restoreBody) faz antes do handler: consome o stream original e
+// religa só `read` e os eventos `data`/`end` num PassThrough com o corpo.
+async function comoNaVercel(texto) {
+    const req = Readable.from([Buffer.from(texto)]);
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const replica = new PassThrough();
+    const on = replica.on.bind(replica);
+    const originalOn = req.on.bind(req);
+    req.read = replica.read.bind(replica);
+    req.on = req.addListener = (nome, cb) => (nome === 'data' || nome === 'end' ? on(nome, cb) : originalOn(nome, cb));
+    replica.write(Buffer.concat(chunks));
+    replica.end();
+    return req;
+}
+
 describe('readRawBody', () => {
     it('junta os pedaços do stream sem alterar os bytes', async () => {
         const corpo = await readRawBody(Readable.from([Buffer.from('{"a":'), '"ç"}']));
         expect(corpo.toString('utf8')).toBe('{"a":"ç"}');
+    });
+
+    // Lendo com `for await`, o corpo viria vazio nesse cenário e toda entrega
+    // do QStash seria recusada.
+    it('lê o corpo depois que o launcher da Vercel já consumiu o stream', async () => {
+        const corpo = await readRawBody(await comoNaVercel(CORPO));
+        expect(corpo.toString('utf8')).toBe(CORPO);
     });
 });
