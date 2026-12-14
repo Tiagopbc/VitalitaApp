@@ -51,6 +51,17 @@ function TouchArea({ onPress, disabled, children }) {
     );
 }
 
+/**
+ * Centraliza o rótulo dentro da pílula. O chevron de 14px tem respiro
+ * transparente dos dois lados do traço, e o `gap` do `Button` soma mais
+ * espaço: com o `px-2` simétrico, o texto ficava puxado para o lado oposto
+ * ao ícone. Medido em 14/12/2026 (440px, 3x): o "ANTERIOR" tinha ~2,7px a
+ * mais de vão à esquerda que à direita, e o "PRÓXIMO" o espelho disso.
+ * Por isso o lado do ícone tem menos padding e o vão ícone–texto é menor.
+ */
+const NAV_BUTTON_LEFT = '!gap-0.5 !pl-1.5 !pr-2.5';
+const NAV_BUTTON_RIGHT = '!gap-0.5 !pl-2.5 !pr-1.5';
+
 export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onNext, syncStatus, groupLabel }) {
     return (
         <div className="px-4 mb-1 flex flex-col pointer-events-auto relative z-40">
@@ -71,6 +82,7 @@ export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onN
                         onClick={onPrev}
                         disabled={currentExerciseIndex === 0}
                         leftIcon={<ChevronLeft size={14} />}
+                        className={NAV_BUTTON_LEFT}
                     >
                         Anterior
                     </Button>
@@ -90,6 +102,7 @@ export function FocusModeNav({ currentExerciseIndex, totalExercises, onPrev, onN
                         onClick={onNext}
                         disabled={currentExerciseIndex === totalExercises - 1}
                         rightIcon={<ChevronRight size={14} />}
+                        className={NAV_BUTTON_RIGHT}
                     >
                         Próximo
                     </Button>
