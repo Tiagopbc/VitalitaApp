@@ -18,12 +18,6 @@ import { readRawBody, verifyQstashSignature } from './_lib/qstashSignature.js';
 // `import webpush from 'web-push'`, o 4 derrubava a função antes da 1ª linha.
 const webpush = webPushModule.default ?? webPushModule;
 
-// A assinatura cobre o corpo cru: o body parser da Vercel fica desligado e o
-// handler lê o stream ele mesmo.
-export const config = {
-    api: { bodyParser: false }
-};
-
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'method_not_allowed' });
@@ -42,6 +36,7 @@ export default async function handler(req, res) {
         return res.status(503).json({ error: 'push_not_configured' });
     }
 
+    // A assinatura cobre o corpo cru: nada de `req.body` aqui.
     const rawBody = await readRawBody(req);
     const verification = await verifyQstashSignature({
         signature: req.headers?.['upstash-signature'],

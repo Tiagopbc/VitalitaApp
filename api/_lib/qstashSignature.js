@@ -10,9 +10,8 @@
  *   - assinatura e validade (`exp`/`nbf`), com emissor `Upstash`;
  *   - `sub` igual à URL publicada — sem isso, uma assinatura feita para outro
  *     endpoint da mesma conta seria aceita aqui;
- *   - `body` igual ao SHA-256 (base64url) do corpo CRU recebido. Por isso a
- *     função que usa isto desliga o body parser: o corpo re-serializado pode
- *     não bater byte a byte com o que o QStash assinou.
+ *   - `body` igual ao SHA-256 (base64url) do corpo CRU recebido (o corpo
+ *     re-serializado pode não bater byte a byte com o que o QStash assinou).
  *
  * É o mesmo algoritmo do `Receiver` do `@upstash/qstash` (conferido na 2.13.0),
  * escrito com o `jose` que o projeto já usa para o ID token do Firebase. O SDK
@@ -38,16 +37,26 @@ async function verifyWithKey(signature, key) {
 }
 
 /**
- * Lê o corpo cru da requisição (com o body parser desligado, o stream chega
- * intacto).
+ * Lê o corpo cru da requisição.
+ *
+ * Tem que ser por `data`/`end`, não por `for await (const chunk of req)`. O
+ * launcher Node da Vercel (`@vercel/node`, `addHelpers`) lê o corpo inteiro
+ * antes do handler e o devolve num PassThrough religado só em `req.read` e nos
+ * eventos `data`/`end`; o stream original já terminou. O iterador assíncrono
+ * olha o estado do stream original e devolve corpo vazio — a assinatura nunca
+ * batia e o push de descanso parou em 14/12/2026 (#245). A Vercel também não
+ * respeita `config.api.bodyParser` fora do Next.js.
  * @returns {Promise<Buffer>}
  */
-export async function readRawBody(req) {
-    const chunks = [];
-    for await (const chunk of req) {
-        chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
-    }
-    return Buffer.concat(chunks);
+export function readRawBody(req) {
+    return new Promise((resolve, reject) => {
+        const chunks = [];
+        req.on('data', (chunk) => {
+            chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+        });
+        req.on('end', () => resolve(Buffer.concat(chunks)));
+        req.on('error', reject);
+    });
 }
 
 /**
