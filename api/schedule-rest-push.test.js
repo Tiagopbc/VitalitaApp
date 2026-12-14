@@ -32,7 +32,6 @@ describe('/api/schedule-rest-push', () => {
     beforeEach(() => {
         process.env.QSTASH_TOKEN = 'token-teste';
         process.env.VITALITA_BASE_URL = 'https://vitalita.vercel.app';
-        process.env.PUSH_INTERNAL_SECRET = 'segredo-teste';
         requireFirebaseUser.mockResolvedValue({ sub: 'uid-123' });
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
             ok: true,
@@ -46,7 +45,6 @@ describe('/api/schedule-rest-push', () => {
         vi.clearAllMocks();
         delete process.env.QSTASH_TOKEN;
         delete process.env.VITALITA_BASE_URL;
-        delete process.env.PUSH_INTERNAL_SECRET;
         delete process.env.QSTASH_URL;
     });
 
@@ -56,9 +54,9 @@ describe('/api/schedule-rest-push', () => {
         expect(res.statusCode).toBe(405);
     });
 
-    // Sem autenticação, qualquer cliente HTTP publicaria no QStash usando o
-    // segredo interno do projeto e faria o servidor entregar notificação
-    // assinada com a VAPID do Vitalità.
+    // Sem autenticação, qualquer cliente HTTP publicaria no QStash com o token
+    // do projeto, a entrega sairia assinada e o servidor mandaria notificação
+    // com a VAPID do Vitalità.
     it('exige usuário autenticado antes de publicar no QStash', async () => {
         requireFirebaseUser.mockImplementation(async (_r, res) => {
             res.status(401).json({ error: 'unauthorized' });
@@ -124,7 +122,7 @@ describe('/api/schedule-rest-push', () => {
         expect(res.body.error).toBe('invalid_delay');
     });
 
-    it('agenda no QStash com delay, alvo e segredo corretos', async () => {
+    it('agenda no QStash com delay e alvo corretos, sem segredo no corpo', async () => {
         const res = makeRes();
         await handler({ method: 'POST', body: { subscription: validSubscription, delaySeconds: 92 } }, res);
 
@@ -134,7 +132,8 @@ describe('/api/schedule-rest-push', () => {
         const [url, options] = fetch.mock.calls[0];
         expect(url).toBe('https://qstash.upstash.io/v2/publish/https://vitalita.vercel.app/api/send-rest-push');
         expect(options.headers['Upstash-Delay']).toBe('92s');
-        expect(JSON.parse(options.body)).toEqual({ subscription: validSubscription, secret: 'segredo-teste' });
+        // A autenticação na entrega é a assinatura do QStash; nada de segredo no corpo.
+        expect(JSON.parse(options.body)).toEqual({ subscription: validSubscription });
     });
 
     it('usa o endpoint da região quando QSTASH_URL está definido', async () => {

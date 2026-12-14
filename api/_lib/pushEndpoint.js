@@ -29,3 +29,11 @@ export function isAllowedPushEndpoint(endpoint) {
     const host = url.hostname.toLowerCase();
     return ALLOWED_PUSH_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
 }
+
+/**
+ * URL que o schedule publica no QStash e que o send confere no `sub` da
+ * assinatura. As duas pontas precisam montá-la igual, byte a byte.
+ */
+export function restPushTargetUrl(baseUrl) {
+    return `${String(baseUrl).replace(/\/+$/, '')}/api/send-rest-push`;
+}
