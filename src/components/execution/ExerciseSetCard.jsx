@@ -233,10 +233,10 @@ export const ExerciseSetCard = memo(function ExerciseSetCard({
             const isPerSideL = item.weightMode === 'per_side';
             const dispW = isPerSideL ? (parseFloat(item.baseWeight) || (parseFloat(item.weight) / 2) || 0) : (parseFloat(item.weight) || parseFloat(suggestedWeight) || 0);
             numpadInitial = formatWeight(dispW);
-            numpadTitle = isPerSideL ? 'DEFINIR PESO (LADO)' : 'DEFINIR PESO (TOTAL)';
+            numpadTitle = isPerSideL ? 'Definir peso (por lado)' : 'Definir peso (total)';
         } else {
             numpadInitial = item.reps || suggestedReps || '';
-            numpadTitle = 'DEFINIR REPETIÇÕES';
+            numpadTitle = 'Definir repetições';
         }
     }
 
@@ -252,7 +252,7 @@ export const ExerciseSetCard = memo(function ExerciseSetCard({
            tamanho mínimo do card — senão drop set e bi-set, que já ficam no
            limite da tela, voltariam a rolar. Pelo mesmo motivo os controles
            maiores (`roomy`) só valem para o exercício de uma variação. */
-        <div data-testid="exercise-card" className={`rounded-[24px] px-4 py-3.5 flex flex-col transition-all duration-300 relative overflow-hidden gap-2 ${fill ? 'flex-1 min-h-min justify-between' : ''} ${containerClass}`}>
+        <div data-testid="exercise-card" className={`rounded-[24px] px-4 py-3.5 flex flex-col transition-colors duration-300 relative overflow-hidden gap-2 ${fill ? 'flex-1 min-h-min justify-between' : ''} ${containerClass}`}>
             <div className="flex flex-col gap-2">
             {/* Cabeçalho: mostrador das séries ao lado do nome, em caixa normal.
                 A linha de baixo resume série da vez e meta; o método continua
@@ -272,8 +272,8 @@ export const ExerciseSetCard = memo(function ExerciseSetCard({
                         </span>
                         {method && (
                             <button type="button" onClick={onMethodClick} className="flex items-center gap-1 rounded-md border border-slate-700/50 bg-slate-800/50 px-1.5 py-0.5 hover:bg-slate-700 transition-colors">
-                                <Info size={10} className="text-blue-400" />
-                                <span className="text-[10px] font-bold uppercase text-slate-300 truncate max-w-[160px]">{method}</span>
+                                <Info size={10} className="text-cyan-400" />
+                                <span className="text-xs font-medium text-slate-300 truncate max-w-[160px]">{method}</span>
                             </button>
                         )}
                     </div>
@@ -326,33 +326,33 @@ export const ExerciseSetCard = memo(function ExerciseSetCard({
                                             "1ª REDUÇÃO" custava uma linha inteira de altura —
                                             o que fazia o drop set não caber na tela no Modo Foco. */}
                                         {index > 0 && !isPerSideL ? (
-                                            <span className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider truncate flex-1 flex items-center justify-center gap-1">
+                                            <span className="text-xs text-cyan-400 font-medium truncate flex-1 flex items-center justify-center gap-1">
                                                 <ArrowDown size={12} className="shrink-0" />
                                                 {index}ª Redução
                                             </span>
                                         ) : (
-                                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider truncate flex-1 text-center">
-                                                {isPerSideL ? `LADO • TOT: ${item.weight||"0"}` : 'PESO (TOT)'}
+                                            <span className="text-xs text-slate-400 font-medium truncate flex-1 text-center">
+                                                {isPerSideL ? `Por lado · total ${item.weight||"0"}` : 'Peso (total)'}
                                             </span>
                                         )}
-                                        <button onClick={() => toggleLocalWeightMode(index)} aria-label="Alternar peso por lado" className={`p-1 rounded-full ${isPerSideL ? 'bg-purple-500/20 text-purple-400' : 'bg-slate-800 text-slate-500'}`}><Scale size={13} /></button>
+                                        <button onClick={() => toggleLocalWeightMode(index)} aria-label="Alternar peso por lado" className={`p-1 rounded-full ${isPerSideL ? 'bg-cyan-500/20 text-cyan-400' : 'bg-slate-800 text-slate-500'}`}><Scale size={13} /></button>
                                     </div>
-                                    <div className={`vit-well border ${isPerSideL?'!border-purple-500/50': (index > 0 ? '!border-cyan-500/30' : '')} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between relative ${roomy ? 'h-[60px]' : 'h-[48px]'} md:h-[64px]`}>
+                                    <div className={`vit-well border ${isPerSideL?'!border-cyan-500/50': (index > 0 ? '!border-cyan-500/30' : '')} rounded-[24px] p-1 md:p-1.5 flex items-center justify-between relative ${roomy ? 'h-[60px]' : 'h-[48px]'} md:h-[64px]`}>
                                         <button onClick={() => decrementWeight(index)} aria-label="Diminuir peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full vit-knob border text-slate-300 flex items-center justify-center"><Minus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         <div className="flex-1 flex flex-col items-center justify-center cursor-pointer active:scale-95 text-center" onClick={() => openKeypad('weight', index)}>
-                                            <div className={`text-xl md:text-2xl font-bold leading-none tracking-tight ${!formattedDisplay || formattedDisplay === '0' ? 'text-slate-400' : isPerSideL ? 'text-purple-400' : (index>0?'text-white':'text-white')}`}>
+                                            <div className={`text-xl md:text-2xl font-bold leading-none tracking-tight ${!formattedDisplay || formattedDisplay === '0' ? 'text-slate-400' : isPerSideL ? 'text-cyan-400' : 'text-white'}`}>
                                                 {formattedDisplay}
                                             </div>
                                         </div>
                                         <button onClick={() => incrementWeight(index)} aria-label="Aumentar peso" className="w-9 h-9 md:w-12 md:h-12 rounded-full relative before:absolute before:-inset-1 before:rounded-full vit-knob border text-cyan-400 flex items-center justify-center"><Plus className="w-[18px] md:w-5" strokeWidth={2.5} /></button>
                                         {index === 0 && !item.weight && suggestedWeight && (
-                                            <div className="absolute top-1 left-1/2 -translate-x-1/2 -mt-1 opacity-0 group-hover:opacity-100 pointer-events-none"><span className="text-[9px] text-slate-300 bg-slate-800/90 px-1.5 rounded border border-slate-700">Hist: {suggestedWeight}</span></div>
+                                            <div className="absolute top-1 left-1/2 -translate-x-1/2 -mt-1 opacity-0 group-hover:opacity-100 pointer-events-none"><span className="text-xs text-slate-300 bg-slate-800/90 px-1.5 rounded border border-slate-700">Hist: {suggestedWeight}</span></div>
                                         )}
                                     </div>
                                 </div>
                                 <div className="flex flex-col gap-1 w-full">
                                     <div className="flex items-center justify-between h-7 px-2">
-                                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider text-center flex-1">Repetições</span>
+                                        <span className="text-xs text-slate-400 font-medium text-center flex-1">Repetições</span>
                                         {index > 0 && (
                                             <button onClick={() => handleRemoveDrop(index)} aria-label="Remover redução" className="p-1 text-slate-500 hover:text-red-400"><Minus size={13}/></button>
                                         )}
@@ -375,8 +375,8 @@ export const ExerciseSetCard = memo(function ExerciseSetCard({
 
             <div className="flex flex-col gap-2">
             {isCascadingAllowed && (
-                 <button onClick={handleAddDrop} disabled={isCurrentSetCompleted} className="mx-auto text-[10px] uppercase font-bold text-slate-400 border border-dashed border-slate-700 rounded-xl py-1.5 px-6 hover:border-cyan-500 hover:text-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors w-fit">
-                      + Adicionar Redução / Drop
+                 <button onClick={handleAddDrop} disabled={isCurrentSetCompleted} className="mx-auto text-xs font-medium text-slate-400 border border-dashed border-slate-700 rounded-xl py-1.5 px-6 hover:border-cyan-500 hover:text-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors w-fit">
+                      Adicionar redução
                  </button>
             )}
 
@@ -384,14 +384,14 @@ export const ExerciseSetCard = memo(function ExerciseSetCard({
                 o botão mais largo da tela (crítica Impeccable de 05/12/2026, F1).
                 Até então era uma pílula de ~44px no meio do card, e o FINALIZAR
                 TREINO, verde e com brilho logo abaixo, chamava mais atenção. */}
-            <button onClick={handleCompleteSet} disabled={isCurrentSetCompleted} className={`w-full h-[52px] rounded-[20px] font-bold text-base tracking-wide transition-all duration-300 flex items-center justify-center gap-2 ${isCurrentSetCompleted ? 'bg-emerald-500/20 text-emerald-400 cursor-default border border-emerald-500/20' : 'vit-cta text-[#071226] active:scale-[0.98]'}`}>
-                {isCurrentSetCompleted ? <><CheckCircle2 size={24} strokeWidth={2.5} /> SÉRIE CONCLUÍDA</> : <>CONCLUIR SÉRIE {currentSet} <ArrowRight size={22} strokeWidth={2.5} /></>}
+            <button onClick={handleCompleteSet} disabled={isCurrentSetCompleted} className={`w-full h-[52px] rounded-[20px] font-semibold text-base transition-[transform,background-color] duration-300 flex items-center justify-center gap-2 ${isCurrentSetCompleted ? 'bg-emerald-500/20 text-emerald-400 cursor-default border border-emerald-500/20' : 'vit-cta text-[#071226] active:scale-[0.98]'}`}>
+                {isCurrentSetCompleted ? <><CheckCircle2 size={24} strokeWidth={2.5} /> Série concluída</> : <>Concluir série {currentSet} <ArrowRight size={22} strokeWidth={2.5} /></>}
             </button>
 
             </div>
 
             <div>
-                <input type="text" value={observation || ''} onChange={(e) => onUpdateNotes(exerciseId, e.target.value)} aria-label="Observação" placeholder="Adicionar observação..." className="w-full bg-transparent border-b border-slate-700/50 text-xs text-slate-300 py-2 focus:border-cyan-500/50 focus:text-slate-200 outline-none transition-colors placeholder:text-slate-500" />
+                <input type="text" value={observation || ''} onChange={(e) => onUpdateNotes(exerciseId, e.target.value)} aria-label="Observação" placeholder="Adicionar observação" className="w-full bg-transparent border-b border-slate-700/50 text-xs text-slate-300 py-2 focus:border-cyan-500/50 focus:text-slate-200 outline-none transition-colors placeholder:text-slate-500" />
                 <div ref={cardEndRef} className="h-1" />
             </div>
 
