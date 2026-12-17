@@ -31,7 +31,7 @@ export function GroupRoundNotice({ round, currentSet, totalSets }) {
                 data-testid="group-round-notice"
                 className="flex flex-col gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/40"
             >
-                <div className="flex items-center gap-1.5 text-cyan-300 text-[11px] font-bold uppercase tracking-wide">
+                <div className="flex items-center gap-1.5 text-cyan-300 text-xs font-medium">
                     <Link2 size={12} className="shrink-0" />
                     <span>{round.label} — {prepare}</span>
                 </div>
@@ -52,7 +52,7 @@ export function GroupRoundNotice({ round, currentSet, totalSets }) {
                             <span className={`min-w-0 font-medium ${member.isCurrent ? 'text-cyan-200' : 'text-slate-300'}`}>
                                 {member.name}
                                 {member.isCurrent && (
-                                    <span className="ml-2 text-[9px] font-bold uppercase tracking-wider text-cyan-400/80 whitespace-nowrap">
+                                    <span className="ml-2 text-xs font-medium text-cyan-400/80 whitespace-nowrap">
                                         agora
                                     </span>
                                 )}
@@ -61,7 +61,7 @@ export function GroupRoundNotice({ round, currentSet, totalSets }) {
                     ))}
                 </ol>
 
-                <p className="text-[11px] leading-snug text-cyan-200/70">
+                <p className="text-xs leading-snug text-cyan-200/70">
                     Você alterna a cada série; o descanso vem só ao fim da volta.
                 </p>
             </div>
@@ -85,10 +85,10 @@ export function GroupRoundNotice({ round, currentSet, totalSets }) {
                 ? <RotateCcw size={13} className="shrink-0 text-cyan-400" />
                 : <ArrowRight size={13} className="shrink-0 text-cyan-400" />}
             <div className="min-w-0 flex flex-col">
-                <span className="text-[10px] font-medium uppercase tracking-wide text-cyan-300/80 leading-tight">
+                <span className="text-xs font-medium text-cyan-300/80 leading-tight">
                     {round.isLastMember ? 'Depois desta série, volta para' : 'Depois desta série'}
                 </span>
-                <span className="text-[12px] font-bold uppercase tracking-wide text-cyan-200 leading-tight">
+                <span className="text-xs font-semibold text-cyan-200 leading-tight">
                     {round.nextName}
                 </span>
             </div>

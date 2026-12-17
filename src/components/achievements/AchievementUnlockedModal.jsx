@@ -36,8 +36,8 @@ export function AchievementUnlockedModal({ achievements, onClose }) {
 
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({
-                    title: 'Conquista Desbloqueada!',
-                    text: `Desbloqueei a conquista "${achievement.title}" no Vitalità! 🏆`,
+                    title: 'Conquista desbloqueada',
+                    text: `Desbloqueei a conquista "${achievement.title}" no Vitalità.`,
                     files: [file]
                 });
             } else {
@@ -71,10 +71,10 @@ export function AchievementUnlockedModal({ achievements, onClose }) {
                     <div className="flex flex-col w-full gap-3 animate-in slide-in-from-bottom-4 duration-500 delay-150 relative z-[110] mt-6">
                         <Button
                             onClick={handleShare}
-                            className="w-full h-14 bg-white hover:bg-slate-200 text-slate-900 font-bold rounded-2xl text-sm tracking-wide uppercase flex items-center justify-center gap-2"
+                            className="w-full h-14 bg-white hover:bg-slate-200 text-slate-900 font-semibold rounded-2xl text-sm flex items-center justify-center gap-2"
                             disabled={sharing}
                         >
-                            {sharing ? 'Gerando...' : (
+                            {sharing ? 'Gerando' : (
                                 <>
                                     <Share2 size={20} />
                                     Compartilhar
@@ -84,9 +84,9 @@ export function AchievementUnlockedModal({ achievements, onClose }) {
 
                         <button
                             onClick={onClose}
-                            className="w-full h-12 border border-slate-700 bg-slate-800/50 text-slate-300 font-bold uppercase tracking-wider text-xs hover:bg-slate-700 hover:text-white transition-all rounded-xl mt-2"
+                            className="w-full h-12 border border-slate-700 bg-slate-800/50 text-slate-300 font-medium text-sm hover:bg-slate-700 hover:text-white transition-colors rounded-xl mt-2"
                         >
-                            Continuar e Ver Resumo
+                            Continuar e ver resumo
                         </button>
                     </div>
 
