@@ -18,13 +18,13 @@ function isSameDay(a, b) {
 
 function weekMessage(completed, goal, daysLeft) {
     const remaining = Math.max(0, goal - completed);
-    if (remaining === 0) return { text: 'Meta batida. Bom trabalho.', risk: false };
+    if (remaining === 0) return { text: 'Meta batida, bom trabalho', risk: false };
     const treinos = remaining === 1 ? 'Falta 1 treino' : `Faltam ${remaining} treinos`;
     if (remaining > daysLeft) {
         const dias = daysLeft === 0 ? 'não restam dias nesta semana' : daysLeft === 1 ? 'resta 1 dia' : `restam ${daysLeft} dias`;
-        return { text: `${treinos} e ${dias}.`, risk: true };
+        return { text: `${treinos} e ${dias}`, risk: true };
     }
-    return { text: `${treinos} até domingo.`, risk: false };
+    return { text: `${treinos} até domingo`, risk: false };
 }
 
 export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, completedThisWeek, weekDays = [], onOpen, today = new Date() }) {
@@ -42,14 +42,14 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
         <button
             type="button"
             onClick={onOpen}
-            className="w-full text-left vit-raised-hero rounded-[20px] p-[18px] active:scale-[0.99] transition-transform"
+            className="w-full text-left vit-raised-hero rounded-[20px] p-5 active:scale-[0.99] transition-transform"
             aria-label="Resumo da semana. Abrir histórico"
         >
             <div className="flex items-center gap-4">
                 <WeekGoalDial completed={Math.min(completed, goal)} goal={goal} />
                 <div className="min-w-0">
-                    <h2 className="font-heading text-[17px] font-bold text-white">Meta da semana</h2>
-                    <p className={`mt-1 text-[13px] leading-snug ${message.risk ? 'text-amber-300' : 'text-slate-400'}`}>
+                    <h2 className="font-heading text-lg font-semibold text-white">Meta da semana</h2>
+                    <p className={`mt-1 text-sm leading-snug text-balance ${message.risk ? 'text-amber-300' : 'text-slate-400'}`}>
                         {message.text}
                     </p>
                 </div>
@@ -59,16 +59,16 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
                 {weekDays.slice(0, 7).map((day, i) => {
                     const isToday = i === todayIndex;
                     return (
-                        <div key={i} className="flex flex-col items-center gap-1.5">
-                            <span className="text-[10px] font-semibold text-slate-500">{DAY_LABELS[i]}</span>
+                        <div key={i} className="flex flex-col items-center gap-2">
+                            <span className="text-xs font-semibold text-slate-400">{DAY_LABELS[i]}</span>
                             <span
                                 data-testid="week-day"
                                 data-trained={day.trained ? 'true' : 'false'}
-                                className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${day.trained
+                                className={`flex h-6 w-6 items-center justify-center rounded-full ${day.trained
                                     ? 'vit-done-dot'
                                     : isToday ? 'vit-well border-2 !border-cyan-400' : 'vit-well'}`}
                             >
-                                {day.trained && <Check size={12} strokeWidth={3.5} className="text-[#071226]" />}
+                                {day.trained && <Check size={14} strokeWidth={3.5} className="text-[#071226]" />}
                             </span>
                         </div>
                     );
@@ -77,8 +77,8 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
 
             <div className="my-4 h-px bg-black/35 shadow-[0_1px_0_rgba(255,255,255,0.05)]" />
 
-            <p className={`font-heading text-base font-bold ${tier.text}`}>Classificação: {tier.name}</p>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className={`font-heading text-base font-semibold ${tier.text}`}>Classificação: {tier.name}</p>
+            <p className="mt-0.5 text-xs text-slate-400 text-balance">
                 {next
                     ? `Bata a meta ${next.min} semanas seguidas para chegar ${next.name === 'Prata' ? 'à' : 'ao'} ${next.name}`
                     : 'Nível máximo. Mantenha a sequência.'}
@@ -90,11 +90,11 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
                         key={i}
                         data-testid="ruler-week"
                         data-filled={i < streak ? 'true' : 'false'}
-                        className={`flex-1 rounded-[2px] ${i % 4 === 0 ? 'h-3.5' : 'h-2.5'} ${i < streak ? `${tier.bar} shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]` : 'vit-well'}`}
+                        className={`flex-1 rounded-[2px] ${i % 4 === 0 ? 'h-4' : 'h-3'} ${i < streak ? `${tier.bar} shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]` : 'vit-well'}`}
                     />
                 ))}
             </div>
-            <div className="mt-1.5 flex justify-between text-[10px] font-semibold text-slate-500" aria-hidden="true">
+            <div className="mt-2 flex justify-between text-xs font-semibold text-slate-400" aria-hidden="true">
                 {STREAK_TIERS.map((t) => (
                     <span key={t.name} className={t.name === tier.name ? tier.text : ''}>
                         {t.min ? `${t.name} · ${t.min}` : t.name}
@@ -102,7 +102,7 @@ export function WeeklySummaryCard({ currentStreak, bestStreak, weeklyGoal, compl
                 ))}
             </div>
 
-            <p className="mt-3 text-xs text-slate-400">
+            <p className="mt-3 text-xs text-slate-400 tabular-nums">
                 Sequência atual: {streak} {streak === 1 ? 'semana' : 'semanas'} · melhor: {bestStreak || 0}
             </p>
         </button>

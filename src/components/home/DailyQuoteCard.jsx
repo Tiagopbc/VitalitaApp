@@ -21,16 +21,16 @@ export function DailyQuoteCard({ quote, userName, sharing, onShare, shareRef }) 
         <>
             <section className="mt-6 px-1" aria-label="Pensamento do dia">
                 <p className="mb-2 text-xs font-semibold text-slate-400">Pensamento do dia</p>
-                <p className="font-heading text-[17px] font-semibold leading-snug text-white">
+                <p className="font-heading text-lg font-semibold leading-snug text-white">
                     “{text}”
                 </p>
                 <div className="mt-1 flex items-center justify-between">
-                    <span className="text-[13px] text-slate-400">{author}</span>
+                    <span className="text-sm text-slate-400">{author}</span>
                     <button
                         type="button"
                         onClick={onShare}
                         disabled={sharing}
-                        className="-mr-2 px-2 py-3 text-xs font-semibold text-cyan-400 disabled:opacity-50"
+                        className="-mr-2 inline-flex min-h-11 items-center px-2 text-xs font-semibold text-slate-300 transition-colors hover:text-white disabled:opacity-50"
                     >
                         {sharing ? 'Gerando imagem…' : 'Compartilhar'}
                     </button>
