@@ -121,7 +121,7 @@ describe('HomeDashboard', () => {
             expect(screen.getByText('Nenhum treino criado')).toBeInTheDocument();
         });
 
-        fireEvent.click(screen.getByText('Criar Treino'));
+        fireEvent.click(screen.getByText('Criar treino'));
         expect(onNavigateToCreateWorkout).toHaveBeenCalled();
     });
 

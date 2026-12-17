@@ -38,7 +38,7 @@ export function WeekGoalDial({ completed, goal }) {
                 {segments === 1 ? (
                     <circle
                         cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE}
-                        className={completed >= 1 ? 'stroke-cyan-400' : 'stroke-slate-700'}
+                        className={completed >= 1 ? 'stroke-cyan-400' : 'stroke-slate-600'}
                     />
                 ) : Array.from({ length: segments }, (_, i) => (
                     <path
@@ -49,13 +49,13 @@ export function WeekGoalDial({ completed, goal }) {
                         fill="none"
                         strokeWidth={STROKE}
                         strokeLinecap="round"
-                        className={i < completed ? 'stroke-cyan-400' : 'stroke-slate-700'}
+                        className={i < completed ? 'stroke-cyan-400' : 'stroke-slate-600'}
                     />
                 ))}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                <span className="font-heading text-[26px] font-bold text-white">{completed}</span>
-                <span className="mt-1 text-[10px] text-slate-400">de {goal}</span>
+                <span className="font-heading text-3xl font-semibold tabular-nums text-white">{completed}</span>
+                <span className="mt-1 text-xs tabular-nums text-slate-400">de {goal}</span>
             </div>
         </div>
     );

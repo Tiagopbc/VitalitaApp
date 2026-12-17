@@ -35,7 +35,7 @@ describe('WeeklySummaryCard', () => {
         expect(segments).toHaveLength(5);
         expect(segments.filter((s) => s.dataset.done === 'true')).toHaveLength(4);
         expect(screen.getByText('de 5')).toBeInTheDocument();
-        expect(screen.getByText('Falta 1 treino até domingo.')).toBeInTheDocument();
+        expect(screen.getByText('Falta 1 treino até domingo')).toBeInTheDocument();
     });
 
     it('marca os dias treinados', () => {
@@ -46,18 +46,18 @@ describe('WeeklySummaryCard', () => {
 
     it('avisa quando faltam mais treinos que dias', () => {
         renderCard({ completedThisWeek: 1, weekDays: week([0]) });
-        expect(screen.getByText('Faltam 4 treinos e restam 2 dias.')).toBeInTheDocument();
+        expect(screen.getByText('Faltam 4 treinos e restam 2 dias')).toBeInTheDocument();
     });
 
     it('não conta hoje como chance se já treinou hoje', () => {
         // Sábado: 3 de 5 com sábado incluído; só o domingo ainda conta.
         renderCard({ completedThisWeek: 3, weekDays: week([0, 1, 5]) });
-        expect(screen.getByText('Faltam 2 treinos e resta 1 dia.')).toBeInTheDocument();
+        expect(screen.getByText('Faltam 2 treinos e resta 1 dia')).toBeInTheDocument();
     });
 
     it('comemora a meta batida', () => {
         renderCard({ completedThisWeek: 5 });
-        expect(screen.getByText('Meta batida. Bom trabalho.')).toBeInTheDocument();
+        expect(screen.getByText('Meta batida, bom trabalho')).toBeInTheDocument();
     });
 
     it('mostra a classificação e o próximo nível na régua', () => {

@@ -49,20 +49,20 @@ export function HomeDashboard({
 
     return (
         <div className="pb-4 lg:pb-8 max-w-xl mx-auto w-full">
-            <div className="w-full px-4 lg:px-8 flex flex-col">
+            <div className="w-full px-1 lg:px-0 flex flex-col">
 
-                <div className="flex items-center gap-2.5 pt-1 pb-4 lg:pt-6">
-                    <BrandMark size={34} className="text-slate-100 shrink-0" />
+                <div className="flex items-center gap-3 pt-1 pb-4 lg:pt-6">
+                    <BrandMark size={32} className="text-slate-100 shrink-0" />
                     <div className="min-w-0">
-                        <h1 className="truncate font-heading text-xl font-bold text-white">
+                        <h1 className="truncate font-heading text-xl font-semibold text-white">
                             {greeting}, {firstName}
                         </h1>
-                        <p className="text-[13px] text-slate-400">{formatToday(now)}</p>
+                        <p className="text-sm text-slate-400">{formatToday(now)}</p>
                     </div>
                 </div>
 
                 {loadingStats ? (
-                    <div className="w-full h-[330px] bg-slate-900/50 rounded-[20px] animate-pulse border border-slate-800" />
+                    <div className="w-full h-88 bg-slate-900/50 rounded-[20px] motion-safe:animate-pulse border border-slate-800" />
                 ) : (
                     <WeeklySummaryCard
                         currentStreak={stats.currentStreak}
