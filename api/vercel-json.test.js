@@ -55,19 +55,60 @@ describe('vercel.json: login com Google no próprio domínio (#149)', () => {
     });
 });
 
-describe('vercel.json: CSP mínima', () => {
-    // Só diretivas que não tocam em carregamento de script, estilo ou conexão:
-    // uma CSP completa precisa ser medida antes contra Firebase, App Check,
-    // Sentry e o login com Google. /__/auth/* fica de fora porque o SDK
-    // emoldura o iframe do handler no próprio app.
-    it('bloqueia moldura, <base> e <object> no app', () => {
-        const [csp] = valoresDoCabecalho('/history', 'Content-Security-Policy');
-        expect(csp).toContain("frame-ancestors 'none'");
-        expect(csp).toContain("base-uri 'self'");
-        expect(csp).toContain("object-src 'none'");
-        expect(csp).not.toMatch(/script-src|default-src|connect-src/);
+describe('vercel.json: CSP', () => {
+    const [csp] = valoresDoCabecalho('/history', 'Content-Security-Policy');
+    const diretivas = Object.fromEntries(
+        csp.split(';').map((d) => d.trim().split(/\s+/)).map(([nome, ...fontes]) => [nome, fontes])
+    );
+
+    it('bloqueia moldura, <base>, <object> e tudo que não foi liberado', () => {
+        expect(diretivas['frame-ancestors']).toEqual(["'none'"]);
+        expect(diretivas['object-src']).toEqual(["'none'"]);
+        expect(diretivas['base-uri']).toEqual(["'self'"]);
+        expect(diretivas['form-action']).toEqual(["'self'"]);
+        expect(diretivas['default-src']).toEqual(["'self'"]);
     });
 
+    // Script inline ou eval liberado anula a proteção contra XSS.
+    it('não libera script inline, eval nem origem genérica', () => {
+        for (const fonte of ["'unsafe-inline'", "'unsafe-eval'", 'data:', 'blob:', 'https:', '*']) {
+            expect(diretivas['script-src'], fonte).not.toContain(fonte);
+        }
+        for (const fonte of ['https:', '*', 'https://*.googleapis.com']) {
+            expect(diretivas['connect-src'], fonte).not.toContain(fonte);
+        }
+    });
+
+    // Cada origem foi vista carregando no app; tirar uma quebra o recurso ao
+    // lado só em produção, porque o Vite não aplica o vercel.json.
+    it.each([
+        ['login com Google (gapi)', 'script-src', 'https://apis.google.com'],
+        ['login com Google (iframe no próprio domínio)', 'frame-src', "'self'"],
+        ['login com Google (authDomain de preview e de volta atrás)', 'frame-src', 'https://app-treino-17bbf.firebaseapp.com'],
+        ['login (API)', 'connect-src', 'https://identitytoolkit.googleapis.com'],
+        ['renovação da sessão', 'connect-src', 'https://securetoken.googleapis.com'],
+        ['Firestore', 'connect-src', 'https://firestore.googleapis.com'],
+        ['App Check (reCAPTCHA)', 'script-src', 'https://www.google.com/recaptcha/'],
+        ['App Check (reCAPTCHA)', 'script-src', 'https://www.gstatic.com/recaptcha/'],
+        ['App Check (reCAPTCHA)', 'frame-src', 'https://www.google.com/recaptcha/'],
+        ['App Check (reCAPTCHA)', 'connect-src', 'https://www.google.com/recaptcha/'],
+        ['App Check (troca do token)', 'connect-src', 'https://content-firebaseappcheck.googleapis.com'],
+        ['compartilhar conquista (fetch do PNG gerado)', 'connect-src', 'data:'],
+        ['confete do fim do treino (worker)', 'worker-src', 'blob:']
+    ])('libera %s em %s: %s', (_recurso, diretiva, fonte) => {
+        expect(diretivas[diretiva]).toContain(fonte);
+    });
+
+    it('o index.html não tem script inline, que a CSP bloquearia', () => {
+        const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+        const scripts = html.match(/<script\b[^>]*>/g);
+        expect(scripts.length).toBeGreaterThan(0);
+        for (const tag of scripts) expect(tag).toMatch(/\ssrc=/);
+        expect(html).not.toMatch(/<[a-z][^>]*\son[a-z]+\s*=/i);
+    });
+
+    // O SDK emoldura o iframe do handler no próprio app, e a página é do
+    // Firebase, com scripts dela.
     it('não aplica a CSP em /__/auth/*', () => {
         expect(valoresDoCabecalho('/__/auth/iframe', 'Content-Security-Policy')).toEqual([]);
     });
