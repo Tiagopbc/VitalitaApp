@@ -121,6 +121,7 @@ export function WorkoutExecutionPage({ user }) {
         setShowFinishModal,
         isFinishingSession,
         newAchievements,
+        evolution,
         showAchievementModal,
         setShowAchievementModal,
         handleFinishWorkout
@@ -212,6 +213,7 @@ export function WorkoutExecutionPage({ user }) {
                 }}
                 showFinishModal={showFinishModal}
                 sessionData={sessionData}
+                evolution={evolution}
                 userName={user?.displayName || 'Atleta'}
                 sharing={sharing}
                 onShare={handleShare}
