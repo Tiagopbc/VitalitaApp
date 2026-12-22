@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react';
-import { getFirestoreDeps } from '../../firebaseDb';
 import { activeSessionService } from '../../services/sessions/activeSessionService';
+import { saveFinishedSession } from '../../services/sessions/finishedSessionService';
 import {
     removeSessionBackup,
     SESSION_SYNC_STATES
 } from '../../services/sessions/sessionRecoveryService';
 import { generateId } from '../../utils/ids';
+import { notify } from '../../utils/notifyStore';
+import { settleWrite } from '../../utils/settleWrite';
 import { workoutService } from '../../services/workoutService';
 
 export function useSessionFinish({
@@ -25,11 +27,10 @@ export function useSessionFinish({
         setSaving(true);
         setSyncState(SESSION_SYNC_STATES.finishing);
         try {
-            const { db, collection, addDoc, serverTimestamp } = await getFirestoreDeps();
             const minutes = Math.floor(finalElapsed / 60);
             const now = new Date();
 
-            await addDoc(collection(db, 'workout_sessions'), {
+            const buildPayload = serverTimestamp => ({
                 duration: `${minutes}min`,
                 elapsedSeconds: finalElapsed,
                 templateId: workoutId,
@@ -55,15 +56,29 @@ export function useSessionFinish({
                 }))
             });
 
-            removeSessionBackup(backupKey);
-            if (profileId) {
-                await activeSessionService.remove(profileId);
+            const { sessionId, status } = await saveFinishedSession({
+                backupKey,
+                exercises,
+                elapsedSeconds: finalElapsed,
+                buildPayload
+            });
+
+            // A sessão já está salva (ou na fila): falha na limpeza não pode
+            // virar "Erro ao salvar treino", que levaria a salvar de novo.
+            const cleanup = Promise.all([
+                profileId ? activeSessionService.remove(profileId) : null,
+                workoutService.markTemplatePerformed(workoutId)
+            ]).catch(err => console.error('Falha ao limpar a sessão ativa', err));
+
+            if (status === 'queued') {
+                notify.info('Treino salvo no aparelho. Ele sobe quando a internet voltar.');
+            } else {
+                await settleWrite(cleanup);
             }
 
-            await workoutService.markTemplatePerformed(workoutId);
-
             setSyncState(SESSION_SYNC_STATES.finished);
-            return true;
+            // O id (e não `true`) deixa quem chama reconhecer esta sessão no histórico.
+            return sessionId;
         } catch (err) {
             console.error(err);
             setError('Erro ao salvar treino.');
@@ -80,7 +95,7 @@ export function useSessionFinish({
         try {
             removeSessionBackup(backupKey);
             if (profileId) {
-                await activeSessionService.remove(profileId);
+                await settleWrite(activeSessionService.remove(profileId));
             }
 
             await new Promise(resolve => setTimeout(resolve, 600));
