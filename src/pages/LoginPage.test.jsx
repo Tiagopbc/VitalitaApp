@@ -147,6 +147,11 @@ describe('LoginPage', () => {
             fireEvent.click(screen.getByRole('checkbox'));
             expect(botao('Criar conta')).not.toBeDisabled();
 
+            // O app monta no meio do `register`: o sinal precisa existir antes.
+            let sinalDuranteCadastro;
+            authService.register.mockImplementation(async () => {
+                sinalDuranteCadastro = localStorage.getItem('welcomePending');
+            });
             fireEvent.click(botao('Criar conta'));
             await waitFor(() => expect(authService.register).toHaveBeenCalledWith(
                 'ana@exemplo.com',
@@ -154,7 +159,8 @@ describe('LoginPage', () => {
                 'Ana Souza',
                 { gender: 'feminino', birthDate: { day: 15, month: 6, year: 1990 }, heightCm: 165, weightKg: 60 }
             ));
-            await waitFor(() => expect(localStorage.getItem('welcomePending')).toBe('1'));
+            expect(sinalDuranteCadastro).toBe('1');
+            expect(localStorage.getItem('welcomePending')).toBe('1');
             expect(localStorage.getItem('welcomeFirstName')).toBe('Ana');
         });
 

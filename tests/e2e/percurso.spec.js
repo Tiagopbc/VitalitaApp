@@ -56,14 +56,15 @@ test('do cadastro ao histórico: a pessoa cria, treina, confere e volta', async 
     });
 
     await test.step('recarregar no meio do treino não perde as séries', async () => {
-        // Com backup local e cópia na nuvem, o app pergunta qual versão seguir.
-        await page.addLocatorHandler(
-            page.getByRole('button', { name: 'Continuar recomendado' }),
-            (botao) => botao.click()
-        );
+        await expect.poll(async () => {
+            const [ativo] = await treinosAtivosDe(uid);
+            return ativo?.exercises[0].sets.filter((serie) => serie.completed).length;
+        }).toBe(2);
         await page.reload();
         await expect(page).toHaveURL(/\/execute\//);
         await expect(supino.getByTestId('set-summary')).toHaveText('2 de 2 séries feitas');
+        // O aparelho e a nuvem têm as mesmas séries: não há versão a escolher.
+        await expect(page.getByRole('button', { name: 'Continuar recomendado' })).toHaveCount(0);
     });
 
     await test.step('terminar no Modo Foco', async () => {

@@ -165,9 +165,13 @@ export function chooseSessionRecoverySource({ cloudData, localBackupData }) {
             : localElapsed > cloudElapsed;
         const source = localWinsByTime ? 'local' : 'cloud';
         const selectedCandidate = source === 'local' ? localCandidate : cloudCandidate;
+        // Só há o que escolher quando as séries diferem. O aparelho e a nuvem
+        // guardam o mesmo treino o tempo todo, então recarregar a página com as
+        // duas cópias iguais segue direto pela mais recente.
+        const sameContent = fingerprintExercises(cloudData.exercises) === fingerprintExercises(localBackupData.exercises);
         return {
             source,
-            conflict: true,
+            conflict: !sameContent,
             elapsedSeconds: selectedCandidate.elapsedSeconds,
             exercises: selectedCandidate.exercises,
             candidates: {
