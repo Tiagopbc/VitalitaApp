@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:rules": "firebase emulators:exec --only firestore --project demo-vitalita \"vitest run --config vitest.rules.config.js\"",
+    "test:e2e": "playwright test",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.63.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.1",
     "@vitejs/plugin-react": "^6.3.0",
