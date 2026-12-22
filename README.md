@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/pwa-192x192.png" width="96" alt="Ícone do Vitalità">
+</p>
+
 # Vitalità
 
 > Diário inteligente de treinos com acompanhamento de evolução, experiência offline e suporte aos fluxos de aluno e personal trainer.
@@ -12,11 +16,23 @@
 
 **Arquitetura:** [docs/architecture.md](docs/architecture.md)
 
+## Telas
+
+| Home | Modo Foco | Descanso | Evolução |
+| --- | --- | --- | --- |
+| <img src="docs/assets/screenshots/home.webp" width="200" alt="Home com a meta da semana, a classificação e o treino sugerido"> | <img src="docs/assets/screenshots/modo-foco.webp" width="200" alt="Modo Foco na terceira série do supino, com sugestão de carga"> | <img src="docs/assets/screenshots/descanso.webp" width="200" alt="Timer de descanso em contagem"> | <img src="docs/assets/screenshots/evolucao.webp" width="200" alt="Gráfico de evolução de carga do supino em três meses"> |
+
+| Fichas | Conquistas | Tema claro | Login |
+| --- | --- | --- | --- |
+| <img src="docs/assets/screenshots/fichas.webp" width="200" alt="Lista de fichas de treino"> | <img src="docs/assets/screenshots/conquistas.webp" width="200" alt="Conquistas desbloqueadas e recordes"> | <img src="docs/assets/screenshots/home-claro.webp" width="200" alt="Home no tema claro"> | <img src="docs/assets/screenshots/login.webp" width="200" alt="Tela de login com a marca do Vitalità"> |
+
+As telas usam uma conta fictícia. Como foram geradas: [docs/assets/screenshots](docs/assets/screenshots/README.md).
+
 ## Sobre o projeto
 
-O Vitalità nasceu como um projeto de estudo e evoluiu para uma aplicação web completa de acompanhamento de treinos. O objetivo atual é demonstrar práticas de engenharia aplicadas a um produto real: arquitetura modular, segurança no Firestore, resiliência de sessão, desempenho, privacidade, observabilidade e entrega contínua.
+O Vitalità nasceu como um projeto de estudo e virou o diário de treino que o próprio autor usa na academia, no iPhone, entre uma série e outra. Ele também serve para demonstrar práticas de engenharia aplicadas a um produto real: arquitetura modular, segurança no Firestore, resiliência de sessão, desempenho, privacidade, observabilidade e entrega contínua.
 
-O projeto opera sem custo recorrente obrigatório de backend. A aplicação utiliza o plano Spark do Firebase e mantém integrações opcionais, como Sentry e App Check, configuradas de forma conservadora.
+O projeto opera sem custo recorrente obrigatório de backend. A aplicação utiliza o plano Spark do Firebase e mantém integrações opcionais, como Sentry e App Check, configuradas de forma conservadora. A única funcionalidade paga é a importação de ficha por PDF, que é opcional e fica atrás de uma flag.
 
 ## Estado atual
 
@@ -25,7 +41,7 @@ O projeto opera sem custo recorrente obrigatório de backend. A aplicação util
 | Aplicação web/PWA | Publicada na Vercel |
 | Autenticação | Firebase Auth com e-mail e Google |
 | Banco de dados | Cloud Firestore com regras e índices versionados |
-| CI | Lint, testes, regras do Firestore, build e cobertura |
+| CI | Lint, código morto (knip), testes, regras do Firestore, build e cobertura |
 | Observabilidade | Sentry somente em ambientes Preview |
 | App Check | Registrado com reCAPTCHA Enterprise, em monitoramento |
 | Enforcement | Desativado por decisão consciente |
@@ -35,19 +51,17 @@ O projeto opera sem custo recorrente obrigatório de backend. A aplicação util
 
 - Criação, edição, ordenação, arquivamento e execução de fichas de treino.
 - Registro de séries, carga, repetições, métodos de execução e observações.
-- Timer de descanso, modo foco e salvamento contínuo durante o treino.
+- Modo Foco, com um exercício por vez numa tela só, timer de descanso e salvamento contínuo durante o treino.
+- Aviso do fim do descanso por Web Push, mesmo com o iPhone bloqueado.
+- Sugestão de carga a partir das últimas sessões.
+- Importação de ficha a partir de um PDF (opcional).
 - Recuperação de sessão ativa após fechamento ou recarregamento do app.
 - Histórico paginado, evolução de carga e filtros por rotina ou exercício.
 - Metas semanais, streaks, níveis, conquistas e recordes pessoais.
 - Dashboard de personal trainer com vínculos e prescrição para alunos.
+- Tema escuro, claro ou automático.
 - Layout responsivo para desktop, mobile e instalação como PWA.
 - Exportação dos dados do usuário em JSON.
-
-## Capturas de tela
-
-| Login | Criação de conta | Perfil inicial |
-| --- | --- | --- |
-| ![Login do Vitalità](docs/assets/screenshots/vitalita-login.png) | ![Criação de conta](docs/assets/screenshots/vitalita-signup-account.png) | ![Perfil inicial](docs/assets/screenshots/vitalita-signup-profile.png) |
 
 ## Destaques de engenharia
 
@@ -58,6 +72,10 @@ A sessão ativa é mantida localmente e sincronizada com o Firestore. O fluxo di
 ### Segurança orientada à regra de negócio
 
 As regras do Firestore validam propriedade, vínculo entre aluno e personal, campos permitidos e operações sensíveis. Os cenários de acesso são executados no Firebase Emulator Suite durante a CI.
+
+### Push de descanso sem FCM
+
+O iOS congela o timer quando a tela bloqueia. Por isso o aviso do fim do descanso é um Web Push com VAPID própria, agendado no QStash por funções serverless na Vercel. O motivo dessa escolha está no [ADR-0002](docs/adr/0002-web-push-vapid-qstash-sem-fcm.md).
 
 ### Performance e previsibilidade de custo
 
@@ -80,6 +98,8 @@ flowchart LR
     UI --> LOCAL[Storage local e recuperação de sessão]
     UI -. Preview .-> SENTRY[Sentry]
     UI -. Atestado .-> CHECK[Firebase App Check]
+    UI --> API[Funções serverless na Vercel]
+    API --> QSTASH[QStash e Web Push]
     CI[GitHub Actions] --> TESTS[Vitest + Firestore Emulator]
     TESTS --> BUILD[Build de produção]
     BUILD --> VERCEL[Vercel]
@@ -94,6 +114,7 @@ O frontend é organizado por páginas, componentes, hooks e serviços de domíni
 | Interface | React 19, React Router, Tailwind CSS 4, Framer Motion |
 | Visualização | Gráfico de evolução em SVG próprio, sem biblioteca |
 | Backend gerenciado | Firebase Authentication e Cloud Firestore |
+| Funções serverless | Vercel, para o push de descanso e a importação por PDF |
 | Segurança | Firestore Rules, Emulator Suite, App Check |
 | Observabilidade | Sentry em Preview e Vercel Speed Insights |
 | Testes | Vitest, Testing Library e Firebase Rules Unit Testing |
@@ -103,8 +124,7 @@ O frontend é organizado por páginas, componentes, hooks e serviços de domíni
 
 ### Pré-requisitos
 
-- Node.js 24 recomendado; Node.js 22 também é suportado.
-- npm compatível com o lockfile do projeto.
+- Node.js 24 com o npm 11 que vem junto (o `.nvmrc` já aponta para ele).
 - Java 21 para executar os testes das regras do Firestore.
 
 ### Instalação
@@ -117,7 +137,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Preencha em `.env.local` as variáveis públicas do aplicativo Firebase. O arquivo `.env.example` também documenta as configurações opcionais de App Check, estatísticas server-side e Sentry.
+Preencha em `.env.local` as variáveis públicas do aplicativo Firebase. O arquivo `.env.example` também documenta as configurações opcionais de App Check, Sentry e importação por PDF, além das variáveis de servidor.
 
 > Variáveis com prefixo `VITE_` são incorporadas ao bundle do navegador. Elas não devem conter segredos privados.
 
@@ -125,17 +145,13 @@ Preencha em `.env.local` as variáveis públicas do aplicativo Firebase. O arqui
 
 ```bash
 npm run lint
-npm test
+npm run knip
+npm test -- --run
 npm run test:rules
 npm run build
 ```
 
-Comandos adicionais:
-
-```bash
-npm run test:coverage
-npm run test:ui
-```
+Cobertura de testes: `npm run test:coverage`.
 
 ## Documentação
 
@@ -149,6 +165,7 @@ npm run test:ui
 | [Observabilidade](docs/observability.md) | Sanitização e política Preview-only |
 | [App Check](docs/app-check.md) | Configuração monitorada e decisão de enforcement |
 | [Testes](docs/testing.md) | Estratégia e comandos de validação |
+| [ADRs](docs/adr/README.md) | Decisões de arquitetura e os trade-offs de cada uma |
 
 ## Decisões e limitações atuais
 
@@ -160,12 +177,9 @@ npm run test:ui
 
 ## Próximas evoluções
 
-1. Criar testes E2E autenticados com dados previsíveis no Firebase Emulator.
-2. Revisar mensalmente o volume do reCAPTCHA Enterprise para manter o App Check dentro da cota gratuita.
-3. Publicar source maps privados do Sentry nos builds de Preview.
-4. Implementar exclusão completa da conta e política técnica de retenção.
-5. Executar auditoria de acessibilidade e navegação por teclado.
-6. Atualizar o case de portfólio com capturas autenticadas e métricas finais.
+1. Implementar exclusão completa da conta e política técnica de retenção.
+2. Publicar source maps privados do Sentry nos builds de Preview.
+3. Executar auditoria de navegação por teclado.
 
 ## Licença e uso
 
