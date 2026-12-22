@@ -2,9 +2,10 @@
  * finishedSessionService.js
  * Grava o treino finalizado sem depender de rede e sem perder nem duplicar.
  *
- * O backup local só some quando o servidor confirma. Até lá ele carrega o id da
- * sessão gravada (`finishedSessionId`): ao reabrir a ficha, `readPendingBackup`
- * usa esse id para saber se o treino já está salvo ou se precisa ser recuperado.
+ * Ao finalizar, o backup do treino muda de chave e ganha o id da sessão gravada;
+ * só some quando o servidor confirma. A chave é outra porque um treino novo da
+ * mesma ficha já grava por cima da normal. Ao reabrir a ficha, `readPendingBackup`
+ * usa o id para saber se o treino está salvo ou precisa ser recuperado.
  */
 import { getFirestoreDeps } from '../../firebaseDb';
 import { notify } from '../../utils/notifyStore';
@@ -14,11 +15,23 @@ import { readSessionBackup, removeSessionBackup, writeSessionBackup } from './se
 
 const SESSIONS_COLLECTION = 'workout_sessions';
 
-// Se outro treino da mesma ficha já começou, o backup é dele: não mexer.
-function removeBackupOf(backupKey, sessionId) {
-    if (readSessionBackup(backupKey)?.finishedSessionId === sessionId) {
-        removeSessionBackup(backupKey);
+function finishedKey(backupKey) {
+    return backupKey && `${backupKey}_finalizado`;
+}
+
+// O id confere porque outro treino da ficha pode ter sido finalizado depois.
+function removeFinishedBackup(backupKey, sessionId) {
+    if (readSessionBackup(finishedKey(backupKey))?.finishedSessionId === sessionId) {
+        removeSessionBackup(finishedKey(backupKey));
     }
+}
+
+// Sessão que não foi salva volta a ser um treino em andamento.
+function restoreFinishedBackup(backupKey) {
+    const { exercises, elapsedSeconds } = readSessionBackup(finishedKey(backupKey));
+    writeSessionBackup(backupKey, { exercises, elapsedSeconds });
+    removeSessionBackup(finishedKey(backupKey));
+    return readSessionBackup(backupKey);
 }
 
 /**
@@ -29,16 +42,24 @@ export async function saveFinishedSession({ backupKey, exercises, elapsedSeconds
     const sessionRef = doc(collection(db, SESSIONS_COLLECTION));
     const sessionId = sessionRef.id;
 
-    writeSessionBackup(backupKey, { exercises, elapsedSeconds, finishedSessionId: sessionId });
-
     const write = setDoc(sessionRef, buildPayload(serverTimestamp));
-    const status = await settleWrite(write);
+    writeSessionBackup(finishedKey(backupKey), { exercises, elapsedSeconds, finishedSessionId: sessionId });
+
+    // Recusa antes do teto rejeita aqui, com o backup normal ainda no lugar.
+    let status;
+    try {
+        status = await settleWrite(write);
+    } catch (err) {
+        removeFinishedBackup(backupKey, sessionId);
+        throw err;
+    }
+    removeSessionBackup(backupKey);
 
     if (status === 'confirmed') {
-        removeBackupOf(backupKey, sessionId);
+        removeFinishedBackup(backupKey, sessionId);
     } else {
         write.then(
-            () => removeBackupOf(backupKey, sessionId),
+            () => removeFinishedBackup(backupKey, sessionId),
             err => {
                 console.error('Treino da fila recusado pelo servidor', err);
                 captureTechnicalError(err, { operation: 'session_sync_failed', source: 'finished_workout' });
@@ -50,30 +71,38 @@ export async function saveFinishedSession({ backupKey, exercises, elapsedSeconds
     return { sessionId, status };
 }
 
-async function sessionExists({ db, doc, getDoc, getDocFromCache }, sessionId) {
+async function findSession({ db, doc, getDoc, getDocFromCache }, sessionId) {
     const sessionRef = doc(db, SESSIONS_COLLECTION, sessionId);
     // Cache primeiro: a escrita ainda na fila só existe lá, e o servidor
     // responderia `permission-denied` (as rules leem o dono do documento).
     for (const read of [getDocFromCache, getDoc]) {
         try {
-            if ((await read(sessionRef)).exists()) return true;
+            const snap = await read(sessionRef);
+            if (snap.exists()) return snap;
         } catch {
             // Fora do cache, sem rede ou inexistente: tenta a próxima leitura.
         }
     }
-    return false;
+    return null;
 }
 
 /**
  * Backup local que ainda representa um treino em andamento, ou null.
  */
 export async function readPendingBackup(deps, backupKey) {
-    const backup = readSessionBackup(backupKey);
-    if (!backup?.finishedSessionId) return backup;
+    const finished = readSessionBackup(finishedKey(backupKey));
+    const sessionId = finished?.finishedSessionId;
+    const snap = sessionId ? await findSession(deps, sessionId) : null;
 
-    if (await sessionExists(deps, backup.finishedSessionId)) {
-        removeBackupOf(backupKey, backup.finishedSessionId);
+    // Na fila (`hasPendingWrites`) o servidor ainda pode recusar: o backup fica.
+    if (snap && !snap.metadata.hasPendingWrites) removeFinishedBackup(backupKey, sessionId);
+
+    // Fechar o app no meio da finalização deixa os dois backups do mesmo treino.
+    const current = readSessionBackup(backupKey);
+    if (snap && current && current.timestamp <= finished.timestamp) {
+        removeSessionBackup(backupKey);
         return null;
     }
-    return backup;
+    if (current) return current;
+    return sessionId && !snap ? restoreFinishedBackup(backupKey) : null;
 }
