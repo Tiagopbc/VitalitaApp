@@ -26,9 +26,9 @@ export function useFinishWorkoutFlow({ user, finishSession, setIsFinished }) {
         });
 
         setIsFinished(true); // Parar sincronização imediatamente
-        const success = await finishSession(elapsedSeconds);
+        const sessionId = await finishSession(elapsedSeconds);
 
-        if (success) {
+        if (sessionId) {
             if (!prefersReducedMotion()) {
                 const { default: confetti } = await import('canvas-confetti');
                 confetti({
@@ -40,7 +40,7 @@ export function useFinishWorkoutFlow({ user, finishSession, setIsFinished }) {
 
             if (user) {
                 const sessionPayload = {
-                    id: 'temp_current',
+                    id: sessionId,
                     completedAt: new Date(),
                     exercises: exercises,
                     elapsedSeconds: elapsedSeconds,
