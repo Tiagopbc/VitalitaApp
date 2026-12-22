@@ -34,7 +34,9 @@ export function WorkoutFinishModal({ session, evolution = [], userName, sharing,
                 <div className="w-full max-w-md flex flex-col items-center space-y-4 my-auto">
                     <SessionEvolution evolution={evolution} />
 
-                    <div role="radiogroup" aria-label="Modelo do card" className="flex gap-2">
+                    {/* O fundo do modal é preto nos dois temas: os controles soltos
+                        sobre ele ficam travados na paleta escura. */}
+                    <div role="radiogroup" aria-label="Modelo do card" className="theme-dark-locked flex gap-2">
                         {MODELOS.map(({ id, label }) => (
                             <button
                                 key={id}
@@ -74,7 +76,7 @@ export function WorkoutFinishModal({ session, evolution = [], userName, sharing,
                         </React.Suspense>
                     </div>
 
-                    <div className="w-full space-y-3">
+                    <div className="theme-dark-locked w-full space-y-3">
                         <Button
                             onClick={onShare}
                             disabled={sharing}
