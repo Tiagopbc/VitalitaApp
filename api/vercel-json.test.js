@@ -93,6 +93,7 @@ describe('vercel.json: CSP', () => {
         ['App Check (reCAPTCHA)', 'frame-src', 'https://www.google.com/recaptcha/'],
         ['App Check (reCAPTCHA)', 'connect-src', 'https://www.google.com/recaptcha/'],
         ['App Check (troca do token)', 'connect-src', 'https://content-firebaseappcheck.googleapis.com'],
+        ['Sentry de preview (host do DSN)', 'connect-src', 'https://o4511733806792704.ingest.us.sentry.io'],
         ['compartilhar conquista (fetch do PNG gerado)', 'connect-src', 'data:'],
         ['confete do fim do treino (worker)', 'worker-src', 'blob:']
     ])('libera %s em %s: %s', (_recurso, diretiva, fonte) => {
