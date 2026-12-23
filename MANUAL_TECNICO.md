@@ -397,3 +397,28 @@ voltar a aparecer barra de Opus 5.5 depois de uma importação, investigar. PDFs
 custam mais que os de texto nativo. Como a importação acontece uma vez por prescrição — não por
 treino executado — o gasto mensal fica na casa de poucos dólares. Para conferir, filtre a página
 Custo do console pela chave de API do Vitalità.
+
+### 7.5. Content-Security-Policy
+
+O `vercel.json` envia uma CSP completa em todas as rotas, menos em `/__/auth/*`, que é página do
+Firebase. O padrão é `default-src 'self'`; o que vem de fora está listado por recurso:
+
+| Recurso | Diretiva | Origem |
+| --- | --- | --- |
+| Login com Google | `script-src` | `apis.google.com` |
+| Login com Google | `frame-src` | `'self'` (produção) e `app-treino-17bbf.firebaseapp.com` (preview e volta atrás do §4.1) |
+| Login e sessão | `connect-src` | `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` |
+| Firestore | `connect-src` | `firestore.googleapis.com` |
+| App Check (reCAPTCHA) | `script-src`, `frame-src`, `connect-src` | `www.google.com/recaptcha/`, `www.gstatic.com/recaptcha/`, `recaptcha.google.com/recaptcha/` |
+| App Check (token) | `connect-src` | `content-firebaseappcheck.googleapis.com` |
+| Sentry (só em Preview) | `connect-src` | `o4511733806792704.ingest.us.sentry.io` (host do DSN; mudou o DSN, mude aqui) |
+| Compartilhar conquista | `connect-src`, `img-src`, `font-src` | `data:` |
+| Confete do fim do treino | `worker-src` | `blob:` |
+
+`style-src` mantém `'unsafe-inline'`: a tela inicial do `index.html` usa estilo inline. `script-src`
+não tem `'unsafe-inline'` nem `'unsafe-eval'`, e não deve ganhar.
+
+O Vite não aplica o `vercel.json`, então a CSP só vale na Vercel. Ao adicionar uma origem, teste no
+deploy de preview com o console aberto. Lá, o bloqueio de `vercel.live` é esperado: é a barra de
+comentários da Vercel, que o app não usa. No PWA instalado, o service worker guarda o `index.html`
+junto com os cabeçalhos: mudança na CSP só chega depois de "Atualizar Agora".
