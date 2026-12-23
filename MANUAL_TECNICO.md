@@ -420,5 +420,9 @@ não tem `'unsafe-inline'` nem `'unsafe-eval'`, e não deve ganhar.
 
 O Vite não aplica o `vercel.json`, então a CSP só vale na Vercel. Ao adicionar uma origem, teste no
 deploy de preview com o console aberto. Lá, o bloqueio de `vercel.live` é esperado: é a barra de
-comentários da Vercel, que o app não usa. No PWA instalado, o service worker guarda o `index.html`
-junto com os cabeçalhos: mudança na CSP só chega depois de "Atualizar Agora".
+comentários da Vercel, que o app não usa.
+
+O navegador e o service worker guardam o `index.html` junto com os cabeçalhos, e a Vercel responde
+304 quando o arquivo não muda. Por isso o `vite.config.js` grava no `index.html` um resumo da CSP
+(`<meta name="csp-revision">`): mudou a política, muda o arquivo, e ela chega aos navegadores com
+cache e, no PWA, com "Atualizar Agora". Voltar atrás segue o mesmo caminho.
