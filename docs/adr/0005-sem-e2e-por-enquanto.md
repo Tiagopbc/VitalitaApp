@@ -1,6 +1,6 @@
 # ADR-0005: Sem testes E2E por enquanto
 
-**Status:** Accepted
+**Status:** Superseded por [ADR-0007](0007-e2e-com-playwright-e-emuladores.md)
 **Date:** 2026-09-17
 **Deciders:** Tiago Cavalcanti
 
@@ -107,4 +107,4 @@ desde o primeiro teste. Um E2E fora do CI é o estado que esta ADR removeu.
       `cypress/e2e/happy_path.cy.js`
 - [x] Tirar o `pluginCypress` do `eslint.config.js`
 - [x] Atualizar `docs/testing.md`
-- [ ] Revisitar esta decisão se qualquer gatilho de "Quando reabrir" ocorrer
+- [x] Revisitar esta decisão se qualquer gatilho de "Quando reabrir" ocorrer

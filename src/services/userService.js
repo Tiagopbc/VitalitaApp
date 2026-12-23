@@ -148,9 +148,18 @@ export const userService = {
 
         const linkId = `${studentId}_${invite.trainerId}`;
         const linkRef = doc(db, TRAINER_STUDENTS_COLLECTION, linkId);
-        const linkSnap = await getDoc(linkRef);
+        let jaVinculado;
+        try {
+            jaVinculado = (await getDoc(linkRef)).exists();
+        } catch (error) {
+            // As rules negam a leitura de vínculo que não existe (não há dono a
+            // conferir), e esse é o caso normal de quem vai se vincular agora.
+            // Vínculo existente do próprio aluno é sempre legível.
+            if (error?.code !== 'permission-denied') throw error;
+            jaVinculado = false;
+        }
 
-        if (linkSnap.exists()) {
+        if (jaVinculado) {
             throw new Error("ALREADY_LINKED");
         }
 

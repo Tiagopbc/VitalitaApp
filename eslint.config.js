@@ -9,7 +9,7 @@ import pluginReact from 'eslint-plugin-react'
 export default defineConfig([
   // '.claude/**' porque padrões de flat config são ancorados na raiz: 'dist' e
   // 'dev-dist' não alcançam as cópias dentro de .claude/worktrees/<branch>/.
-  globalIgnores(['dist', 'dev-dist', 'coverage', '.claude/**']),
+  globalIgnores(['dist', 'dev-dist', 'dist-e2e', 'test-results', 'playwright-report', 'coverage', '.claude/**']),
   pluginReact.configs.flat.recommended,
   {
     files: ['**/*.{js,jsx}'],
@@ -55,7 +55,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['api/**/*.js'],
+    files: ['api/**/*.js', 'playwright.config.js', 'tests/e2e/**/*.js'],
     languageOptions: {
       globals: globals.node,
     },

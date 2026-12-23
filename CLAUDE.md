@@ -25,6 +25,7 @@ npm run lint             # ESLint — o CI reprova por lint
 npm run knip             # código morto — o CI reprova se sobrar arquivo/export sem uso
 npm test -- --run        # Vitest sem watch (`npm test` sozinho fica em watch)
 npm run test:rules       # regras do Firestore no emulador — exige Java 21
+npm run test:e2e         # percorre o app no navegador, contra emuladores — exige Java 21
 npm run test:coverage
 ```
 
@@ -40,6 +41,8 @@ Antes de commitar, rode a mesma sequência do CI — ele executa lint, knip, Vit
 ```bash
 npm run lint && npm run knip && npm test -- --run && npm run build
 ```
+
+O E2E (`playwright.config.js`, `tests/e2e/`) roda o build de produção no modo `e2e` do Vite, com o `.env.e2e` fictício. **`VITE_*` nova que aponte para serviço real precisa entrar vazia no `.env.e2e`**, senão o valor do `.env.local` vaza para o teste. Usa as portas 4174, 8080 e 9099: não rode junto com o `test:rules`. Ver ADR-0007.
 
 Vitest tem duas configurações: `vitest.config.js` (jsdom; cobre `src/**` e `api/**`, alias `@` → `src/`) e `vitest.rules.config.js` (node; só `tests/security/`, sem paralelismo).
 
