@@ -462,6 +462,10 @@ describe('firestore.rules', () => {
         const studentDb = authedDb('student-1');
         await assertSucceeds(getDoc(doc(studentDb, 'trainer_invites/ABC12345')));
 
+        // Vinculo inexistente: a leitura e negada, e o userService.linkTrainer
+        // conta com isso para seguir em frente.
+        await assertFails(getDoc(doc(studentDb, 'trainer_students/student-1_trainer-1')));
+
         const batch = writeBatch(studentDb);
         batch.set(doc(studentDb, 'trainer_students/student-1_trainer-1'), {
             studentId: 'student-1',

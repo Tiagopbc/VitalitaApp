@@ -245,6 +245,16 @@ describe('userService', () => {
             }
         });
 
+        it('vincula quando as rules negam a leitura do vinculo que ainda nao existe', async () => {
+            getDoc
+                .mockResolvedValueOnce(activeInvite())
+                .mockRejectedValueOnce(Object.assign(new Error('denied'), { code: 'permission-denied' }));
+
+            await userService.linkTrainer('studentId', 'ABC12345');
+
+            expect(mockBatch.commit).toHaveBeenCalled();
+        });
+
         it('should throw ALREADY_LINKED if link exists', async () => {
             getDoc
                 .mockResolvedValueOnce(activeInvite())
