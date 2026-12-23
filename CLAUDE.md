@@ -73,6 +73,8 @@ Ler antes de "consertar" algo que parece quebrado — vários destes já foram d
 
 **O login com Google passa pelo próprio domínio do app, via rewrite.** Desde a #149, o `vercel.json` repassa `/__/auth/*` ao handler do Firebase e `VITE_FIREBASE_AUTH_DOMAIN` (produção) aponta para o domínio do app — com o `firebaseapp.com`, o Safari do iPhone tratava o handler como terceiro e negava o `sessionStorage` de forma intermitente. Não mova o rewrite para depois do catch-all do `index.html`, não volte `/__/auth/*` para `X-Frame-Options: DENY` (o SDK emoldura `/__/auth/iframe` no próprio app) e não tire `/__/auth/` do `navigateFallbackDenylist` do Workbox (o service worker serviria o app no lugar do handler). `api/vercel-json.test.js` cobre os três. Detalhes em [MANUAL_TECNICO.md](MANUAL_TECNICO.md) §4.1.
 
+**Origem externa nova precisa entrar na CSP do `vercel.json`.** A `Content-Security-Policy` só deixa carregar script, conexão e iframe das origens listadas. O Vite não aplica o `vercel.json`, então um SDK, `fetch` ou iframe para domínio novo funciona em `npm run dev` e no `npm run preview` e falha só na Vercel, com "violates the following Content Security Policy directive" no console. Script inline no `index.html` também é bloqueado. Para o que cada origem serve, ver [MANUAL_TECNICO.md](MANUAL_TECNICO.md) §7.5; `api/vercel-json.test.js` trava as atuais.
+
 **Previews da Vercel não autenticam nem leem o Firestore.** Curinga parcial de subdomínio (`vitalita-*.vercel.app`) não é aceito pelo console. Antes de concluir que um PR quebrou o app em preview, verifique se não é isso.
 
 **`VITE_*` é embutida em tempo de build.** Mudar variável na Vercel não tem efeito sem redeploy.
@@ -92,6 +94,8 @@ Ler antes de "consertar" algo que parece quebrado — vários destes já foram d
 **A importação por PDF é a única funcionalidade paga e tem armadilhas próprias** (custo por requisição, três env vars, decomposição de bi-sets, fila de revisão). Mexendo em `api/parse-workout-pdf.js`, `workoutPdfImport.js` ou no botão de importar treino? **Invoque o skill `importacao-pdf-treino`** antes.
 
 **Toda escrita em `workout_templates` passa por `workoutService`.** `createTemplate`/`updateTemplate` são o caminho único usado pela criação manual, pela biblioteca de modelos (`src/data/starterWorkouts.js`) e pela importação por PDF. Não volte a chamar `addDoc` direto numa página.
+
+**`await` em escrita do Firestore só termina quando o servidor confirma.** Sem rede, a escrita entra na fila e a promessa fica pendente até a conexão voltar; em fluxo que precisa andar offline, use `settleWrite` (`src/utils/settleWrite.js`). O treino finalizado passa por `services/sessions/finishedSessionService.js`: ao finalizar, o backup local muda para uma chave própria com o id da sessão gravada e só some com a confirmação do servidor, para não perder nem duplicar treino. O `finishSession` devolve esse id.
 
 **As `firestore.rules` só validam chaves de topo.** Campo *dentro* do array `exercises` não precisa ser liberado; campo novo no **topo** do documento, sim — e aí exige cenário em `tests/security/firestore.rules.test.js`. Ver [docs/security-rules.md](docs/security-rules.md).
 

@@ -53,7 +53,7 @@ Sucesso é o Tiago registrar todo treino sem atrito, e o app se sustentar como p
 
 ## Evidence on Hand
 
-- Capturas reais em `docs/assets/screenshots/` (login, criação de conta, perfil inicial).
+- Capturas reais em `docs/assets/screenshots/` (Home nos dois temas, Modo Foco, descanso, evolução, fichas, conquistas e login), com conta fictícia.
 - App publicado em vitalita.vercel.app.
 - Não há depoimentos, número de usuários ou métricas de uso públicas. Não inventar.
 

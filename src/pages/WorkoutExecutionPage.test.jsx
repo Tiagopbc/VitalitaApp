@@ -6,6 +6,7 @@ import { useWorkoutSession } from '../hooks/useWorkoutSession';
 import { useWorkoutTimer } from '../hooks/useWorkoutTimer';
 import { checkNewAchievements } from '../utils/evaluateAchievements';
 import { userPreferencesService } from '../services/userPreferencesService';
+import { workoutService } from '../services/workoutService';
 
 vi.mock('../hooks/useWorkoutSession', () => ({
     useWorkoutSession: vi.fn()
@@ -90,6 +91,11 @@ vi.mock('../utils/evaluateAchievements', () => ({
     checkNewAchievements: vi.fn()
 }));
 
+vi.mock('../services/workoutService', () => ({
+    SESSION_LIMITS: { achievementCheck: 300 },
+    workoutService: { getRecentSessions: vi.fn() }
+}));
+
 vi.mock('../services/userPreferencesService', () => ({
     userPreferencesService: {
         getWorkoutPreferences: vi.fn().mockResolvedValue({}),
@@ -159,6 +165,7 @@ describe('WorkoutExecutionPage', () => {
         };
         useWorkoutSession.mockReturnValue(baseReturn);
         checkNewAchievements.mockResolvedValue([]);
+        workoutService.getRecentSessions.mockResolvedValue([]);
     });
 
     afterEach(() => {
@@ -300,6 +307,67 @@ describe('WorkoutExecutionPage', () => {
         expect(baseReturn.finishSession).toHaveBeenCalled();
 
         expect(await screen.findByText('Compartilhar Resultado', {}, { timeout: 2000 })).toBeInTheDocument();
+    });
+
+    describe('evolução no fim do treino', () => {
+        const done = weight => [{
+            ...baseExercises[0],
+            sets: [{ id: 's1', completed: true, reps: '10', weight }]
+        }];
+        const finish = async () => {
+            fireEvent.click(screen.getByRole('button', { name: /FINALIZAR TREINO/i }));
+            await act(async () => {
+                fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+            });
+        };
+
+        it('mostra recorde e aumento com o histórico lido na abertura, sem rede no fim', async () => {
+            const previous = [{ id: 'a', exercises: done('40') }];
+            workoutService.getRecentSessions.mockResolvedValueOnce(previous);
+            useWorkoutSession.mockReturnValue({ ...baseReturn, exercises: done('45') });
+            render(<WorkoutExecutionPage user={{ uid: 'u1' }} />);
+            await act(async () => { await Promise.resolve(); });
+            // A rede cai depois de abrir o treino: qualquer leitura nova ficaria pendurada.
+            workoutService.getRecentSessions.mockReturnValue(new Promise(() => {}));
+
+            await finish();
+
+            const section = await screen.findByRole('region', { name: 'Sua evolução' });
+            expect(section).toHaveTextContent('1 recorde hoje');
+            expect(section).toHaveTextContent('+5 kg');
+            // As conquistas usam a mesma lista, que não contém o treino recém-salvo.
+            const [, , source] = checkNewAchievements.mock.calls[0];
+            await expect(source.getRecentSessions()).resolves.toBe(previous);
+            expect(workoutService.getRecentSessions).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            ['nada subiu', () => Promise.resolve([{ exercises: done('50') }])],
+            ['o histórico falhou', () => Promise.reject(new Error('offline'))]
+        ])('termina normalmente sem a seção quando %s', async (_caso, load) => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+            workoutService.getRecentSessions.mockImplementationOnce(load);
+            useWorkoutSession.mockReturnValue({ ...baseReturn, exercises: done('45') });
+            render(<WorkoutExecutionPage user={{ uid: 'u1' }} />);
+
+            await finish();
+
+            expect(await screen.findByText('Compartilhar Resultado')).toBeInTheDocument();
+            expect(screen.queryByRole('region', { name: 'Sua evolução' })).not.toBeInTheDocument();
+        });
+
+        it('não prende o fim do treino se o histórico nunca responder', async () => {
+            vi.useFakeTimers();
+            workoutService.getRecentSessions.mockReturnValue(new Promise(() => {}));
+            useWorkoutSession.mockReturnValue({ ...baseReturn, exercises: done('45') });
+            render(<WorkoutExecutionPage user={{ uid: 'u1' }} />);
+
+            await finish();
+            await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+            vi.useRealTimers();
+
+            expect(await screen.findByText('Compartilhar Resultado')).toBeInTheDocument();
+        });
     });
 
     // O "FINALIZAR TREINO" fica no fim da tela pelo fluxo (coluna flex +
