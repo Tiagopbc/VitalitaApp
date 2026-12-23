@@ -80,12 +80,10 @@ export async function criarConta(page, pessoa) {
     await page.locator('#accepted-legal').check();
     await page.getByRole('button', { name: 'Criar conta' }).click();
 
-    // As boas-vindas podem abrir agora, só depois de um reload ou nem abrir. O
-    // clique vai direto no botão porque a barra inferior pode estar sobre ele.
-    await page.addLocatorHandler(
-        page.getByRole('button', { name: 'Ir para o app' }),
-        (botao) => botao.dispatchEvent('click')
-    );
+    // Clique de verdade: falha se a barra inferior cobrir o botão.
+    const boasVindas = page.getByRole('dialog', { name: `Boas-vindas, ${pessoa.nome.split(' ')[0]}` });
+    await boasVindas.getByRole('button', { name: 'Ir para o app' }).click();
+    await expect(boasVindas).toBeHidden();
     await expect(aba(page, 'Home')).toBeVisible();
     // A Home abre assim que a conta existe, antes de o perfil ser gravado.
     await expect.poll(() => usuarioPorEmail(pessoa.email)).toBeTruthy();

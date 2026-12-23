@@ -127,14 +127,14 @@ export function useSignupForm({ loading, setLoading, setError }) {
                 weightKg: Number(weightKg),
             };
 
-            const { authService } = await import('../../services/authService');
-            await authService.register(email, signupPassword, name, additionalData);
-
-            // Sinaliza para o App exibir o pop up de boas-vindas após o cadastro
-            const firstName = getFirstName(name);
-            localStorage.setItem('welcomeFirstName', firstName);
+            // Sinaliza as boas-vindas ANTES de criar a conta: o app autenticado
+            // monta assim que o Auth responde, com o `register` ainda gravando o
+            // perfil. Marcado depois, o aviso às vezes chegava tarde e não abria.
+            localStorage.setItem('welcomeFirstName', getFirstName(name));
             localStorage.setItem('welcomePending', '1');
 
+            const { authService } = await import('../../services/authService');
+            await authService.register(email, signupPassword, name, additionalData);
         } catch (err) {
             console.error(err);
             setError(getAuthErrorMessage(err, 'Não foi possível criar sua conta. Verifique os dados e tente novamente.'));
