@@ -1,6 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import config from './vite.config.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import config, { cspRevision } from './vite.config.js';
 
 // O vite 8 gera o bundle com o Rolldown, que ignora o `onlyExplicitManualChunks`
 // do Rollup e arrasta as dependências de cada grupo para dentro dele. Estas
@@ -61,5 +65,33 @@ describe('divisão de chunks (vite.config.js)', () => {
         expect(prioridade('vendor-react')).toBeGreaterThan(prioridade('vendor-router'));
         expect(prioridade('vendor-firebase-app')).toBeGreaterThan(prioridade('vendor-firebase-auth'));
         expect(prioridade('vendor-firebase-app')).toBeGreaterThan(prioridade('vendor-firebase-firestore'));
+    });
+});
+
+// Sem isso, uma mudança só na CSP não altera o index.html: a Vercel responde
+// 304 e o navegador e o PWA seguem com a política antiga (visto no #254).
+describe('revisão da CSP no index.html (vite.config.js)', () => {
+    const revisaoDe = (csp) => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'csp-'));
+        try {
+            fs.writeFileSync(path.join(dir, 'vercel.json'), JSON.stringify({
+                headers: [{ source: '/', headers: [{ key: 'Content-Security-Policy', value: csp }] }]
+            }));
+            return cspRevision(pathToFileURL(path.join(dir, 'vite.config.js')));
+        } finally {
+            fs.rmSync(dir, { recursive: true });
+        }
+    };
+
+    it('muda quando a política muda e se repete quando não muda', () => {
+        expect(revisaoDe("default-src 'self'")).not.toBe(revisaoDe("default-src 'none'"));
+        expect(revisaoDe("default-src 'self'")).toBe(revisaoDe("default-src 'self'"));
+    });
+
+    it('grava a revisão do vercel.json real no index.html', () => {
+        const plugin = resolvido.plugins.flat().find((p) => p?.name === 'vitalita-csp-revision');
+        expect(plugin.transformIndexHtml()).toEqual([
+            { tag: 'meta', attrs: { name: 'csp-revision', content: cspRevision() }, injectTo: 'head' }
+        ]);
     });
 });
