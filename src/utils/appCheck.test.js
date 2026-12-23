@@ -26,6 +26,13 @@ describe('getAppCheckRuntimeConfig', () => {
         });
     });
 
+    it('fica desligado no preview da Vercel e ligado em produção', () => {
+        const config = { siteKey: 'site-key', isProduction: true, hasWindow: true };
+
+        expect(getAppCheckRuntimeConfig({ ...config, environment: 'preview' }).enabled).toBe(false);
+        expect(getAppCheckRuntimeConfig({ ...config, environment: 'production' }).enabled).toBe(true);
+    });
+
     it('requires an explicit debug opt-in outside production', () => {
         expect(getAppCheckRuntimeConfig({
             siteKey: 'site-key',

@@ -263,7 +263,7 @@ já tinha a chave certa.
 
 **Primeira parada:** abra o app com `?debug=appcheck` na URL. Um painel no rodapé mostra se o token
 está sendo emitido (`ativo`), se falhou (`falhando (<código>)`) ou se o App Check nem está ligado
-(`desligado (sem site key)`), com o histórico de falhas. Funciona no PWA do iPhone, sem cabo nem
+(`desligado (sem site key ou preview)`), com o histórico de falhas. Funciona no PWA do iPhone, sem cabo nem
 console — que é justamente onde o incidente passou despercebido. `?debug=off` desliga. O painel de
 push do descanso abre do mesmo jeito, com `?debug=push`.
 
@@ -421,6 +421,8 @@ não tem `'unsafe-inline'` nem `'unsafe-eval'`, e não deve ganhar.
 O Vite não aplica o `vercel.json`, então a CSP só vale na Vercel. Ao adicionar uma origem, teste no
 deploy de preview com o console aberto. Lá, o bloqueio de `vercel.live` é esperado: é a barra de
 comentários da Vercel, que o app não usa.
+O App Check fica desligado no preview (o reCAPTCHA recusa o domínio), então as origens dele só dão
+para conferir em produção, com `?debug=appcheck`.
 
 O navegador e o service worker guardam o `index.html` junto com os cabeçalhos, e a Vercel responde
 304 quando o arquivo não muda. Por isso o `vite.config.js` grava no `index.html` um resumo da CSP

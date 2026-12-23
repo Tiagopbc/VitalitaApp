@@ -14,6 +14,8 @@ Esta decisao e independente do Sentry: o App Check pode ser monitorado no app pu
 ## Estado Padrao
 
 - Sem `VITE_FIREBASE_APP_CHECK_SITE_KEY`, o SDK nao e inicializado.
+- Nos previews da Vercel (`VITE_APP_ENV=preview`) o SDK tambem nao e inicializado: o reCAPTCHA recusa
+  o dominio de cada preview, e a falha so gerava alerta falso no Sentry.
 - Uma falha ao iniciar App Check nao bloqueia login, Firestore ou renderizacao do app.
 - O provider de debug fica desligado por padrao e nunca e habilitado em build de producao.
 - Authentication, Firestore Rules e as demais protecoes continuam sendo obrigatorias; App Check nao substitui autorizacao.
@@ -94,7 +96,7 @@ Estados possiveis:
 | --- | --- |
 | `ativo` | Token emitido com sucesso na ultima verificacao. |
 | `falhando (<codigo>)` | O SDK inicializou mas nao conseguiu o token. E o caso do incidente. |
-| `desligado (sem site key)` | Variavel de ambiente ausente ou build de desenvolvimento. Nao e quebra. |
+| `desligado (sem site key ou preview)` | Variavel de ambiente ausente, preview da Vercel ou build de desenvolvimento. Nao e quebra. |
 
 O painel tambem lista o historico de falhas. Sucesso repetido nao entra na lista de proposito: com
 20 posicoes, registrar todo boot bem-sucedido empurraria para fora justamente a falha que se quer
