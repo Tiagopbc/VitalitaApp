@@ -49,6 +49,17 @@ describe('appCheckService', () => {
         expect(mocks.initializeAppCheck).not.toHaveBeenCalled();
     });
 
+    it('não inicia nem avisa o Sentry no preview da Vercel', async () => {
+        vi.stubEnv('PROD', true);
+        vi.stubEnv('VITE_APP_ENV', 'preview');
+        vi.stubEnv('VITE_FIREBASE_APP_CHECK_SITE_KEY', 'public-site-key');
+        const service = await import('./appCheckService');
+
+        await expect(service.initializeAppCheckMonitoring()).resolves.toBeNull();
+        expect(mocks.initializeAppCheck).not.toHaveBeenCalled();
+        expect(mocks.captureTechnicalError).not.toHaveBeenCalled();
+    });
+
     it('initializes the Enterprise provider in production', async () => {
         vi.stubEnv('PROD', true);
         vi.stubEnv('VITE_FIREBASE_APP_CHECK_SITE_KEY', 'public-site-key');
