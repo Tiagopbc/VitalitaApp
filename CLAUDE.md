@@ -25,6 +25,7 @@ npm run lint             # ESLint — o CI reprova por lint
 npm run knip             # código morto — o CI reprova se sobrar arquivo/export sem uso
 npm test -- --run        # Vitest sem watch (`npm test` sozinho fica em watch)
 npm run test:rules       # regras do Firestore no emulador — exige Java 21
+npm run test:e2e         # percorre o app no navegador, contra emuladores — exige Java 21
 npm run test:coverage
 ```
 
@@ -40,6 +41,8 @@ Antes de commitar, rode a mesma sequência do CI — ele executa lint, knip, Vit
 ```bash
 npm run lint && npm run knip && npm test -- --run && npm run build
 ```
+
+O E2E (`playwright.config.js`, `tests/e2e/`) roda o build de produção no modo `e2e` do Vite, com o `.env.e2e` fictício. **`VITE_*` nova que aponte para serviço real precisa entrar vazia no `.env.e2e`**, senão o valor do `.env.local` vaza para o teste. Usa as portas 4174, 8080 e 9099: não rode junto com o `test:rules`. Ver ADR-0007.
 
 Vitest tem duas configurações: `vitest.config.js` (jsdom; cobre `src/**` e `api/**`, alias `@` → `src/`) e `vitest.rules.config.js` (node; só `tests/security/`, sem paralelismo).
 
@@ -69,6 +72,8 @@ Ler antes de "consertar" algo que parece quebrado — vários destes já foram d
 **Portas de dev são fixas de propósito.** A API key restringe referrers e o console do Google rejeita curinga de porta, então `5175` (dev) e `4173` (preview) estão fixados em `vite.config.js` e registrados na chave. Não os altere.
 
 **O login com Google passa pelo próprio domínio do app, via rewrite.** Desde a #149, o `vercel.json` repassa `/__/auth/*` ao handler do Firebase e `VITE_FIREBASE_AUTH_DOMAIN` (produção) aponta para o domínio do app — com o `firebaseapp.com`, o Safari do iPhone tratava o handler como terceiro e negava o `sessionStorage` de forma intermitente. Não mova o rewrite para depois do catch-all do `index.html`, não volte `/__/auth/*` para `X-Frame-Options: DENY` (o SDK emoldura `/__/auth/iframe` no próprio app) e não tire `/__/auth/` do `navigateFallbackDenylist` do Workbox (o service worker serviria o app no lugar do handler). `api/vercel-json.test.js` cobre os três. Detalhes em [MANUAL_TECNICO.md](MANUAL_TECNICO.md) §4.1.
+
+**Origem externa nova precisa entrar na CSP do `vercel.json`.** A `Content-Security-Policy` só deixa carregar script, conexão e iframe das origens listadas. O Vite não aplica o `vercel.json`, então um SDK, `fetch` ou iframe para domínio novo funciona em `npm run dev` e no `npm run preview` e falha só na Vercel, com "violates the following Content Security Policy directive" no console. Script inline no `index.html` também é bloqueado. Para o que cada origem serve, ver [MANUAL_TECNICO.md](MANUAL_TECNICO.md) §7.5; `api/vercel-json.test.js` trava as atuais.
 
 **Previews da Vercel não autenticam nem leem o Firestore.** Curinga parcial de subdomínio (`vitalita-*.vercel.app`) não é aceito pelo console. Antes de concluir que um PR quebrou o app em preview, verifique se não é isso.
 

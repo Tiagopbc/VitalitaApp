@@ -27,9 +27,13 @@ export function useTrainerStudents(user) {
                 const data = d.data();
                 const userDoc = await getDoc(doc(db, 'users', data.studentId));
                 if (!userDoc.exists()) return null;
+                const perfil = userDoc.data();
                 return {
                     id: userDoc.id,
-                    ...userDoc.data(),
+                    ...perfil,
+                    // O cadastro grava só `fullName`; `displayName` entra no
+                    // documento quando o aluno edita o perfil.
+                    displayName: perfil.displayName || perfil.fullName,
                     uid: userDoc.id,
                     linkedAt: data.linkedAt?.toDate()
                 };

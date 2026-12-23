@@ -18,3 +18,13 @@ describe('getDailyQuote', () => {
         expect(getDailyQuote(new Date(2026, 0, 1, 12))).toBe(MOTIVATIONAL_QUOTES[1 % MOTIVATIONAL_QUOTES.length]);
     });
 });
+
+describe('MOTIVATIONAL_QUOTES', () => {
+    it.each(MOTIVATIONAL_QUOTES)('credita personagem e obra: %s', (frase) => {
+        expect(frase).toMatch(/^[^—]+ — [^—,]+, [^—]+$/);
+    });
+
+    it('não repete fala', () => {
+        expect(new Set(MOTIVATIONAL_QUOTES).size).toBe(MOTIVATIONAL_QUOTES.length);
+    });
+});

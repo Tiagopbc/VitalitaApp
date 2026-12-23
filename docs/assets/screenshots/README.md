@@ -1,21 +1,21 @@
-# Screenshots
+# Capturas de tela
 
-Capturas geradas em 2026-07-04 a partir da demo publicada em:
+Prints usados no README, gerados em 22/12/2026 com a marca atual.
 
-https://vitalita.vercel.app
+| Arquivo | Tela |
+| --- | --- |
+| `home.webp`, `home-claro.webp` | Home no tema escuro e no claro |
+| `modo-foco.webp` | Execução do treino no Modo Foco |
+| `descanso.webp` | Timer de descanso |
+| `evolucao.webp` | Histórico, aba Evolução |
+| `fichas.webp` | Lista de fichas |
+| `conquistas.webp` | Perfil, conquistas e recordes |
+| `login.webp` | Login |
 
-Arquivos:
+## Como foram geradas
 
-- `vitalita-login.png`: tela publica de login.
-- `vitalita-signup-account.png`: primeira etapa do cadastro.
-- `vitalita-signup-profile.png`: segunda etapa do cadastro com dados ficticios.
+O app rodou localmente contra os emuladores de Auth e Firestore, com as regras do repositório, e o Playwright navegou pelas telas a 393×852 (iPhone 15 Pro), com escala 2.
 
-Privacidade:
+A conta "Marina Duarte" e as 13 semanas de treino são fictícias. Nenhum dado de usuário real aparece, e nada foi gravado em produção. No print do timer, a resposta do agendamento de push é simulada, porque não há QStash local.
 
-- Nenhuma conta foi criada durante a captura.
-- Nenhum dado real de usuario foi exposto.
-- As proximas capturas internas devem usar uma conta demo anonima.
-
-Observacao operacional:
-
-- Em navegadores embutidos ou com storage particionado, o login Google do Firebase Auth pode falhar ao retornar pelo helper `__/auth/handler`. Para capturar telas internas, prefira uma conta demo com e-mail/senha ou um navegador normal ja autenticado.
+Ao trocar um print, mantenha o tamanho e a conta fictícia.
