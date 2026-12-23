@@ -152,9 +152,15 @@ export const ShareableQuoteCard = forwardRef(({ quote, isVisible = false, userNa
                 const cleanAuthor = author.replace(/^—\s*/, ''); 
                 const authorY = nextY + 30;
                 applyGlow(ctx, '#cbd5e1', 'rgba(0,0,0,0.9)', { blur: 10, y: 4 });
-                ctx.font = '500 34px "Inter", sans-serif';
                 if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "3px";
-                ctx.fillText(cleanAuthor.toUpperCase(), canvasWidth / 2, authorY);
+                // "Personagem, Obra" pode ser longo: encolhe até caber no card.
+                const credito = cleanAuthor.toUpperCase();
+                let fonteAutor = 34;
+                do {
+                    ctx.font = `500 ${fonteAutor}px "Inter", sans-serif`;
+                    fonteAutor -= 2;
+                } while (fonteAutor >= 22 && ctx.measureText(credito).width > cardW - 100);
+                ctx.fillText(credito, canvasWidth / 2, authorY);
                 if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "0px";
                 resetShadow(ctx);
             }
