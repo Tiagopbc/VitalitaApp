@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { prefersReducedMotion } from '../../utils/motionPreferences';
 import { checkNewAchievements } from '../../utils/evaluateAchievements';
-import { workoutService } from '../../services/workoutService';
+import { computeSessionEvolution } from '../../utils/sessionEvolution';
+import { usePreviousSessions } from './usePreviousSessions';
 
 /**
  * Fluxo de finalização do treino: congela a sessão, salva, dispara confetti,
- * checa novas conquistas e decide entre o modal de conquista ou o card final.
+ * calcula a evolução, checa novas conquistas e decide entre o modal de conquista ou o card final.
  * `setIsFinished` é injetado (estado compartilhado com timer/sync/wake lock).
  * `handleFinishWorkout` recebe exercises/elapsedSeconds vivos para evitar
  * closure obsoleta.
@@ -16,6 +17,8 @@ export function useFinishWorkoutFlow({ user, finishSession, setIsFinished }) {
     const [isFinishingSession, setIsFinishingSession] = useState(false);
     const [newAchievements, setNewAchievements] = useState([]);
     const [showAchievementModal, setShowAchievementModal] = useState(false);
+    const [evolution, setEvolution] = useState([]);
+    const getPreviousSessions = usePreviousSessions(user?.uid);
 
     const handleFinishWorkout = async ({ exercises, elapsedSeconds }) => {
         setIsFinishingSession(true);
@@ -26,9 +29,9 @@ export function useFinishWorkoutFlow({ user, finishSession, setIsFinished }) {
         });
 
         setIsFinished(true); // Parar sincronização imediatamente
-        const success = await finishSession(elapsedSeconds);
+        const sessionId = await finishSession(elapsedSeconds);
 
-        if (success) {
+        if (sessionId) {
             if (!prefersReducedMotion()) {
                 const { default: confetti } = await import('canvas-confetti');
                 confetti({
@@ -40,7 +43,7 @@ export function useFinishWorkoutFlow({ user, finishSession, setIsFinished }) {
 
             if (user) {
                 const sessionPayload = {
-                    id: 'temp_current',
+                    id: sessionId,
                     completedAt: new Date(),
                     exercises: exercises,
                     elapsedSeconds: elapsedSeconds,
@@ -48,7 +51,15 @@ export function useFinishWorkoutFlow({ user, finishSession, setIsFinished }) {
                 };
 
                 try {
-                    const unlocked = await checkNewAchievements(user.uid, sessionPayload, workoutService);
+                    const previousSessions = await getPreviousSessions();
+                    // Treino reaberto e finalizado de novo já está no histórico: não se compara consigo.
+                    setEvolution(computeSessionEvolution(
+                        exercises,
+                        previousSessions?.filter(session => session.id !== sessionPayload.id)
+                    ));
+                    const unlocked = previousSessions
+                        ? await checkNewAchievements(user.uid, sessionPayload, { getRecentSessions: async () => previousSessions })
+                        : [];
                     setIsFinishingSession(false);
                     if (unlocked && unlocked.length > 0) {
                         setNewAchievements(unlocked);
@@ -57,7 +68,7 @@ export function useFinishWorkoutFlow({ user, finishSession, setIsFinished }) {
                         setShowFinishModal(true);
                     }
                 } catch (err) {
-                    console.error("checkNewAchievements error", err);
+                    console.error('Erro ao avaliar evolução e conquistas do treino', err);
                     setIsFinishingSession(false);
                     setShowFinishModal(true);
                 }
@@ -78,6 +89,7 @@ export function useFinishWorkoutFlow({ user, finishSession, setIsFinished }) {
         setShowFinishModal,
         isFinishingSession,
         newAchievements,
+        evolution,
         showAchievementModal,
         setShowAchievementModal,
         handleFinishWorkout

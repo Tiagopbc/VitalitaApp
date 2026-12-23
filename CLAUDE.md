@@ -90,6 +90,8 @@ Ler antes de "consertar" algo que parece quebrado — vários destes já foram d
 
 **Toda escrita em `workout_templates` passa por `workoutService`.** `createTemplate`/`updateTemplate` são o caminho único usado pela criação manual, pela biblioteca de modelos (`src/data/starterWorkouts.js`) e pela importação por PDF. Não volte a chamar `addDoc` direto numa página.
 
+**`await` em escrita do Firestore só termina quando o servidor confirma.** Sem rede, a escrita entra na fila e a promessa fica pendente até a conexão voltar; em fluxo que precisa andar offline, use `settleWrite` (`src/utils/settleWrite.js`). O treino finalizado passa por `services/sessions/finishedSessionService.js`: ao finalizar, o backup local muda para uma chave própria com o id da sessão gravada e só some com a confirmação do servidor, para não perder nem duplicar treino. O `finishSession` devolve esse id.
+
 **As `firestore.rules` só validam chaves de topo.** Campo *dentro* do array `exercises` não precisa ser liberado; campo novo no **topo** do documento, sim — e aí exige cenário em `tests/security/firestore.rules.test.js`. Ver [docs/security-rules.md](docs/security-rules.md).
 
 **O push de descanso não usa FCM** (é Web Push/VAPID via QStash) **e só é testável em iPhone com a tela bloqueada.** Mexendo nele? **Invoque o skill `push-descanso`** — e os três comportamentos de 18/08/2026 já foram validados em aparelho em 28/08/2026, com procedimento e método de conferência pelos logs da Vercel em [docs/validacao-push-descanso-ios.md](docs/validacao-push-descanso-ios.md).
