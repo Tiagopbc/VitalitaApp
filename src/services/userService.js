@@ -333,9 +333,9 @@ export const userService = {
     async deleteActiveSession(userId) {
         const { db, doc, deleteDoc } = await getFirestoreDeps();
         const docRef = doc(db, 'active_workouts', userId);
-        await deleteDoc(docRef);
 
-        // Também limpar a flag no perfil do usuário para parar redirects
-        await this.clearActiveWorkout(userId);
+        // Também limpar a flag no perfil do usuário para parar redirects. As duas
+        // juntas: sem rede o delete não resolve, e a flag nem entraria na fila.
+        await Promise.all([deleteDoc(docRef), this.clearActiveWorkout(userId)]);
     }
 };

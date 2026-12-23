@@ -3,11 +3,12 @@ import { getFirestoreDeps } from '../../firebaseDb';
 import {
     chooseSessionRecoverySource,
     createSessionFingerprint,
-    readSessionBackup,
     SESSION_SYNC_STATES
 } from '../../services/sessions/sessionRecoveryService';
+import { readPendingBackup } from '../../services/sessions/finishedSessionService';
 import { mapTemplateExercises } from './normalizeSets';
 import { buildProgressionMap } from '../../utils/progressionSuggestions';
+import { toMillis } from '../../utils/firestoreDate';
 import { captureTechnicalError } from '../../services/observabilityService';
 
 async function getActiveSession({ db, doc, getDoc, getDocFromServer }, profileId, workoutId) {
@@ -45,26 +46,36 @@ async function getTemplate(deps, workoutId) {
     }
 }
 
+// `estimate`: sessão ainda na fila de envio tem `completedAt` nulo sem isto e
+// sumiria da busca, embora seja justamente a mais recente.
+function readSession(docSnap) {
+    return docSnap.data({ serverTimestamps: 'estimate' });
+}
+
 async function getRecentSessions(deps, profileId, workoutId, count = 3) {
-    const { db, getDocs, query, collection, where, limit } = deps;
+    const { db, getDocs, query, collection, where, orderBy, limit } = deps;
+    const sameWorkout = [
+        collection(db, 'workout_sessions'),
+        where('userId', '==', profileId),
+        where('templateId', '==', workoutId)
+    ];
+
     try {
-        const historyQuery = query(
-            collection(db, 'workout_sessions'),
-            where('userId', '==', profileId),
-            where('templateId', '==', workoutId),
-            limit(20)
-        );
-        const historySnap = await getDocs(historyQuery);
-        const validDocs = historySnap.docs.filter(docSnap => docSnap.data().completedAt);
-        if (validDocs.length === 0) return [];
+        // A ordem vem do servidor: `limit` sem `orderBy` corta por id do
+        // documento, e a última sessão ficava de fora em ficha com muitos treinos.
+        const snap = await getDocs(query(...sameWorkout, orderBy('completedAt', 'desc'), limit(count)));
+        return snap.docs.map(readSession);
+    } catch (err) {
+        console.warn('Consulta ordenada falhou (índice ausente?); ordenando no cliente.', err);
+    }
 
-        const sortedDocs = validDocs.sort((a, b) => {
-            const dateA = a.data().completedAt?.toDate?.() || 0;
-            const dateB = b.data().completedAt?.toDate?.() || 0;
-            return dateB - dateA;
-        });
-
-        return sortedDocs.slice(0, count).map(docSnap => docSnap.data());
+    try {
+        const snap = await getDocs(query(...sameWorkout));
+        return snap.docs
+            .map(readSession)
+            .filter(session => session.completedAt)
+            .sort((a, b) => toMillis(b.completedAt) - toMillis(a.completedAt))
+            .slice(0, count);
     } catch (err) {
         console.error('Error fetching history:', err);
         return [];
@@ -100,7 +111,7 @@ export function useSessionLoader({
                 setSessionConflict(null);
                 const deps = await getFirestoreDeps();
                 const activeData = await getActiveSession(deps, profileId, workoutId);
-                const localBackupData = readSessionBackup(backupKey);
+                const localBackupData = await readPendingBackup(deps, backupKey);
                 const recovery = chooseSessionRecoverySource({ cloudData: activeData, localBackupData });
 
                 if (cancelled) return;
