@@ -80,6 +80,30 @@ function readWindowConfigSignature(rootUrl) {
   return hash.toString(16).padStart(8, '0')
 }
 
+/**
+ * Grava no index.html um resumo da CSP do vercel.json. Os cabeçalhos viajam
+ * com o index.html no cache do navegador e no precache do PWA: se só a CSP
+ * muda, o ETag e a revisão do precache ficam iguais, a Vercel responde 304 e
+ * a política antiga continua valendo. Foi o que aconteceu com o #254.
+ */
+export function cspRevision(rootUrl = import.meta.url) {
+  const { headers } = JSON.parse(readFileSync(new URL('vercel.json', rootUrl), 'utf8'))
+  const csps = headers
+    .flatMap((rule) => rule.headers)
+    .filter((h) => h.key === 'Content-Security-Policy')
+    .map((h) => h.value)
+  return createHash('sha256').update(csps.join('|')).digest('hex').slice(0, 12)
+}
+
+function cspRevisionPlugin() {
+  return {
+    name: 'vitalita-csp-revision',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { name: 'csp-revision', content: cspRevision() }, injectTo: 'head' }
+    ]
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const rootDir = fileURLToPath(new URL('.', import.meta.url))
@@ -98,6 +122,7 @@ export default defineConfig(({ mode }) => {
   },
   plugins: [
     react(),
+    cspRevisionPlugin(),
     VitePWA({
       registerType: 'prompt',
       workbox: {
