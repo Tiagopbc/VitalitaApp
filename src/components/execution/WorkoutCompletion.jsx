@@ -15,6 +15,7 @@ export function WorkoutCompletion({
     onAchievementsClosed,
     showFinishModal,
     sessionData,
+    evolution,
     userName,
     sharing,
     onShare,
@@ -40,6 +41,7 @@ export function WorkoutCompletion({
             {showFinishModal && !showAchievementModal && (
                 <WorkoutFinishModal
                     session={sessionData}
+                    evolution={evolution}
                     userName={userName}
                     sharing={sharing}
                     onShare={onShare}

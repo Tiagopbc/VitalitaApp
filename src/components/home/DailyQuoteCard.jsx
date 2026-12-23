@@ -7,7 +7,7 @@
 import React from 'react';
 import { ShareableQuoteCard } from '../sharing/ShareableQuoteCard';
 
-// As frases guardam o autor depois de " — " (motivationalQuotes.js).
+// As frases guardam "Personagem, Obra" depois de " — " (motivationalQuotes.js).
 function splitQuote(quote) {
     const index = quote.lastIndexOf(' — ');
     if (index === -1) return { text: quote, author: '' };
@@ -24,13 +24,13 @@ export function DailyQuoteCard({ quote, userName, sharing, onShare, shareRef }) 
                 <p className="font-heading text-lg font-semibold leading-snug text-white">
                     “{text}”
                 </p>
-                <div className="mt-1 flex items-center justify-between">
+                <div className="mt-1 flex items-center justify-between gap-3">
                     <span className="text-sm text-slate-400">{author}</span>
                     <button
                         type="button"
                         onClick={onShare}
                         disabled={sharing}
-                        className="-mr-2 inline-flex min-h-11 items-center px-2 text-xs font-semibold text-slate-300 transition-colors hover:text-white disabled:opacity-50"
+                        className="-mr-2 inline-flex min-h-11 shrink-0 items-center px-2 text-xs font-semibold text-slate-300 transition-colors hover:text-white disabled:opacity-50"
                     >
                         {sharing ? 'Gerando imagem…' : 'Compartilhar'}
                     </button>
