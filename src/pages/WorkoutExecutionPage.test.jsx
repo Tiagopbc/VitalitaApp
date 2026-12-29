@@ -296,6 +296,7 @@ describe('WorkoutExecutionPage', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /FINALIZAR TREINO/i }));
         expect(screen.getByText('Finalizar Treino?')).toBeInTheDocument();
+        expect(screen.getByRole('list', { name: 'Séries que faltam' })).toHaveTextContent(baseExercises[0].name);
 
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));

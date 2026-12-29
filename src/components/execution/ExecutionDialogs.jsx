@@ -20,6 +20,7 @@ export function ExecutionDialogs({
     onCloseCancel,
     onConfirmDiscard,
     showConfirmFinishModal,
+    exercises,
     onCloseConfirmFinish,
     onConfirmFinish
 }) {
@@ -50,6 +51,7 @@ export function ExecutionDialogs({
             {/* MODAL DE CONFIRMAÇÃO DE FINALIZAÇÃO */}
             {showConfirmFinishModal && (
                 <ConfirmFinishModal
+                    exercises={exercises}
                     onClose={onCloseConfirmFinish}
                     onConfirm={onConfirmFinish}
                 />
