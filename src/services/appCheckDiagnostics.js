@@ -1,8 +1,8 @@
 /**
  * appCheckDiagnostics.js
- * Estado e log leve do token do App Check, para diagnosticar em produção — onde
- * o Sentry é desligado por decisão (ver docs/observability.md) e um PWA de
- * iPhone não tem console à mão.
+ * Estado e log leve do token do App Check, para diagnosticar em produção: um
+ * PWA de iPhone não tem console à mão, e o Sentry (docs/observability.md) só
+ * recebe falhas, não o estado atual.
  *
  * Existe por causa do incidente de 21/07 a 07/08/2026: a troca do token
  * devolvia 403 e o SDK só emitia um `console.warn`, então a quebra passou duas

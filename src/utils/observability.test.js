@@ -124,4 +124,37 @@ describe('observability privacy helpers', () => {
         });
         expect(event.extra).toEqual({ operation: 'workout_load_failed' });
     });
+
+    it('tira e-mail, IDs e parâmetros de URL do texto do erro', () => {
+        const event = sanitizeSentryEvent({
+            message: 'falha para fulano@exemplo.com',
+            exception: {
+                values: [{
+                    type: 'FirebaseError',
+                    value: 'Sem acesso a workout_sessions/AbCdEfGhIjKlMnOpQrSt de aB3dEfGh1jKlMnOpQrStUvWxYz12 em https://vitalita.vercel.app/execute/abc?token=segredo',
+                    stacktrace: { frames: [] }
+                }]
+            }
+        });
+
+        expect(event.message).toBe('falha para [email]');
+        expect(event.exception.values[0]).toEqual({
+            type: 'FirebaseError',
+            value: 'Sem acesso a workout_sessions/[id] de [id] em https://vitalita.vercel.app/execute/:workoutId',
+            stacktrace: { frames: [] }
+        });
+    });
+
+    it('mantém legível o erro comum e o arquivo que não carregou', () => {
+        const textos = [
+            'Failed to fetch dynamically imported module: https://vitalita.vercel.app/assets/WorkoutExecutionPage-CtqLFL4Q.js',
+            "undefined is not an object (evaluating 'session.exercises')",
+            'Missing or insufficient permissions.'
+        ];
+
+        textos.forEach((value) => {
+            const event = sanitizeSentryEvent({ exception: { values: [{ type: 'Error', value }] } });
+            expect(event.exception.values[0].value).toBe(value);
+        });
+    });
 });

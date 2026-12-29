@@ -411,7 +411,7 @@ Firebase. O padrão é `default-src 'self'`; o que vem de fora está listado por
 | Firestore | `connect-src` | `firestore.googleapis.com` |
 | App Check (reCAPTCHA) | `script-src`, `frame-src`, `connect-src` | `www.google.com/recaptcha/`, `www.gstatic.com/recaptcha/`, `recaptcha.google.com/recaptcha/` |
 | App Check (token) | `connect-src` | `content-firebaseappcheck.googleapis.com` |
-| Sentry (só em Preview) | `connect-src` | `o4511733806792704.ingest.us.sentry.io` (host do DSN; mudou o DSN, mude aqui) |
+| Sentry (Production e Preview) | `connect-src` | `o4511733806792704.ingest.us.sentry.io` (host do DSN; mudou o DSN, mude aqui) |
 | Compartilhar conquista | `connect-src`, `img-src`, `font-src` | `data:` |
 | Confete do fim do treino | `worker-src` | `blob:` |
 
