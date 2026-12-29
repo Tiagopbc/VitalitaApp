@@ -83,6 +83,20 @@ export function getRuntimeObservabilityTags({
     };
 }
 
+// O texto do erro é livre: o Firestore cita o caminho do documento e o Auth pode
+// citar o e-mail. IDs do Firebase têm 20 caracteres ou mais (o uid, 28); nome de
+// função e palavra comum quase nunca chegam a isso com letra e número juntos.
+// Nome de arquivo (`Pagina-hash.js`) fica: é o que diz qual chunk falhou.
+function sanitizeErrorText(value) {
+    if (typeof value !== 'string') return value;
+
+    return value
+        .replace(/https?:\/\/[^\s"')]+/g, (url) => sanitizeUrl(url))
+        .replace(/[^\s@/<>"'(]+@[^\s@/<>"')]+\.[A-Za-z]{2,}/g, '[email]')
+        .replace(/\/[A-Za-z0-9_-]{18,}(?![A-Za-z0-9_-]|\.[a-z])/g, '/[id]')
+        .replace(/\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-]|\.[a-z])/g, '[id]');
+}
+
 export function sanitizeSentryBreadcrumb(breadcrumb) {
     if (!breadcrumb || ['console', 'ui.click'].includes(breadcrumb.category)) return null;
 
@@ -130,6 +144,20 @@ export function sanitizeSentryEvent(event) {
 
     if (event.extra) {
         safeEvent.extra = sanitizeObservabilityContext(event.extra);
+    }
+
+    if (event.message) {
+        safeEvent.message = sanitizeErrorText(event.message);
+    }
+
+    if (event.exception?.values) {
+        safeEvent.exception = {
+            ...event.exception,
+            values: event.exception.values.map((item) => ({
+                ...item,
+                value: sanitizeErrorText(item.value)
+            }))
+        };
     }
 
     if (event.breadcrumbs) {

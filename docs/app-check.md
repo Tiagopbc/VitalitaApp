@@ -9,7 +9,7 @@ atingido, e **mantida** — ver "Avaliacao de 28/08/2026" no fim deste documento
 
 O App Check e inicializado com reCAPTCHA Enterprise para classificar o trafego, mas Firestore e demais APIs continuam aceitando requisicoes sem token valido. O objetivo atual e conhecer o comportamento dos clientes legitimos antes de considerar qualquer bloqueio.
 
-Esta decisao e independente do Sentry: o App Check pode ser monitorado no app publicado, enquanto o Sentry permanece restrito a Preview.
+Esta decisao e independente do Sentry: o App Check pode ser monitorado no app publicado, e o Sentry pode ser desligado sem afeta-lo.
 
 ## Estado Padrao
 
@@ -85,8 +85,8 @@ tentativa anterior. O Firebase recebia um atestado assinado pela chave errada e 
 ### Painel no proprio app
 
 Abrir a URL com `?debug=appcheck` liga um painel fixo no rodape com o estado do token. Ele existe
-porque o Sentry fica desligado em Production por decisao (ver `observability.md`) e o PWA instalado
-no iPhone nao tem console acessivel. A flag persiste em `localStorage`, entao sobrevive a navegacao
+porque o PWA instalado no iPhone nao tem console acessivel, e o Sentry (ver `observability.md`) so
+mostra falhas, nao o estado atual do token. A flag persiste em `localStorage`, entao sobrevive a navegacao
 e ao app aberto pela tela de inicio; `?debug=off` desliga (e vale tambem para o painel de push, que
 abre com `?debug=push`).
 

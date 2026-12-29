@@ -42,7 +42,7 @@ O projeto opera sem custo recorrente obrigatório de backend. A aplicação util
 | Autenticação | Firebase Auth com e-mail e Google |
 | Banco de dados | Cloud Firestore com regras e índices versionados |
 | CI | Lint, código morto (knip), testes, regras do Firestore, build e cobertura |
-| Observabilidade | Sentry somente em ambientes Preview |
+| Observabilidade | Sentry em Production e Preview |
 | App Check | Registrado com reCAPTCHA Enterprise, em monitoramento |
 | Enforcement | Desativado por decisão consciente |
 | Privacidade | Política, termos, mapa de dados e exportação JSON |
@@ -83,7 +83,7 @@ Históricos usam paginação e consultas indexadas. Totais, streaks e conquistas
 
 ### Privacidade por padrão
 
-A observabilidade sanitiza eventos e não associa identidade do usuário. O Sentry recebe eventos somente em Preview; Production permanece sem DSN. O App Check está registrado e monitorado, mas ainda não bloqueia solicitações.
+A observabilidade sanitiza eventos e não associa identidade do usuário. O Sentry recebe erros de Production e de Preview, separados por ambiente. O App Check está registrado e monitorado, mas ainda não bloqueia solicitações.
 
 ### Qualidade automatizada
 
@@ -96,7 +96,7 @@ flowchart LR
     UI[React 19 + Vite] --> AUTH[Firebase Authentication]
     UI --> DB[Cloud Firestore]
     UI --> LOCAL[Storage local e recuperação de sessão]
-    UI -. Preview .-> SENTRY[Sentry]
+    UI -. Erros .-> SENTRY[Sentry]
     UI -. Atestado .-> CHECK[Firebase App Check]
     UI --> API[Funções serverless na Vercel]
     API --> QSTASH[QStash e Web Push]
@@ -116,7 +116,7 @@ O frontend é organizado por páginas, componentes, hooks e serviços de domíni
 | Backend gerenciado | Firebase Authentication e Cloud Firestore |
 | Funções serverless | Vercel, para o push de descanso e a importação por PDF |
 | Segurança | Firestore Rules, Emulator Suite, App Check |
-| Observabilidade | Sentry em Preview e Vercel Speed Insights |
+| Observabilidade | Sentry e Vercel Speed Insights |
 | Testes | Vitest, Testing Library e Firebase Rules Unit Testing |
 | Entrega | GitHub Actions e Vercel |
 
@@ -162,7 +162,7 @@ Cobertura de testes: `npm run test:coverage`.
 | [Regras de segurança](docs/security-rules.md) | Política de autorização e testes |
 | [Performance](docs/performance-data.md) | Paginação, bundle e estratégia de leitura |
 | [Privacidade e LGPD](docs/privacy-lgpd.md) | Mapa de dados, retenção e direitos |
-| [Observabilidade](docs/observability.md) | Sanitização e política Preview-only |
+| [Observabilidade](docs/observability.md) | Sanitização e política de coleta |
 | [App Check](docs/app-check.md) | Configuração monitorada e decisão de enforcement |
 | [Testes](docs/testing.md) | Estratégia e comandos de validação |
 | [ADRs](docs/adr/README.md) | Decisões de arquitetura e os trade-offs de cada uma |
@@ -170,7 +170,7 @@ Cobertura de testes: `npm run test:coverage`.
 ## Decisões e limitações atuais
 
 - O projeto prioriza recursos gratuitos e não depende de serviços pagos para funcionar.
-- Sentry permanece restrito a Preview para validar observabilidade sem coletar dados de uso real.
+- Sentry coleta só erros, sem identidade do usuário, em Production e Preview (decisão de 29/12/2026).
 - App Check permanece sem enforcement **por decisão**, reafirmada em 28/08/2026 já com o critério de tráfego atingido (100% das solicitações verificadas, 0% sem verificação). Não é pendência: ligar trocaria um risco teórico, que as `firestore.rules` já cobrem, por um risco observado de trancar o próprio dono fora do app. Ver [docs/app-check.md](docs/app-check.md).
 - Não há Cloud Functions: estatísticas são calculadas no cliente (ADR-0006).
 - Exclusão completa e automatizada da conta ainda exige uma estratégia de limpeza confiável para documentos relacionados.
@@ -178,7 +178,7 @@ Cobertura de testes: `npm run test:coverage`.
 ## Próximas evoluções
 
 1. Implementar exclusão completa da conta e política técnica de retenção.
-2. Publicar source maps privados do Sentry nos builds de Preview.
+2. Publicar source maps privados do Sentry nos builds de Production.
 3. Executar auditoria de navegação por teclado.
 
 ## Licença e uso

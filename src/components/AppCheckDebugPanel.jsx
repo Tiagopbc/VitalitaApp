@@ -1,9 +1,8 @@
 /**
  * AppCheckDebugPanel.jsx
  * Painel de diagnóstico do App Check. Mostra se o token está sendo emitido e o
- * histórico de falhas, para conferir num aparelho real — o Sentry é desligado
- * em produção por decisão (docs/observability.md) e um PWA de iPhone não tem
- * console à mão.
+ * histórico de falhas, para conferir num aparelho real: um PWA de iPhone não
+ * tem console à mão, e o Sentry (docs/observability.md) só recebe falhas.
  *
  * Oculto por padrão: abre com `?debug=appcheck` na URL e fecha no ✕ (ou com
  * `?debug=off`, que desliga também o painel de push). Sem afordância visível em

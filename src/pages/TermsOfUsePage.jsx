@@ -2,7 +2,7 @@ import React from 'react';
 import { Dumbbell, FileText, ShieldAlert, UserCheck } from 'lucide-react';
 import { LegalPage } from '../components/legal/LegalPage';
 import {
-    LEGAL_LAST_UPDATED_LABEL,
+    TERMS_LAST_UPDATED_LABEL,
     TERMS_OF_USE_VERSION
 } from '../constants/legal';
 
@@ -43,7 +43,7 @@ export default function TermsOfUsePage() {
             version={TERMS_OF_USE_VERSION}
             title="Termos de Uso"
             intro="Estes termos definem o uso esperado do Vitalità como diário inteligente de treinos, projeto de estudo e peça de portfólio profissional."
-            updatedLabel={`Atualizados em ${LEGAL_LAST_UPDATED_LABEL}.`}
+            updatedLabel={`Atualizados em ${TERMS_LAST_UPDATED_LABEL}.`}
             sections={termsSections}
             contactLead="Dúvidas sobre estes termos podem ser enviadas para"
         />
