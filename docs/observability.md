@@ -2,25 +2,20 @@
 
 O Vitalita usa uma integracao opcional com Sentry para diagnosticar falhas tecnicas sem tornar o servico obrigatorio para desenvolvimento ou uso pessoal.
 
-## Decisao Arquitetural: Sentry Somente em Preview
+## Decisao Arquitetural: Sentry em Production e Preview
 
-**Status:** aceita em 14/07/2026.
+**Status:** aceita em 29/12/2026. Substitui a decisao de 14/07/2026, que restringia o Sentry a Preview.
 
-O Sentry fica habilitado exclusivamente nos deploys de Preview da Vercel. O ambiente Production nao deve possuir `VITE_SENTRY_DSN`.
-
-Motivos:
-
-- manter a producao pessoal sem dependencia operacional externa;
-- limitar coleta de telemetria e exposicao acidental de dados;
-- validar erros, metadados e sanitizacao em um ambiente controlado;
-- preservar o objetivo de estudo e portfolio sem criar custo recorrente.
+O que mudou desde julho: outras pessoas passaram a usar o app (ver ADR-0007), e um erro no aparelho
+delas nao chegava a ninguem. Os Previews nao autenticam, entao quase nao exercitam o treino.
 
 Consequencias:
 
-- erros de Production nao sao enviados automaticamente ao Sentry;
-- erros reproduzidos em Preview possuem stack trace e contexto tecnico sanitizado;
-- remover ou deixar vazio o DSN desativa a integracao sem afetar o app;
-- ativar o Sentry em Production exige uma nova decisao explicita e revisao deste documento.
+- erros de Production chegam ao Sentry com `environment=production`; os de Preview, com `environment=preview`;
+- o pacote do Sentry (cerca de 33 KB gzip) e baixado depois da abertura do app, fora do boot;
+- o SDK tambem envia um aviso de sessao por abertura (versao, ambiente e se houve erro), sem identidade;
+- so erros sao coletados: tracing, Session Replay e Logging continuam desligados;
+- remover o DSN de Production e publicar de novo desfaz a decisao, sem mudar codigo.
 
 ## Estado Padrao
 
@@ -40,9 +35,9 @@ VITE_APP_ENV=
 VITE_APP_VERSION=
 ```
 
-Na Vercel, adicione `VITE_SENTRY_DSN` somente em **Project Settings > Environment Variables > Preview**. Nao selecione Production. `VITE_SENTRY_TRACING` deve permanecer `false`.
+Na Vercel, `VITE_SENTRY_DSN` fica em **Project Settings > Environment Variables**, marcada para Production e Preview. Mudar a variavel so vale depois de um novo deploy. `VITE_SENTRY_TRACING` deve permanecer `false`.
 
-Na Vercel, o build converte automaticamente `VERCEL_ENV` em `VITE_APP_ENV` e `VERCEL_GIT_COMMIT_SHA` em `VITE_APP_VERSION`. Assim, eventos de Preview recebem `environment=preview` e a versao usa os sete primeiros caracteres do commit publicado. Nao e necessario cadastrar essas duas variaveis manualmente na Vercel.
+Na Vercel, o build converte automaticamente `VERCEL_ENV` em `VITE_APP_ENV` e `VERCEL_GIT_COMMIT_SHA` em `VITE_APP_VERSION`. Assim, cada evento recebe o ambiente em `environment` e a versao usa os sete primeiros caracteres do commit publicado. Nao e necessario cadastrar essas duas variaveis manualmente na Vercel.
 
 `VITE_APP_ENV` e `VITE_APP_VERSION` continuam disponiveis como overrides para desenvolvimento local ou outro provedor de deploy. O tracing deve continuar `false` enquanto o objetivo for apenas diagnostico de erros.
 
@@ -72,6 +67,7 @@ Antes do envio, a integracao:
 - remove `user`, e-mail e IDs informados pelo app;
 - remove query strings, hashes, headers, cookies e corpo de requisicoes;
 - normaliza rotas com identificadores;
+- troca e-mails e IDs no texto do erro por `[email]` e `[id]`;
 - descarta breadcrumbs de console e cliques;
 - aceita somente um conjunto limitado de contexto diagnostico.
 
@@ -79,7 +75,7 @@ Essa protecao reduz exposicao acidental, mas nao substitui a revisao do painel e
 
 ## Validacao
 
-1. Configure o DSN apenas no ambiente Preview.
+1. Confira que o DSN esta em Production e Preview.
 2. Publique uma branch de teste.
 3. Abra rotas principais e alterne entre online e offline.
 4. Gere um erro controlado somente em ambiente de teste.
@@ -89,9 +85,8 @@ Essa protecao reduz exposicao acidental, mas nao substitui a revisao do painel e
 
 ## Checklist Operacional
 
-- `VITE_SENTRY_DSN` existe apenas em Preview.
-- `VITE_SENTRY_TRACING=false` em Preview.
-- Production permanece sem DSN.
+- `VITE_SENTRY_DSN` existe em Production e Preview.
+- `VITE_SENTRY_TRACING` vazia ou `false` nos dois ambientes.
 - **Prevent Storing of IP Addresses** esta ativado.
 - **Require Data Scrubber** e **Require Using Default Scrubbers** estao ativados.
 - Session Replay, Logging e tracing permanecem desativados.

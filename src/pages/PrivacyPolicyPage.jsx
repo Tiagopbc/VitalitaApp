@@ -2,7 +2,7 @@ import React from 'react';
 import { Database, Dumbbell, FileDown, ShieldCheck, Users } from 'lucide-react';
 import { LegalPage } from '../components/legal/LegalPage';
 import {
-    LEGAL_LAST_UPDATED_LABEL,
+    PRIVACY_LAST_UPDATED_LABEL,
     PRIVACY_POLICY_VERSION
 } from '../constants/legal';
 
@@ -34,7 +34,8 @@ const privacySections = [
         items: [
             'Se você aceitar vínculo com personal, esse profissional pode ver dados necessários para acompanhamento.',
             'O app não vende dados pessoais.',
-            'Serviços técnicos como Firebase e Vercel hospedam autenticação, banco de dados e aplicação.'
+            'Serviços técnicos como Firebase e Vercel hospedam autenticação, banco de dados e aplicação.',
+            'O Sentry recebe relatórios de erro com dados técnicos (tela, versão, tipo de aparelho), sem nome, e-mail ou treinos.'
         ]
     },
     {
@@ -55,7 +56,7 @@ export default function PrivacyPolicyPage() {
             version={PRIVACY_POLICY_VERSION}
             title="Política de Privacidade"
             intro="Esta política resume como o Vitalità trata dados pessoais no contexto de um app de estudo, portfólio e acompanhamento individual de treinos."
-            updatedLabel={`Atualizada em ${LEGAL_LAST_UPDATED_LABEL}.`}
+            updatedLabel={`Atualizada em ${PRIVACY_LAST_UPDATED_LABEL}.`}
             sections={privacySections}
             contactLead="Para dúvidas, exportação ou exclusão de dados, use o e-mail"
         />
