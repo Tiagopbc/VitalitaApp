@@ -70,7 +70,8 @@ function HistoryPage({ user, isEmbedded = false }) {
             className="min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-transparent pb-8 lg:pb-12"
         >
             {/* --- CABEÇALHO --- */}
-            <div className="sticky top-0 z-40 bg-[#071226]/95 backdrop-blur-md pt-2 pb-4 lg:pt-[calc(1.5rem+env(safe-area-inset-top))]">
+            {/* Embutido no painel do personal o fundo é chapado, e o cabeçalho acompanha. */}
+            <div className={`sticky top-0 z-40 ${isEmbedded ? 'bg-[#071226]/95 backdrop-blur-md' : 'vit-page-backdrop'} pt-2 pb-4 lg:pt-[calc(1.5rem+env(safe-area-inset-top))]`}>
                 <div className="w-full max-w-5xl mx-auto px-4 space-y-4">
                     {!isEmbedded && (
                         <PageHeader
@@ -110,6 +111,7 @@ function HistoryPage({ user, isEmbedded = false }) {
                 {/* === VISÃO DE DIÁRIO === */}
                 {activeTab === 'journal' && (
                     <JournalSection
+                        isEmbedded={isEmbedded}
                         loadingSessions={journal.loadingSessions}
                         sessions={journal.sessions}
                         groupedSessions={journal.groupedSessions}

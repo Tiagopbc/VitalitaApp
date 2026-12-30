@@ -56,7 +56,8 @@ body {
 
 /* Fundo da página: luz de cima e grão. Fica num ::before fixo porque o
    Safari do iPhone ignora `background-attachment: fixed`. */
-body::before {
+body::before,
+.vit-page-backdrop::before {
     content: '';
     position: fixed;
     inset: 0;
@@ -65,7 +66,8 @@ body::before {
     background: var(--vit-depth-page);
 }
 
-body::after {
+body::after,
+.vit-page-backdrop::after {
     content: '';
     position: fixed;
     inset: 0;
@@ -75,8 +77,18 @@ body::after {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-:root[data-theme="light"] body::after {
+:root[data-theme="light"] body::after,
+:root[data-theme="light"] .vit-page-backdrop::after {
     filter: invert(1);
+}
+
+/* Barra fixa que esconde a lista sem parecer um bloco: repete o fundo da
+   página acima (os mesmos ::before/::after fixos na janela) e o clip-path
+   recorta no tamanho da barra, então degradê e grão casam em qualquer rolagem.
+   Exige z-index no elemento e nenhum transform, filter ou backdrop-filter nele
+   ou acima dele: o ::before passaria a se medir por esse elemento. */
+.vit-page-backdrop {
+    clip-path: inset(0);
 }
 
 /* Camada elevada: cards e painéis. */
