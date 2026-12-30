@@ -16,11 +16,28 @@ describe('ConfirmFinishModal', () => {
     }
 
     it('mostra título, descrição e as duas ações', () => {
-        render(<ConfirmFinishModal onClose={vi.fn()} onConfirm={vi.fn()} />);
+        render(<ConfirmFinishModal exercises={[{ id: 'a', name: 'Supino', sets: [{ completed: true }] }]} onClose={vi.fn()} onConfirm={vi.fn()} />);
         expect(screen.getByText('Finalizar Treino?')).toBeInTheDocument();
-        expect(screen.getByText(/registrou todas as séries/i)).toBeInTheDocument();
+        expect(screen.getByText('Todas as séries foram concluídas.')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /voltar/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /confirmar/i })).toBeInTheDocument();
+    });
+
+    it('diz quais séries faltam em cada exercício', () => {
+        render(
+            <ConfirmFinishModal
+                exercises={[
+                    { id: 'a', name: 'Supino', sets: [{ completed: true }, { completed: false }] },
+                    { id: 'b', name: 'Remada', sets: [{ completed: true }] }
+                ]}
+                onClose={vi.fn()}
+                onConfirm={vi.fn()}
+            />
+        );
+        expect(screen.getByText('Falta 1 de 3 séries:')).toBeInTheDocument();
+        const itens = screen.getAllByRole('listitem');
+        expect(itens).toHaveLength(1);
+        expect(itens[0]).toHaveTextContent('Supinosérie 2');
     });
 
     it('não sobrepõe o fundo da variante success', () => {
