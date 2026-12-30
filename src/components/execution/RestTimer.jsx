@@ -22,7 +22,9 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
     const [timeLeft, setTimeLeft] = useState(initialTime);
     const {
         pushHint,
+        isIOS,
         clearFailureHint,
+        settlePermission,
         scheduleBackgroundPush,
         cancelScheduledPush,
         handOffToScheduledPush,
@@ -62,6 +64,7 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
 
     // Inicializar e Início Automático
     useEffect(() => {
+        let active = true;
         if (isOpen) {
             // Abrir o timer é um gesto do usuário: prepara áudio, permissão de
             // notificação e a assinatura de push (a primeira pode levar
@@ -69,15 +72,15 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
             primeRestAudio();
             ensureNotificationPermission()
                 .then(async (granted) => {
+                    // Resposta que chega com o timer já fechado não vale para o próximo.
+                    if (active) settlePermission();
                     if (!granted) return;
                     await warmRestPushSubscription();
                     /*
                      * O timer arranca em paralelo ao prompt do navegador, então
                      * o agendamento inicial pode ter tropeçado na permissão que
                      * o usuário só concedeu agora. Sem refazê-lo, o primeiro
-                     * descanso fica sem push e — pior — com um aviso na tela
-                     * dizendo que as notificações estão bloqueadas, o que a
-                     * essa altura virou mentira. Só reagenda se a recusa foi
+                     * descanso fica sem push. Só reagenda se a recusa foi
                      * mesmo por permissão: nos outros casos o agendamento
                      * inicial vale e repetir seria publicar no QStash à toa.
                      */
@@ -104,6 +107,7 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                 if (intervalRef.current) clearInterval(intervalRef.current);
             }, 0);
         }
+        return () => { active = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen]); // Removed initialTime dependency to prevent reset on adjust
 
@@ -266,8 +270,10 @@ export function RestTimer({ initialTime = 90, onComplete, isOpen, onClose, onDur
                         {pushHint === 'permission' && (
                             <>
                                 As notificações estão bloqueadas. Libere-as para o Vitalità
-                                nos ajustes do navegador para ser avisado com o app fechado
-                                ou a tela bloqueada.
+                                {isIOS
+                                    ? <> em <span className="font-semibold">Ajustes → Notificações</span> </>
+                                    : ' nos ajustes do navegador '}
+                                para ser avisado com o app fechado ou a tela bloqueada.
                             </>
                         )}
                         {pushHint === 'unavailable' && (

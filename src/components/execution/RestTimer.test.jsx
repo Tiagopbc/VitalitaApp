@@ -45,6 +45,9 @@ function setVisibility(state) {
     });
 }
 
+/** Permissão que o navegador reporta (o jsdom não tem `Notification`). */
+const setPermissao = (permission) => vi.stubGlobal('Notification', { permission });
+
 /** Renderiza o timer já rodando (o start real acontece num setTimeout(0)). */
 async function renderRodando(props = {}) {
     const utils = render(
@@ -69,12 +72,14 @@ describe('RestTimer — push de segundo plano', () => {
         describePushContext.mockReturnValue({ isIOS: false, reason: null });
         // Padrão: permissão já concedida antes de abrir o timer. Os casos que
         // exercitam o prompt sobrescrevem isto.
+        setPermissao('granted');
         ensureNotificationPermission.mockResolvedValue(true);
         warmRestPushSubscription.mockResolvedValue(true);
     });
 
     afterEach(() => {
         vi.useRealTimers();
+        vi.unstubAllGlobals();
         setVisibility('visible');
     });
 
@@ -192,12 +197,14 @@ describe('RestTimer — aviso de falha silenciosa', () => {
         describePushContext.mockReturnValue({ isIOS: false, reason: null });
         // Padrão: permissão já concedida antes de abrir o timer. Os casos que
         // exercitam o prompt sobrescrevem isto.
+        setPermissao('granted');
         ensureNotificationPermission.mockResolvedValue(true);
         warmRestPushSubscription.mockResolvedValue(true);
     });
 
     afterEach(() => {
         vi.useRealTimers();
+        vi.unstubAllGlobals();
         setVisibility('visible');
     });
 
@@ -225,23 +232,56 @@ describe('RestTimer — aviso de falha silenciosa', () => {
         expect(screen.getByRole('status')).toHaveTextContent(/Mantenha esta tela aberta/i);
     });
 
-    it('aponta a permissão de notificação quando é ela que falta', async () => {
+    // O caminho para liberar depende de onde o app roda: no iPhone o app
+    // instalado tem entrada própria nos Ajustes, fora do navegador.
+    it.each([
+        ['no iPhone', true, /Vitalità em Ajustes → Notificações para ser/i],
+        ['fora do iPhone', false, /Vitalità nos ajustes do navegador para ser/i]
+    ])('com a permissão negada, diz onde liberar %s', async (_caso, isIOS, texto) => {
+        describePushContext.mockReturnValue({ isIOS, reason: null });
+        setPermissao('denied');
+        ensureNotificationPermission.mockResolvedValue(false);
         scheduleRestPush.mockReturnValue(recusado('permission'));
 
         await renderRodando();
 
         expect(screen.getByRole('status')).toHaveTextContent(/notificações estão bloqueadas/i);
+        expect(screen.getByRole('status')).toHaveTextContent(texto);
+    });
+
+    // Com o pedido na tela nada foi bloqueado ainda: o aviso espera a resposta.
+    it.each([
+        ['negado', 'denied', /notificações estão bloqueadas/i],
+        ['fechado sem resposta', 'default', /Mantenha esta tela aberta/i]
+    ])('só avisa depois que o pedido de permissão é %s', async (_caso, resposta, texto) => {
+        let responder;
+        setPermissao('default');
+        ensureNotificationPermission.mockReturnValue(new Promise((resolve) => { responder = resolve; }));
+        scheduleRestPush.mockReturnValue(recusado('permission'));
+
+        await renderRodando();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+        await act(async () => {
+            setPermissao(resposta);
+            responder(false);
+            await vi.advanceTimersByTimeAsync(0);
+        });
+
+        expect(screen.getByRole('status')).toHaveTextContent(texto);
+        expect(scheduleRestPush).toHaveBeenCalledTimes(1);
     });
 
     /*
      * O timer arranca em paralelo ao prompt de permissão do navegador, então o
      * primeiro agendamento pode falhar com 'permission' enquanto o usuário
-     * ainda decide. Se ele conceder, o descanso precisa ganhar seu push — e o
-     * aviso de "bloqueadas", que a essa altura virou mentira, precisa sumir.
+     * ainda decide. Se ele conceder, o descanso precisa ganhar seu push, sem
+     * nunca ter mostrado o aviso de "bloqueadas".
      * É o primeiro descanso de quem acabou de instalar: a pior hora para errar.
      */
     it('reagenda o push quando a permissão é concedida com o timer já rodando', async () => {
         let concederPermissao;
+        setPermissao('default');
         ensureNotificationPermission.mockReturnValue(new Promise((resolve) => {
             concederPermissao = resolve;
         }));
@@ -250,9 +290,10 @@ describe('RestTimer — aviso de falha silenciosa', () => {
             .mockReturnValueOnce(agendado('depois-da-permissao'));
 
         await renderRodando({ initialTime: 90 });
-        expect(screen.getByRole('status')).toHaveTextContent(/notificações estão bloqueadas/i);
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
         await act(async () => {
+            setPermissao('granted');
             concederPermissao(true);
             await vi.advanceTimersByTimeAsync(0);
         });
@@ -286,17 +327,6 @@ describe('RestTimer — aviso de falha silenciosa', () => {
         });
 
         expect(scheduleRestPush).toHaveBeenCalledTimes(1);
-    });
-
-    // Negou de verdade: o aviso está correto e não há o que reagendar.
-    it('mantém o aviso e não reagenda quando a permissão é negada', async () => {
-        ensureNotificationPermission.mockResolvedValue(false);
-        scheduleRestPush.mockReturnValue(recusado('permission'));
-
-        await renderRodando({ initialTime: 90 });
-
-        expect(scheduleRestPush).toHaveBeenCalledTimes(1);
-        expect(screen.getByRole('status')).toHaveTextContent(/notificações estão bloqueadas/i);
     });
 
     // 'below-min-delay' é resultado esperado, não falha: avisar aqui treinaria
@@ -348,12 +378,14 @@ describe('RestTimer — alertas locais', () => {
         describePushContext.mockReturnValue({ isIOS: false, reason: null });
         // Padrão: permissão já concedida antes de abrir o timer. Os casos que
         // exercitam o prompt sobrescrevem isto.
+        setPermissao('granted');
         ensureNotificationPermission.mockResolvedValue(true);
         warmRestPushSubscription.mockResolvedValue(true);
     });
 
     afterEach(() => {
         vi.useRealTimers();
+        vi.unstubAllGlobals();
         setVisibility('visible');
     });
 
@@ -437,12 +469,14 @@ describe('RestTimer — iniciar ao concluir série', () => {
         setVisibility('visible');
         scheduleRestPush.mockReturnValue(agendado());
         describePushContext.mockReturnValue({ isIOS: false, reason: null });
+        setPermissao('granted');
         ensureNotificationPermission.mockResolvedValue(true);
         warmRestPushSubscription.mockResolvedValue(true);
     });
 
     afterEach(() => {
         vi.useRealTimers();
+        vi.unstubAllGlobals();
         setVisibility('visible');
     });
 

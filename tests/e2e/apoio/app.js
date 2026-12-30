@@ -7,9 +7,15 @@ const SENHA = 'Senha#123';
 // Endereços que o app pode chamar durante o teste: ele mesmo e os emuladores.
 const HOSTS_LOCAIS = new Set(['127.0.0.1', 'localhost']);
 
-// Biblioteca do Google que o Firebase Auth pede sozinho para o login em popup.
-// O percurso entra por e-mail e senha, então ela é bloqueada sem virar erro.
-const BLOQUEIO_ESPERADO = 'https://apis.google.com/js/api.js';
+// Endereços do Google que o SDK do Firebase chama sozinho, e o app funciona sem
+// eles. São bloqueados sem virar erro.
+const BLOQUEIOS_ESPERADOS = new Set([
+    // Biblioteca do Auth para o login em popup; o percurso usa e-mail e senha.
+    'https://apis.google.com/js/api.js',
+    // Sonda de internet do Firestore quando um canal com o servidor cai. Ele
+    // abre outro canal em seguida; se não abrir, o próprio percurso falha.
+    'https://www.google.com/images/cleardot.gif'
+]);
 
 /**
  * Prepara um contexto de navegador vigiado: nada sai da máquina, e erro de
@@ -21,7 +27,7 @@ async function vigiar(context, problemas) {
         const url = new URL(route.request().url());
         if (!HOSTS_LOCAIS.has(url.hostname)) {
             const endereco = `${url.origin}${url.pathname}`;
-            if (endereco !== BLOQUEIO_ESPERADO) problemas.push(`requisição para fora: ${endereco}`);
+            if (!BLOQUEIOS_ESPERADOS.has(endereco)) problemas.push(`requisição para fora: ${endereco}`);
             return route.abort();
         }
         // Script do Speed Insights: só existe na Vercel.

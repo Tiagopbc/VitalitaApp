@@ -2,6 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { scheduleRestPush, cancelRestPush, MIN_PUSH_DELAY_SECONDS } from '../../services/restPushService';
 import { describePushContext } from '../../services/pushDiagnostics';
 
+/** Traduz a recusa por permissão conforme a resposta do usuário ao pedido. */
+function resolveFailureHint(failureHint, permission) {
+    if (failureHint !== 'permission') return failureHint;
+    if (permission === 'denied') return 'permission';
+    // Pedido fechado sem resposta: não está bloqueado, mas também não há push.
+    if (permission === 'default') return 'unavailable';
+    // Ainda perguntando, ou acabou de conceder e o push está sendo reagendado.
+    return null;
+}
+
 /**
  * Agendamento do push de descanso no servidor (Web Push via QStash) e o aviso
  * de quando ele não vai chegar. Movido do RestTimer sem mudança de lógica; o
@@ -23,18 +33,26 @@ export function useRestPushSchedule() {
      */
     const [failureHint, setFailureHint] = useState(null);
 
+    /*
+     * Resposta ao pedido de permissão; null enquanto ele está na tela. O
+     * agendamento corre em paralelo ao pedido e é recusado com 'permission'
+     * antes de o usuário responder, então a recusa sozinha não quer dizer
+     * bloqueio: só vira aviso depois da resposta.
+     */
+    const [permission, setPermission] = useState(null);
+
     // No iOS, push só funciona em PWA instalado pela tela de início do
     // Safari. É fato do ambiente, então é derivado (antes era setState no
     // efeito de abertura).
-    const needsIosInstall = useMemo(() => {
+    const { isIOS, needsIosInstall } = useMemo(() => {
         const ctx = describePushContext();
-        return ctx.isIOS && ctx.reason === 'ios-not-standalone';
+        return { isIOS: ctx.isIOS, needsIosInstall: ctx.isIOS && ctx.reason === 'ios-not-standalone' };
     }, []);
 
     // 'ios-install' descreve a causa raiz e tem precedência: sem o PWA
     // instalado nenhum agendamento vai funcionar, então não deixe uma falha
     // subsequente trocar essa mensagem por uma menos acionável.
-    const pushHint = needsIosInstall ? 'ios-install' : failureHint;
+    const pushHint = needsIosInstall ? 'ios-install' : resolveFailureHint(failureHint, permission);
     const applyPushHint = (next) => {
         setFailureHint(next);
     };
@@ -152,7 +170,12 @@ export function useRestPushSchedule() {
 
     return {
         pushHint,
-        clearFailureHint: () => setFailureHint(null),
+        isIOS,
+        clearFailureHint: () => {
+            setFailureHint(null);
+            setPermission(null);
+        },
+        settlePermission: () => setPermission(typeof Notification === 'undefined' ? null : Notification.permission),
         scheduleBackgroundPush,
         cancelScheduledPush,
         handOffToScheduledPush,
