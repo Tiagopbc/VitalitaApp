@@ -6,7 +6,7 @@ import { recordAppCheckStatus } from './appCheckDiagnostics';
 const runtimeConfig = getAppCheckRuntimeConfig({
     siteKey: import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY,
     isProduction: import.meta.env.PROD,
-    environment: import.meta.env.VITE_APP_ENV,
+    hostname: globalThis.location?.hostname,
     debugMode: import.meta.env.VITE_FIREBASE_APP_CHECK_DEBUG,
     hasWindow: typeof window !== 'undefined'
 });

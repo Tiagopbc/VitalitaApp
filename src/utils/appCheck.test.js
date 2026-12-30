@@ -26,11 +26,19 @@ describe('getAppCheckRuntimeConfig', () => {
         });
     });
 
-    it('fica desligado no preview da Vercel e ligado em produção', () => {
-        const config = { siteKey: 'site-key', isProduction: true, hasWindow: true };
-
-        expect(getAppCheckRuntimeConfig({ ...config, environment: 'preview' }).enabled).toBe(false);
-        expect(getAppCheckRuntimeConfig({ ...config, environment: 'production' }).enabled).toBe(true);
+    it.each([
+        ['vitalita.vercel.app', true],
+        ['localhost', true],
+        ['vitalitaapp-ejidx4g05-tiago-cavalcantis-projects.vercel.app', false],
+        ['vitalitaapp-git-main-tiago-cavalcantis-projects.vercel.app', false],
+        ['vitalitaapp-tiago-cavalcantis-projects.vercel.app', false]
+    ])('em %s, ligado = %s', (hostname, enabled) => {
+        expect(getAppCheckRuntimeConfig({
+            siteKey: 'site-key',
+            isProduction: true,
+            hostname,
+            hasWindow: true
+        }).enabled).toBe(enabled);
     });
 
     it('requires an explicit debug opt-in outside production', () => {
