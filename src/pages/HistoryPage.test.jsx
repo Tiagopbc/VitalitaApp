@@ -117,6 +117,19 @@ describe('HistoryPage', () => {
         });
     });
 
+    // Cor chapada sobre o fundo com degradê e grão aparece como um retângulo.
+    it('usa o fundo da página no cabeçalho, e o chapado só embutido no painel do personal', () => {
+        const { rerender } = render(<HistoryPage user={mockUser} />);
+        const cabecalho = () => screen.getByTestId('history-page').firstElementChild;
+
+        expect(cabecalho()).toHaveClass('sticky', 'vit-page-backdrop');
+        // backdrop-filter no cabeçalho desalinharia o ::before fixo.
+        expect(cabecalho().className).not.toMatch(/bg-\[|backdrop-blur/);
+
+        rerender(<HistoryPage user={mockUser} isEmbedded />);
+        expect(cabecalho()).not.toHaveClass('vit-page-backdrop');
+    });
+
     it('switches to journal tab and loads history', async () => {
         render(<HistoryPage user={mockUser} />);
 

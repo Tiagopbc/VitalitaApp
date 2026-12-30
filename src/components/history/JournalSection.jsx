@@ -69,6 +69,7 @@ function getSessionHighlight(session) {
 }
 
 export function JournalSection({
+    isEmbedded = false,
     loadingSessions,
     sessions,
     groupedSessions,
@@ -100,7 +101,9 @@ export function JournalSection({
                 <div className="space-y-6">
                     {Object.entries(groupedSessions).map(([month, monthSessions]) => (
                         <div key={month}>
-                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 px-1 sticky top-32 bg-[#071226]/90 py-2 z-10 backdrop-blur-sm">
+                            {/* O mês só gruda no painel do personal: na página, o
+                                cabeçalho é mais alto que o top-32 e o cobriria. */}
+                            <h3 className={`text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 px-1 py-2 ${isEmbedded ? 'sticky top-32 z-10 bg-[#071226]/90 backdrop-blur-sm' : ''}`}>
                                 {month}
                             </h3>
                             <div className="space-y-3">
