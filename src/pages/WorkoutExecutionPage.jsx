@@ -309,6 +309,7 @@ export function WorkoutExecutionPage({ user }) {
                     onCloseCancel={() => setShowCancelModal(false)}
                     onConfirmDiscard={confirmDiscard}
                     showConfirmFinishModal={showConfirmFinishModal}
+                    exercises={exercises}
                     onCloseConfirmFinish={() => setShowConfirmFinishModal(false)}
                     onConfirmFinish={() => {
                         setShowConfirmFinishModal(false);
