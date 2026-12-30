@@ -23,7 +23,7 @@ function describeState(status) {
     // sobrevive no storage, e exibir o horário de uma checagem de outro build
     // faria parecer que o App Check acabou de rodar.
     if (!isAppCheckMonitoringEnabled()) {
-        return { label: 'desligado (sem site key ou preview)', color: '#94a3b8', mostraHorario: false };
+        return { label: 'desligado (sem site key ou URL de deploy)', color: '#94a3b8', mostraHorario: false };
     }
     if (!status) {
         return { label: 'verificando...', color: '#94a3b8', mostraHorario: false };
