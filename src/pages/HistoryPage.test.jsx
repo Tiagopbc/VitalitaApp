@@ -130,6 +130,33 @@ describe('HistoryPage', () => {
         expect(cabecalho()).not.toHaveClass('vit-page-backdrop');
     });
 
+    it('gruda o nome do mês logo abaixo do cabeçalho, qualquer que seja a altura dele', async () => {
+        vi.stubGlobal('ResizeObserver', class {
+            constructor(callback) { this.callback = callback; }
+            observe(el) {
+                Object.defineProperty(el, 'offsetHeight', { configurable: true, value: 226 });
+                this.callback([]);
+            }
+            disconnect() {}
+        });
+        workoutService.getHistory.mockResolvedValue({
+            data: [{ id: 's1', templateName: 'Treino A', completedAt: { toDate: () => new Date(2024, 0, 15) }, exercises: [] }],
+            lastDoc: null,
+            hasMore: false
+        });
+
+        try {
+            render(<HistoryPage user={mockUser} />);
+            fireEvent.click(screen.getByText('Diário'));
+
+            const mes = await screen.findByRole('heading', { name: /janeiro/i });
+            expect(mes).toHaveClass('sticky', 'vit-page-backdrop');
+            expect(mes).toHaveStyle({ top: '225px' });
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('switches to journal tab and loads history', async () => {
         render(<HistoryPage user={mockUser} />);
 
