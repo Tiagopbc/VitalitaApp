@@ -18,7 +18,7 @@ npm run build
 - `npm run knip` reprova se um arquivo, export ou dependência ficar sem importador. Os pontos de entrada que ele não descobre sozinho — funções da Vercel em `api/`, o service worker de push e a suíte de rules — estão declarados no `knip.json`.
 - `tests/security/firestore.rules.test.js` roda contra o Firebase Emulator.
 - `npm run test:coverage` reprova abaixo do piso definido em `vitest.config.js` (linhas 53%, statements 51%, funções 49%, branches 47%).
-- O CI roda `npm audit --omit=dev --audit-level=critical`. O nível fica em `critical` porque o `@firebase/firestore` fixa um `@grpc/grpc-js` com avisos *high* do lado servidor do gRPC, que o bundle do navegador não usa (ver `CLAUDE.md`).
+- O CI roda `npm audit --omit=dev --audit-level=high`: aviso *high* ou *critical* em dependência de produção reprova.
 - `npm run test:e2e` percorre o app num Chromium de verdade, no build de produção e contra os emuladores de Auth e Firestore (ADR-0007). O comando sobe tudo sozinho e exige Java 21. Na primeira vez, instale o navegador com `npx playwright install chromium`. Argumentos passam direto: `npm run test:e2e -- percurso --headed`.
 - Os três percursos ficam em `tests/e2e/` e nunca falam com a produção. Além das asserções, reprovam por erro de JavaScript, acesso negado pelas `firestore.rules` ou requisição para fora da máquina.
 - Páginas grandes seguem o padrão orquestrador + sub-hooks, e as regras puras de cada uma têm teste próprio ao lado do hook (`src/hooks/<página>/*.test.js`). Ao refatorar, os testes da página passam sem edição; quando a mudança não altera comportamento, um teste de caracterização escrito antes deve passar antes e depois.
