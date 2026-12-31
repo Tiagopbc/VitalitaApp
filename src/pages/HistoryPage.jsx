@@ -12,6 +12,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { History, Activity } from 'lucide-react';
 import { PageHeader } from '../components/design-system/PageHeader';
 import { JournalSection } from '../components/history/JournalSection';
+import { useElementHeight } from '../hooks/history/useElementHeight';
 import { useJournal } from '../hooks/history/useJournal';
 import { useAnalyticsFilters } from '../hooks/history/useAnalyticsFilters';
 import { useGlobalSessions } from '../hooks/history/useGlobalSessions';
@@ -37,6 +38,8 @@ function HistoryPage({ user, isEmbedded = false }) {
         ? 'analytics'
         : abaEscolhida.valor;
     const setActiveTab = (valor) => setAbaEscolhida({ chave: filtroDaUrl, valor });
+
+    const [headerRef, headerHeight] = useElementHeight();
 
     // --- MODAL ---
     const [selectedSessionForDetails, setSelectedSessionForDetails] = useState(null);
@@ -71,7 +74,7 @@ function HistoryPage({ user, isEmbedded = false }) {
         >
             {/* --- CABEÇALHO --- */}
             {/* Embutido no painel do personal o fundo é chapado, e o cabeçalho acompanha. */}
-            <div className={`sticky top-0 z-40 ${isEmbedded ? 'bg-[#071226]/95 backdrop-blur-md' : 'vit-page-backdrop'} pt-2 pb-4 lg:pt-[calc(1.5rem+env(safe-area-inset-top))]`}>
+            <div ref={headerRef} className={`sticky top-0 z-40 ${isEmbedded ? 'bg-[#071226]/95 backdrop-blur-md' : 'vit-page-backdrop'} pt-2 pb-4 lg:pt-[calc(1.5rem+env(safe-area-inset-top))]`}>
                 <div className="w-full max-w-5xl mx-auto px-4 space-y-4">
                     {!isEmbedded && (
                         <PageHeader
@@ -112,6 +115,7 @@ function HistoryPage({ user, isEmbedded = false }) {
                 {activeTab === 'journal' && (
                     <JournalSection
                         isEmbedded={isEmbedded}
+                        headerHeight={headerHeight}
                         loadingSessions={journal.loadingSessions}
                         sessions={journal.sessions}
                         groupedSessions={journal.groupedSessions}
